@@ -61,6 +61,7 @@ const statusCountLabels = {
 export const learningModules = [
   {
     id: "fundamentos",
+    access: "public",
     order: 0,
     phaseId: "base",
     status: ROUTE_STATUS.AVAILABLE,
@@ -81,6 +82,7 @@ export const learningModules = [
   },
   {
     id: "pseudocodigo",
+    access: "public",
     order: 1,
     phaseId: "base",
     status: ROUTE_STATUS.AVAILABLE,
@@ -100,6 +102,7 @@ export const learningModules = [
   },
   {
     id: "programacion-basica",
+    access: "account",
     order: 2,
     phaseId: "base",
     status: ROUTE_STATUS.AVAILABLE,
@@ -119,6 +122,7 @@ export const learningModules = [
   },
   {
     id: "poo",
+    access: "account",
     order: 3,
     phaseId: "software",
     status: ROUTE_STATUS.AVAILABLE,
@@ -138,6 +142,7 @@ export const learningModules = [
   },
   {
     id: "estructuras-datos",
+    access: "account",
     order: 4,
     phaseId: "software",
     status: ROUTE_STATUS.AVAILABLE,
@@ -157,6 +162,7 @@ export const learningModules = [
   },
   {
     id: "algoritmos",
+    access: "account",
     order: 5,
     phaseId: "software",
     status: ROUTE_STATUS.AVAILABLE,
@@ -176,6 +182,7 @@ export const learningModules = [
   },
   {
     id: "bases-de-datos",
+    access: "account",
     order: 6,
     phaseId: "web-data",
     status: ROUTE_STATUS.AVAILABLE,
@@ -195,6 +202,7 @@ export const learningModules = [
   },
   {
     id: "desarrollo-web",
+    access: "account",
     order: 7,
     phaseId: "web-data",
     status: ROUTE_STATUS.AVAILABLE,
@@ -214,6 +222,7 @@ export const learningModules = [
   },
   {
     id: "patrones",
+    access: "account",
     order: 8,
     phaseId: "specialization",
     status: ROUTE_STATUS.AVAILABLE,
@@ -233,6 +242,7 @@ export const learningModules = [
   },
   {
     id: "backend",
+    access: "account",
     order: 9,
     phaseId: "specialization",
     status: ROUTE_STATUS.AVAILABLE,
@@ -252,6 +262,7 @@ export const learningModules = [
   },
   {
     id: "frontend",
+    access: "account",
     order: 10,
     phaseId: "specialization",
     status: ROUTE_STATUS.PLANNED,
@@ -271,6 +282,7 @@ export const learningModules = [
   },
   {
     id: "publicacion-produccion",
+    access: "account",
     order: 11,
     phaseId: "production",
     status: ROUTE_STATUS.PLANNED,
@@ -403,6 +415,7 @@ const routePhases = [
 export const excelLearningModules = [
   {
     id: "excel-entorno-datos",
+    access: "public",
     order: 0,
     phaseId: "excel-base",
     status: ROUTE_STATUS.AVAILABLE,
@@ -422,6 +435,7 @@ export const excelLearningModules = [
   },
   {
     id: "excel-formato-presentacion",
+    access: "public",
     order: 1,
     phaseId: "excel-base",
     status: ROUTE_STATUS.AVAILABLE,
@@ -441,6 +455,7 @@ export const excelLearningModules = [
   },
   {
     id: "excel-formulas-referencias",
+    access: "public",
     order: 2,
     phaseId: "excel-base",
     status: ROUTE_STATUS.AVAILABLE,
@@ -460,6 +475,7 @@ export const excelLearningModules = [
   },
   {
     id: "excel-limpieza-organizacion",
+    access: "account",
     order: 3,
     phaseId: "excel-analisis",
     status: ROUTE_STATUS.AVAILABLE,
@@ -479,6 +495,7 @@ export const excelLearningModules = [
   },
   {
     id: "excel-funciones-matematicas",
+    access: "account",
     order: 4,
     phaseId: "excel-analisis",
     status: ROUTE_STATUS.AVAILABLE,
@@ -498,6 +515,7 @@ export const excelLearningModules = [
   },
   {
     id: "excel-funciones-estadisticas",
+    access: "account",
     order: 5,
     phaseId: "excel-analisis",
     status: ROUTE_STATUS.AVAILABLE,
@@ -517,6 +535,7 @@ export const excelLearningModules = [
   },
   {
     id: "excel-visualizacion-reportes",
+    access: "account",
     order: 6,
     phaseId: "excel-reportes",
     status: ROUTE_STATUS.AVAILABLE,
@@ -536,6 +555,7 @@ export const excelLearningModules = [
   },
   {
     id: "excel-integracion",
+    access: "account",
     order: 7,
     phaseId: "excel-reportes",
     status: ROUTE_STATUS.AVAILABLE,
@@ -557,6 +577,7 @@ export const excelLearningModules = [
   },
   {
     id: "excel-tablas-analisis",
+    access: "account",
     order: 8,
     phaseId: "excel-aplicacion",
     status: ROUTE_STATUS.AVAILABLE,
@@ -576,6 +597,7 @@ export const excelLearningModules = [
   },
   {
     id: "excel-modelos-financieros",
+    access: "account",
     order: 9,
     phaseId: "excel-aplicacion",
     status: ROUTE_STATUS.AVAILABLE,

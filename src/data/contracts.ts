@@ -12,6 +12,7 @@ export type LearningModule = {
   order: number;
   phaseId: string;
   status: RouteStatus;
+  access: "public" | "account";
   contentCount: number;
   technologies: string[];
   href: string;
