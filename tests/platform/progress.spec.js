@@ -396,6 +396,17 @@ test("el tema privado verifica archivos y los elimina al cerrar sesión", async 
   await expect(page.locator("[data-continue-console]")).toBeVisible();
   await page.locator("[data-continue-console-open]").click();
   await expect(page.locator("[data-console-files] details")).toHaveCount(10);
+  await expect(page.locator("[data-console-progress] [data-practice-record]")).toHaveText(
+    "En curso · Lectura de materiales.",
+  );
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.locator("[data-console-filters]").scrollIntoViewIfNeeded();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    await page.screenshot({ path: `test-results-auth/console-filters-${width}.png` });
+  }
   await page.locator("[data-console-language]").selectOption("scala");
   await expect(page.locator("[data-console-count]")).toHaveText("0 de 10 materiales");
   await page.locator("[data-console-language]").selectOption("java");

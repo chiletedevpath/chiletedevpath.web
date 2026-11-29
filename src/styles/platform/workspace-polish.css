@@ -426,6 +426,51 @@
 .connected-access .connected-label {
   margin-top: 10px;
 }
+[data-console-filters] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-block: 20px;
+}
+[data-console-filters][hidden] {
+  display: none;
+}
+[data-console-filters] label {
+  display: grid;
+  gap: 8px;
+  min-width: 160px;
+  flex: 0 1 220px;
+  font-size: 14px;
+}
+[data-console-filters] select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--tema-borde);
+  border-radius: 4px;
+  color: var(--tema-texto);
+  background: var(--tema-superficie);
+  font: inherit;
+}
+[data-console-filters] select:focus-visible {
+  outline: 2px solid var(--tema-acento);
+  outline-offset: 3px;
+}
+[data-console-files] details {
+  border-bottom: 1px solid var(--tema-borde);
+  padding-block: 12px;
+}
+[data-console-files] summary {
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  line-height: 1.6;
+}
+@media (max-width: 480px) {
+  [data-console-filters] label {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+}
 .connected-access .connected-password button {
   top: 4px;
   min-height: 40px;

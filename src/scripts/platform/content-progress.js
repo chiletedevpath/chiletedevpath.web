@@ -28,8 +28,8 @@ export function initContentProgress(
       : !current
         ? "Todavía no hay avance guardado."
         : current.state === "completed"
-          ? "Práctica terminada, declarada por ti."
-          : "En curso · Lectura del ejemplo.";
+          ? (definition.progressLabels?.completed ?? "Práctica terminada, declarada por ti.")
+          : (definition.progressLabels?.inProgress ?? "En curso · Lectura del ejemplo.");
     $("start").disabled = !ready || busy || !!current;
     $("complete").disabled = !ready || busy || current?.state === "completed";
     $("reload").disabled = !subject || busy;
