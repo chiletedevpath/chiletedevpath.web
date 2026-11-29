@@ -27,4 +27,6 @@ El visor incorpora filtros por lenguaje y tipo de material y descarga individual
 
 Preparado localmente el 29/11/2026: guardado iniciado/terminado del tema mediante el contrato compartido de progreso y la migración `202611290001_console_progress.sql`. No se ha aplicado remotamente. Los controles aparecen después de verificar los materiales. La lectura no guarda automáticamente y terminar es una declaración del estudiante, no una evaluación. Falta comprobar guardado y recuperación remotos tras aplicar esa migración.
 
+El propietario confirmó aplicación de la migración el 29/11/2026. `scripts/check-console-progress-remote.mjs` confirmó guardado y recuperación tras nueva autenticación con la cuenta ficticia A, conservando el estado previo sin marcarlo como terminado. Esta evidencia actualiza el pendiente remoto del párrafo anterior; no equivale a una prueba visual del propietario ni a publicación.
+
 También queda pendiente comprobar remotamente la suspensión para este paquete específico y revisar el visor con el propietario. Solo después sustituir enlaces de ese tema en pruebas. El contenido original sigue públicamente accesible mientras GitHub sea público; no anunciar exclusividad ni protección integral.
