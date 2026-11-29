@@ -1,5 +1,9 @@
 # Primer tema: entorno y entrada/salida
 
+## Continuación local
+
+El resumen de Mi aprendizaje consulta el progreso del tema al activar la sesión y muestra Continuar tema o Repasar tema solo con un registro válido. El botón vuelve a solicitar los materiales autenticados, sin restaurar respuestas. Al salir o invalidar la sesión se oculta el resumen y se limpia el visor. No requiere una migración adicional. La revisión visual del propietario permanece pendiente; las pruebas de navegador usan datos ficticios.
+
 ## Preparación
 
 Fuente: aprendizaje/02-programacion-basica/01-entorno-y-entrada-salida. Se revisaron diez archivos: README, cuatro ejemplos, tres prácticas y dos soluciones. No se modifican los originales. El paquete conserva bytes de texto, nombres, lenguaje y separación de tipos. El contenido sigue en español; no se presenta una traducción inexistente.

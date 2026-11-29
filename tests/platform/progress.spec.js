@@ -363,6 +363,16 @@ test("primer tema usa acceso privado solo en desarrollo, ES y EN", async ({ page
 
 test("el tema privado verifica archivos y los elimina al cerrar sesión", async ({ page }) => {
   await mockBackend(page);
+  await page.route("https://*.supabase.co/rest/v1/student_progress?**", (route) =>
+    route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify(
+        new URL(route.request().url()).searchParams.get("activity_id") === "eq.programming-console"
+          ? row(a, { activity_id: "programming-console", checkpoint: "read" })
+          : null,
+      ),
+    }),
+  );
   const text = "Texto de prueba <script>no ejecutar</script>";
   const materials = Array.from({ length: 10 }, (_, i) => ({
     path: `java/ejemplos/Test${i}.java`,
@@ -383,7 +393,8 @@ test("el tema privado verifica archivos y los elimina al cerrar sesión", async 
   );
   await page.goto("/acceso/");
   await login(page);
-  await page.locator("[data-console-open]").click();
+  await expect(page.locator("[data-continue-console]")).toBeVisible();
+  await page.locator("[data-continue-console-open]").click();
   await expect(page.locator("[data-console-files] details")).toHaveCount(10);
   await page.locator("[data-console-language]").selectOption("scala");
   await expect(page.locator("[data-console-count]")).toHaveText("0 de 10 materiales");
@@ -398,6 +409,7 @@ test("el tema privado verifica archivos y los elimina al cerrar sesión", async 
     page.locator("#access-logout").click(),
   ]);
   await expect(page.locator("[data-console-files]")).toBeEmpty();
+  await expect(page.locator("[data-continue-console]")).toBeHidden();
 });
 
 test("variables guarda y recupera avance propio sin enviar respuestas", async ({ page }) => {

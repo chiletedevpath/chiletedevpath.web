@@ -54,6 +54,8 @@ export function initProtectedContent(client, root) {
     panel.hidden = false;
     $("open").disabled = false;
     await progress.activate(subject);
+    if (generation !== epoch) return;
+    await consoleTopic.activate(subject);
   };
   $("open").addEventListener("click", async () => {
     if (!active) return;

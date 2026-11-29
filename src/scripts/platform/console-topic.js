@@ -3,9 +3,31 @@ import { initContentProgress } from "./content-progress.js";
 const definition = getLearningActivity("programming-console");
 export function initConsoleTopic(client, root, panel) {
   const area = panel.querySelector("[data-console-topic]");
-  const progress = initContentProgress(client, area, () => {}, definition.id);
+  const continuation = root.querySelector("[data-continue-console]");
+  const continueButton = continuation.querySelector("[data-continue-console-open]");
+  const progress = initContentProgress(
+    client,
+    area,
+    (record) => {
+      continuation.hidden = !record;
+      continueButton.disabled = !record;
+      continueButton.textContent =
+        record?.state === "completed" ? "Repasar tema →" : "Continuar tema →";
+      continuation.querySelector("[data-continue-console-record]").textContent = !record
+        ? ""
+        : record.state === "completed"
+          ? "Tema terminado, declarado por ti."
+          : "En curso · Lectura de materiales.";
+    },
+    definition.id,
+  );
   const progressPanel = area.querySelector("[data-console-progress]");
   const button = area.querySelector("[data-console-open]");
+  continueButton.addEventListener("click", () => {
+    if (continueButton.disabled || panel.hidden) return;
+    area.scrollIntoView({ behavior: "instant", block: "start" });
+    button.click();
+  });
   const status = area.querySelector("[data-console-status]");
   const files = area.querySelector("[data-console-files]");
   const filters = area.querySelector("[data-console-filters]");
@@ -125,6 +147,9 @@ export function initConsoleTopic(client, root, panel) {
       }
       if (generation !== epoch) return;
       files.replaceChildren(fragment);
+      const heading = area.querySelector("h3");
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
       filters.hidden = false;
       filter();
       status.textContent =
@@ -145,5 +170,5 @@ export function initConsoleTopic(client, root, panel) {
       if (generation === epoch) button.disabled = false;
     }
   });
-  return { reset };
+  return { reset, activate: (id) => progress.activate(id) };
 }
