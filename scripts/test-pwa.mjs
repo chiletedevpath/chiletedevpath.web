@@ -103,6 +103,15 @@ test("no mezcla recursos antiguos con la version candidata", async () => {
   assert.equal(await (await worker.request("/new.css", "style")).text(), "nuevo");
 });
 
+test("rutas privadas no usan cache ni fallback publico", async () => {
+  const worker = harness({
+    [currentName]: { "/": new Response("inicio ES"), "/acceso/": new Response("privado antiguo") },
+  });
+  for (const route of ["/acceso/", "/admin/", "/cuenta/", "/auth/", "/api/perfil", "/en/acceso/"]) {
+    await assert.rejects(worker.request(route), /offline/);
+  }
+});
+
 test("el fallback offline conserva ES y EN y descarta paginas antiguas", async () => {
   const worker = harness({
     "chiletedevpath-4.12.0": { "/en/missing/": new Response("antiguo") },

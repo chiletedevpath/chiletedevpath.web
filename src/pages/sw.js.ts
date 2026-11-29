@@ -8,6 +8,10 @@ const pages = [
   "/ruta/software/",
   "/ruta/excel/",
   "/ruta/software/fundamentos/",
+  "/ruta/software/fundamentos/entrada-proceso-salida/",
+  "/ruta/software/pseudocodigo/",
+  "/ruta/software/pseudocodigo/decisiones/",
+  "/ruta/software/programacion-basica/",
   "/proyectos/",
   "/sobre/",
   "/recursos/",
@@ -22,6 +26,10 @@ const pages = [
   "/en/ruta/software/",
   "/en/ruta/excel/",
   "/en/ruta/software/fundamentos/",
+  "/en/ruta/software/fundamentos/entrada-proceso-salida/",
+  "/en/ruta/software/pseudocodigo/",
+  "/en/ruta/software/pseudocodigo/decisiones/",
+  "/en/ruta/software/programacion-basica/",
   "/en/proyectos/",
   "/en/sobre/",
   "/en/recursos/",
@@ -117,7 +125,10 @@ async function networkFirst(request, fallbackUrl) {
 
 async function cacheFirst(request) {
   const cache = await caches.open(CACHE_NAME);
-  const cachedResponse = await cache.match(request);
+  const url = new URL(request.url);
+  // Hashed Astro assets are public and invariant; preview may vary them by Origin.
+  const isBuiltAsset = url.origin === self.location.origin && url.pathname.startsWith("/_astro/");
+  const cachedResponse = await cache.match(request, { ignoreVary: isBuiltAsset });
 
   if (cachedResponse) {
     return cachedResponse;
@@ -157,6 +168,14 @@ self.addEventListener("fetch", (event) => {
   const requestUrl = new URL(event.request.url);
 
   if (requestUrl.origin !== self.location.origin) {
+    return;
+  }
+
+  // Private flows must never use the public cache or the offline home fallback.
+  const pathParts = requestUrl.pathname.split("/").filter(Boolean);
+  const section = pathParts[0] === "en" ? pathParts[1] : pathParts[0];
+  if (["acceso", "cuenta", "admin", "auth", "api"].includes(section)) {
+    event.respondWith(fetch(event.request, { cache: "no-store" }));
     return;
   }
 
