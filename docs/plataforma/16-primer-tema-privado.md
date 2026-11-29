@@ -1,0 +1,28 @@
+# Primer tema: entorno y entrada/salida
+
+## Preparación
+
+Fuente: aprendizaje/02-programacion-basica/01-entorno-y-entrada-salida. Se revisaron diez archivos: README, cuatro ejemplos, tres prácticas y dos soluciones. No se modifican los originales. El paquete conserva bytes de texto, nombres, lenguaje y separación de tipos. El contenido sigue en español; no se presenta una traducción inexistente.
+
+Ejecutar desde la raíz web:
+
+```sh
+node scripts/prepare-console-topic.mjs
+node scripts/prepare-console-topic.mjs --check
+```
+
+La preparación genera `.local-content/console-import.sql` y `console-manifest.json`. Ambos permanecen fuera de Git y de public. Los hashes SHA-256 y tamaños permiten detectar cambios posteriores en la fuente. No se suben archivos automáticamente. El generador exige el conjunto revisado de diez archivos y rechaza enlaces simbólicos, formatos inesperados y textos mayores de 100 KB.
+
+## Importación verificada en pruebas
+
+El propietario confirmó la importación. La comprobación remota verificó los diez archivos contra el manifiesto local (ruta, bytes y SHA-256), la denegación anónima y no-store. Se incorporó un visor autenticado con texto seguro, hashes comprobados antes de mostrar el paquete y limpieza al salir validada en navegador con proveedor simulado. No se ha confirmado todavía con el propietario la revisión visual del tema completo.
+
+Revisar el SQL generado y ejecutarlo una sola vez en chiletedevpath-pruebas. Se registra `programming-console`, versión 1, idioma es, en learning_content, con formato source-bundle-v1. No requiere modificar la función remota: esta ya entrega actividades por ID y aplica RLS. Una ejecución duplicada falla; no sobreescribe materiales silenciosamente.
+
+Se reutiliza JSONB para este paquete de texto pequeño. No es el mecanismo definido para libros, binarios o archivos grandes. El manifiesto no acredita licencias ni autoría: la trazabilidad se conserva desde el currículo y debe revisarse antes de distribución pública.
+
+## Cierre pendiente
+
+El visor incorpora filtros por lenguaje y tipo de material y descarga individual de los bytes verificados. Los nombres se limitan a los archivos admitidos y se descarta la ruta al descargar. Los enlaces Blob son temporales y se revocan; no son enlaces públicos al servidor. Los archivos ya descargados no se pueden revocar al cerrar sesión. La prueba local de navegador comprueba filtrado, nombre de descarga y limpieza.
+
+Pendiente: comprobar remotamente la suspensión para este paquete específico y revisar el visor con el propietario. El tema no guarda avance. Solo después sustituir enlaces de ese tema en pruebas. El contenido original sigue públicamente accesible mientras GitHub sea público; no anunciar exclusividad ni protección integral.
