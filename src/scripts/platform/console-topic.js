@@ -1,7 +1,10 @@
 import { getLearningActivity } from "../../data/learning-catalog.js";
+import { initContentProgress } from "./content-progress.js";
 const definition = getLearningActivity("programming-console");
 export function initConsoleTopic(client, root, panel) {
   const area = panel.querySelector("[data-console-topic]");
+  const progress = initContentProgress(client, area, () => {}, definition.id);
+  const progressPanel = area.querySelector("[data-console-progress]");
   const button = area.querySelector("[data-console-open]");
   const status = area.querySelector("[data-console-status]");
   const files = area.querySelector("[data-console-files]");
@@ -26,6 +29,8 @@ export function initConsoleTopic(client, root, panel) {
   let epoch = 0,
     controller;
   const reset = () => {
+    progress.reset();
+    progressPanel.hidden = true;
     epoch++;
     controller?.abort();
     files.replaceChildren();
@@ -123,7 +128,13 @@ export function initConsoleTopic(client, root, panel) {
       filters.hidden = false;
       filter();
       status.textContent =
-        "Diez materiales cargados y verificados. Ejecuta el código en tu entorno; este tema todavía no guarda avance.";
+        "Diez materiales cargados y verificados. Ejecuta el código en tu entorno.";
+      await progress.activate(data.session.user.id);
+      if (generation !== epoch) {
+        progress.reset();
+        return;
+      }
+      progressPanel.hidden = false;
     } catch {
       if (generation === epoch) {
         files.replaceChildren();

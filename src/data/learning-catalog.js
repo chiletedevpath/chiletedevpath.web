@@ -42,7 +42,7 @@ const activities = [
     format: "source-bundle-v1",
     materialCount: 10,
     titles: { es: "Entorno y entrada/salida", en: "Environment and input/output" },
-    progress: null,
+    progress: { checkpoints: ["read", "compare"], reporting: "self_reported" },
   },
 ];
 

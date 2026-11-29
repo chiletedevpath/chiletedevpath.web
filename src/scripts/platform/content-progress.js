@@ -1,8 +1,14 @@
 import { getLearningActivity } from "../../data/learning-catalog.js";
 import { normalizeActivityProgress } from "./progress-contract.js";
-const definition = getLearningActivity("programming-variables");
 // Uses the existing account-owned RPC, revision checks and idempotent retries.
-export function initContentProgress(client, panel, onChange = () => {}) {
+export function initContentProgress(
+  client,
+  panel,
+  onChange = () => {},
+  activityId = "programming-variables",
+) {
+  const definition = getLearningActivity(activityId);
+  if (!definition?.progress) throw new Error("Activity has no progress contract");
   const $ = (name) => panel.querySelector(`[data-practice-${name}]`);
   let epoch = 0,
     subject = null,

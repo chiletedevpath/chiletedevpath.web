@@ -431,20 +431,20 @@ test("variables guarda y recupera avance propio sin enviar respuestas", async ({
   await page.goto("/acceso/");
   await login(page);
   await page.locator("[data-content-open]").click();
-  await page.locator("[data-practice-start]").click();
-  await expect(page.locator("[data-practice-status]")).toHaveText("Guardado confirmado.");
+  await page.locator("[data-practice-start]").first().click();
+  await expect(page.locator("[data-practice-status]").first()).toHaveText("Guardado confirmado.");
   await expect(page.locator("[data-continue-practice]")).toBeVisible();
   await expect(page.locator("[data-continue-open]")).toHaveText("Continuar práctica →");
   await page.reload();
   await login(page);
   await page.locator("[data-continue-open]").click();
   await expect(page.locator("[data-content-body]")).toBeVisible();
-  await page.locator("[data-practice-complete]").click();
-  await expect(page.locator("[data-practice-record]")).toContainText("terminada");
+  await page.locator("[data-practice-complete]").first().click();
+  await expect(page.locator("[data-practice-record]").first()).toContainText("terminada");
   await expect(page.locator("[data-continue-open]")).toHaveText("Repasar práctica →");
   await page.reload();
   await login(page);
-  await expect(page.locator("[data-practice-record]")).toContainText("terminada");
+  await expect(page.locator("[data-practice-record]").first()).toContainText("terminada");
 });
 
 test("la práctica de cuenta se carga bajo demanda y se retira al salir", async ({ page }) => {

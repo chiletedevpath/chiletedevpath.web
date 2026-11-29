@@ -54,6 +54,7 @@ try {
     "supabase/migrations/202611070001_registration_gate.sql",
     "supabase/migrations/202611280001_learning_content.sql",
     "supabase/migrations/202611280002_variables_progress.sql",
+    "supabase/migrations/202611290001_console_progress.sql",
     "supabase/tests/accounts.sql",
     "supabase/tests/progress.sql",
     "supabase/tests/owner-management.sql",
