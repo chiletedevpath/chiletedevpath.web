@@ -8,11 +8,37 @@ https://chiletedevpath.com/
 
 ## Objetivo
 
+Presentar rutas de aprendizaje de tecnologías, proyectos y recursos con evidencia verificable.
+
+## Estado de integración: 29/11/2026
+
+El acceso de estudiantes permanece local, conectado a Supabase de pruebas. El registro de prueba está restringido a correos autorizados y requiere confirmación; no hay registro público en la web desplegada. Variables permite guardar y recuperar avance declarado. El primer tema de consola entrega diez archivos autenticados con hashes verificados, filtros y descarga; todavía no guarda progreso. Las fuentes originales de GitHub siguen públicas.
+
+El estado vigente de esta etapa está en los registros [13](docs/plataforma/13-catalogo-y-progreso.md), [14](docs/plataforma/14-entrega-contenido.md), [15](docs/plataforma/15-migracion-contenido.md) y [16](docs/plataforma/16-primer-tema-privado.md). Un commit local no implica publicación. No repetir migraciones aplicadas ni cambiar la visibilidad de repositorios sin revisar sus consumidores.
+
+## Antecedentes de integración
+
+Las notas siguientes conservan el contexto de entregas previas; sus fechas y cantidades de pruebas no sustituyen el estado vigente anterior.
+
+La incorporación de cuentas y avance se documenta en el [expediente de plataforma](docs/plataforma/README.md), con alcance, controles, evidencia, riesgos y criterios de publicación. El modelo distingue visitante, estudiante y propietario único. El registro público sigue cerrado; la autenticación solo está habilitada en el piloto local. Las referencias ISO y OWASP no constituyen una certificación ni una declaración de conformidad.
+
+El [piloto de autenticación](docs/plataforma/02-entorno-y-autenticacion.md) incorpora una migración inicial para Supabase y pruebas de permisos con PostgreSQL aislado (`npm run platform:db:test`). La migración ya está aplicada en `chiletedevpath-pruebas` y el propietario completó login y TOTP reales desde el acceso local. También pasaron guardado de avance, aislamiento con dos estudiantes reales y entrega del correo de recuperación. El registro sigue cerrado; la web publicada no cambia.
+
+La [pantalla local de acceso y MFA](docs/plataforma/03-acceso-local.md) está en `/acceso/`, solo durante desarrollo. La [recuperación de contraseña](docs/plataforma/05-recuperacion-de-acceso.md) usa PKCE y comprobación MFA. SMTP de Brevo Free está configurado en pruebas: la entrega real se confirmó y se observó acceso posterior con MFA. El propietario confirmó rechazo de la contraseña anterior, acceso con la nueva y rechazo del enlace reutilizado. Una prueba remota confirmó que el cierre global impide renovar una sesión previa de A sin afectar a B. «Comprobar sesión» retira los datos ante revocación reconocida, probado con respuestas simuladas; no hay cierre visual remoto instantáneo ni medición de caducidad JWT. Estas pantallas no se generan en producción.
+
+El [guardado de avance de Fundamentos](docs/plataforma/04-avance-fundamentos.md) tiene una segunda migración probada localmente y aplicada en `chiletedevpath-pruebas`. El acceso local permite consultar y guardar el recorrido con confirmación y control de conflictos, y editar el nombre visible propio. Pasaron dieciséis pruebas de acceso, perfil, sesiones y avance con respuestas simuladas, guardado y recuperación del avance con el propietario e aislamiento por API con dos estudiantes reales. También se observó el nombre actualizado tras un nuevo acceso real. El estudiante sin autenticador puede usar su avance personal; administrar exige propietario y MFA. Registra recorridos declarados, no dominio del tema.
+
 Presentar rutas de aprendizaje independientes, proyectos con contexto, recursos y criterios de publicacion responsable. Software y productividad con datos son las areas publicadas actualmente.
 
 La web funciona como punto de entrada mas claro que un repositorio para personas que quieran aprender, revisar avance real o seguir el proyecto.
 
 ## Version actual
+
+Mantenimiento local del 03/11/2026: política LF en `.gitattributes`, retirada de componentes y portadas sin consumidores, y módulo de Pseudocódigo ES/EN conectado a las rutas y a Recursos. Estos cambios requieren revisión y despliegue antes de considerarse publicados.
+
+Integración local del 04/11/2026: Fundamentos incorpora «Del dato a una conclusión» en `/ruta/software/fundamentos/entrada-proceso-salida/` y Pseudocódigo continúa con «Decisiones a la vista» en `/ruta/software/pseudocodigo/decisiones/`, ambas también en inglés. Conservan las composiciones aprobadas y usan el tema y la navegación de la web. El caso de notas declara reglas propias, no una política institucional. La decisión recorre un algoritmo fijo, no interpreta código libre ni sustituye PSeInt. Las reflexiones no se envían, no se califican ni se conservan al recargar. Ambas actividades entran en la precarga offline. La integración de Fundamentos está aprobada; Pseudocódigo requiere revisión. Ninguna está publicada todavía.
+
+Continuación local del 05/11/2026: Programación básica tiene página propia ES/EN en `/ruta/software/programacion-basica/`, con quince temas agrupados por nivel. Cada tema enlaza conceptos, ejemplos, prácticas y soluciones de Java y Scala; el material complementario de JavaScript y TypeScript solo aparece donde existe. Las soluciones se consultan después del intento. Los programas se ejecutan en el entorno del estudiante, no en el navegador. La página está conectada con Pseudocódigo y forma parte de la precarga offline; queda pendiente de revisión y publicación.
 
 `V4.13.3`
 
