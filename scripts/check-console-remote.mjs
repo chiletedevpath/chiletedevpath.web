@@ -7,6 +7,7 @@ import { validateConfig } from "./test-platform-api.mjs";
 const credentials = parseEnv(readFileSync(".env.platform-test.local", "utf8"));
 const { url, key } = validateConfig(parseEnv(readFileSync(".env.local", "utf8")), credentials);
 const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+const suspended = process.argv.includes("--expect-suspended");
 try {
   const endpoint = `${url}/functions/v1/learning-content?activity=programming-console&version=1&lang=es`;
   const headers = { Origin: "http://127.0.0.1:4401", apikey: key };
@@ -21,20 +22,35 @@ try {
     headers: { ...headers, Authorization: `Bearer ${login.data.session.access_token}` },
     signal: AbortSignal.timeout(15000),
   });
-  assert.equal(response.status, 200);
+  assert.equal(response.status, suspended ? 404 : 200);
   assert.match(response.headers.get("cache-control"), /no-store/);
   const row = await response.json();
-  assert.equal(row.body.format, "source-bundle-v1");
-  const manifest = JSON.parse(readFileSync(".local-content/console-manifest.json", "utf8"));
-  const actual = row.body.materials.map(({ path, text, bytes, sha256 }) => {
-    assert.equal(Buffer.byteLength(text), bytes);
-    assert.equal(createHash("sha256").update(text).digest("hex"), sha256);
-    return { path, bytes, sha256 };
-  });
-  assert.deepEqual(actual, manifest);
-  console.log(
-    "PASS: diez archivos remotos coinciden en ruta, bytes y SHA-256; acceso anónimo denegado y no-store presente.",
-  );
+  const direct = await client
+    .from("learning_content")
+    .select("activity_id")
+    .eq("activity_id", "programming-console")
+    .eq("version", 1)
+    .eq("language", "es");
+  assert.ok(!direct.error && Array.isArray(direct.data), "No se pudo comprobar RLS");
+  assert.equal(direct.data.length, suspended ? 0 : 1);
+  if (suspended) {
+    assert.ok(!row.body, "Cuenta suspendida recibió materiales");
+    console.log(
+      "PASS: paquete denegado a cuenta ficticia suspendida por función y RLS; sin contenido ni caché.",
+    );
+  } else {
+    assert.equal(row.body.format, "source-bundle-v1");
+    const manifest = JSON.parse(readFileSync(".local-content/console-manifest.json", "utf8"));
+    const actual = row.body.materials.map(({ path, text, bytes, sha256 }) => {
+      assert.equal(Buffer.byteLength(text), bytes);
+      assert.equal(createHash("sha256").update(text).digest("hex"), sha256);
+      return { path, bytes, sha256 };
+    });
+    assert.deepEqual(actual, manifest);
+    console.log(
+      "PASS: diez archivos remotos coinciden en ruta, bytes y SHA-256; acceso anónimo denegado y no-store presente.",
+    );
+  }
 } catch (error) {
   console.error(
     error instanceof assert.AssertionError
