@@ -102,59 +102,79 @@ const languageNames = { javascript: "JavaScript", typescript: "TypeScript" };
                   </summary>
                   <div class="topic-content">
                     <p>{topic.goal[language]}</p>
-                    <a
-                      href={`${programmingSource}${topic.id}/README.md`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {t("Conceptos y reto del tema", "Topic concepts and challenge")} ↗
-                    </a>
-                    <div class="topic-languages">
-                      {["java", "scala"].map((code) => (
-                        <div>
-                          <h4>{code === "java" ? "Java" : "Scala"}</h4>
-                          <div class="topic-links">
-                            {[
-                              ["ejemplos", t("Ejemplos", "Examples")],
-                              ["practicas", t("Prácticas", "Practice")],
-                            ].map(([folder, title]) => (
+                    {import.meta.env.DEV && topic.number === 1 ? (
+                      <>
+                        <p>
+                          {t(
+                            "Los materiales de este tema se consultan desde Mi aprendizaje en el entorno de pruebas.",
+                            "Open this topic from My learning in the test environment. Original materials are in Spanish.",
+                          )}
+                        </p>
+                        <a href="/acceso/?actividad=programming-console#console-topic">
+                          {t(
+                            "Abrir guía, ejemplos y prácticas con mi cuenta",
+                            "Open guide, examples and practice with my account (ES)",
+                          )}{" "}
+                          →
+                        </a>
+                      </>
+                    ) : (
+                      <>
+                        <a
+                          href={`${programmingSource}${topic.id}/README.md`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {t("Conceptos y reto del tema", "Topic concepts and challenge")} ↗
+                        </a>
+                        <div class="topic-languages">
+                          {["java", "scala"].map((code) => (
+                            <div>
+                              <h4>{code === "java" ? "Java" : "Scala"}</h4>
+                              <div class="topic-links">
+                                {[
+                                  ["ejemplos", t("Ejemplos", "Examples")],
+                                  ["practicas", t("Prácticas", "Practice")],
+                                ].map(([folder, title]) => (
+                                  <a
+                                    href={`${programmingSource}${topic.id}/${code}/${folder}/`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    {title} ↗
+                                  </a>
+                                ))}
+                              </div>
+                              <details class="topic-solution">
+                                <summary>
+                                  {t("Comparar después de resolver", "Compare after solving")}
+                                </summary>
+                                <a
+                                  href={`${programmingSource}${topic.id}/${code}/soluciones/`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  {t("Solución de referencia", "Reference solution")} ↗
+                                </a>
+                              </details>
+                            </div>
+                          ))}
+                        </div>
+                        {topic.complementary.length > 0 && (
+                          <div class="topic-complementary">
+                            <span>{t("Práctica complementaria", "Complementary practice")}</span>
+                            {topic.complementary.map((code) => (
                               <a
-                                href={`${programmingSource}${topic.id}/${code}/${folder}/`}
+                                href={`${programmingSource}${topic.id}/${code}/`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                               >
-                                {title} ↗
+                                {languageNames[code]} ↗
                               </a>
                             ))}
                           </div>
-                          <details class="topic-solution">
-                            <summary>
-                              {t("Comparar después de resolver", "Compare after solving")}
-                            </summary>
-                            <a
-                              href={`${programmingSource}${topic.id}/${code}/soluciones/`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              {t("Solución de referencia", "Reference solution")} ↗
-                            </a>
-                          </details>
-                        </div>
-                      ))}
-                    </div>
-                    {topic.complementary.length > 0 && (
-                      <div class="topic-complementary">
-                        <span>{t("Práctica complementaria", "Complementary practice")}</span>
-                        {topic.complementary.map((code) => (
-                          <a
-                            href={`${programmingSource}${topic.id}/${code}/`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {languageNames[code]} ↗
-                          </a>
-                        ))}
-                      </div>
+                        )}
+                      </>
                     )}
                   </div>
                 </details>

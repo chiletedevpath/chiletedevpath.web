@@ -345,6 +345,22 @@ test("nombre visible valida longitud real y rechaza controles", () => {
   expect(validateDisplayName("😀".repeat(60))).toBe("😀".repeat(60));
 });
 
+test("primer tema usa acceso privado solo en desarrollo, ES y EN", async ({ page }) => {
+  for (const prefix of ["", "/en"]) {
+    await page.goto(`${prefix}/ruta/software/programacion-basica/`);
+    const topic = page.locator(".programming-topic").first();
+    await topic.locator("summary").first().click();
+    await expect(topic.locator('a[href^="/acceso/"]')).toHaveAttribute(
+      "href",
+      "/acceso/?actividad=programming-console#console-topic",
+    );
+    await expect(topic.locator('a[href*="github.com"]')).toHaveCount(0);
+    await expect(
+      page.locator(".programming-topic").nth(1).locator('a[href*="github.com"]').first(),
+    ).toHaveCount(1);
+  }
+});
+
 test("el tema privado verifica archivos y los elimina al cerrar sesión", async ({ page }) => {
   await mockBackend(page);
   const text = "Texto de prueba <script>no ejecutar</script>";

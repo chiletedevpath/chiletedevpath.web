@@ -5,6 +5,11 @@ export function initWorkspace(root) {
   root.dataset.workspaceView = "learning-personal";
   const context = root.querySelector("#workspace-context");
   const params = new URLSearchParams(location.search);
+  if (params.get("actividad") === "programming-console") {
+    context.hidden = false;
+    context.textContent =
+      "Entorno y entrada/salida · Inicia sesión y abre los materiales del tema en Programación básica. El contenido original está en español.";
+  }
   if (params.get("actividad") === "fundamentos") {
     context.hidden = false;
     context.textContent =
