@@ -83,6 +83,13 @@ const labels = isEnglish
       );
     })}
 
+    {import.meta.env.DEV && (
+      <li>
+        <a href="/acceso/" data-nav-link data-account-entry>
+          {isEnglish ? "My learning (ES pilot)" : "Mi aprendizaje"}
+        </a>
+      </li>
+    )}
     {moreItems.length > 0 && (
       <li class="menu-grupo" data-more-group>
         <button

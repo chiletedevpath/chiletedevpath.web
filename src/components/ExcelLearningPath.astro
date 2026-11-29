@@ -1,4 +1,6 @@
 ---
+import ModuleAccessLabel from "./ModuleAccessLabel.astro";
+import AccessPolicyNote from "./AccessPolicyNote.astro";
 import { getLearningPaths } from "../data/ruta.js";
 import { excelPractices, getExcelPracticeUrl } from "../data/excel-practices.js";
 import "../styles/pages/aprendizaje-detalle.css";
@@ -77,6 +79,7 @@ const source = "https://github.com/chiletedevpath/aprendizaje/tree/main/excel-y-
     <section id="contenido-modulo">
       <p class="etiqueta">02 / {label("RECORRIDO", "SEQUENCE")}</p>
       <h2>{label("Primero una habilidad; después, un sistema", "First a skill, then a system")}</h2>
+      <AccessPolicyNote lang={lang} />
       <div class="learning-phases">
         {path.stages.map((stage) => (
           <section>
@@ -92,6 +95,7 @@ const source = "https://github.com/chiletedevpath/aprendizaje/tree/main/excel-y-
                     <h3>{module.title}</h3>
                   </div>
                   <p>{module.description}</p>
+                  <ModuleAccessLabel access={module.access} lang={lang} />
                   <div class="learning-practice-links">
                     {excelPractices[module.id].map((file) => (
                       <a

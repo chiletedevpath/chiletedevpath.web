@@ -1,4 +1,7 @@
 ---
+import ModuleAccessLabel from "./ModuleAccessLabel.astro";
+import AccessPolicyNote from "./AccessPolicyNote.astro";
+import { getModulePage } from "../data/module-pages.js";
 const { lang = "es", paths = [] } = Astro.props;
 const copy =
   lang === "en"
@@ -94,6 +97,7 @@ const copy =
             ></progress>
           </div>
 
+          <AccessPolicyNote lang={lang} />
           <details class="route-details">
             <summary
               aria-label={`${lang === "en" ? "Explore modules" : "Explorar módulos"}: ${path.title}`}
@@ -117,7 +121,11 @@ const copy =
                   <ol>
                     {stage.modules.map((module) => (
                       <li class:list={{ "is-planned": module.status === "planned" }}>
-                        <a href={module.href} target="_blank" rel="noopener noreferrer">
+                        <a
+                          href={getModulePage(module.id, lang) || module.href}
+                          target={getModulePage(module.id, lang) ? undefined : "_blank"}
+                          rel={getModulePage(module.id, lang) ? undefined : "noopener noreferrer"}
+                        >
                           <span>{module.number}</span>
                           <strong>{module.title}</strong>
                           <em>
@@ -130,6 +138,7 @@ const copy =
                             {copy.open}: {module.title}
                           </span>
                         </a>
+                        <ModuleAccessLabel access={module.access} lang={lang} />
                       </li>
                     ))}
                   </ol>

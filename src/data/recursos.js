@@ -1,5 +1,44 @@
 export const resources = [
   {
+    title: "Pseudocódigo: guía y práctica",
+    description:
+      "Secuencias, decisiones y bucles con pruebas de escritorio, retos y archivos para ejecutar en PSeInt.",
+    status: "Disponible",
+    type: "Estudiar y practicar",
+    category: "ejercicios",
+    tags: ["logica"],
+    level: "Básico",
+    topic: "PSeInt y control de flujo",
+    time: "Por bloques",
+    href: "/ruta/software/pseudocodigo/",
+  },
+  {
+    title: "Web: Grid responsive",
+    description:
+      "HTML y CSS de una distribución por áreas. Descarga ambos archivos y abre index.html para comparar anchos de pantalla.",
+    status: "Disponible",
+    type: "Práctica local",
+    category: "ejercicios",
+    tags: ["web"],
+    level: "Básico",
+    topic: "CSS Grid y media queries",
+    time: "20-30 min",
+    href: "https://github.com/chiletedevpath/aprendizaje/tree/main/07-desarrollo-web/06-flexbox-grid-y-responsive/practicas/layout-grid-responsive",
+  },
+  {
+    title: "Excel: fórmulas y referencias",
+    description:
+      "Presupuesto y cotizador con datos ficticios. Abre el libro en Excel, cambia una entrada y comprueba el cálculo.",
+    status: "Disponible",
+    type: "Práctica en Excel",
+    category: "ejercicios",
+    tags: ["excel"],
+    level: "Básico",
+    topic: "Referencias, fórmulas y porcentajes",
+    time: "20-40 min",
+    href: "https://github.com/chiletedevpath/aprendizaje/tree/main/excel-y-productividad/02-formulas-operadores-y-referencias",
+  },
+  {
     title: "Fundamentos: ejercicios resueltos",
     description:
       "Para estudiar una solución ya resuelta, entender el razonamiento y comparar tu propia respuesta.",
@@ -54,6 +93,45 @@ export const resources = [
 ];
 
 export const resourcesEn = [
+  {
+    title: "Pseudocode: study and practice",
+    description:
+      "Sequences, decisions and loops with desk checks, challenges and files to run in PSeInt.",
+    status: "Available",
+    type: "Study and practice",
+    category: "exercises",
+    tags: ["logica"],
+    level: "Basic",
+    topic: "PSeInt and control flow",
+    time: "By topic",
+    href: "/en/ruta/software/pseudocodigo/",
+  },
+  {
+    title: "Web: responsive Grid",
+    description:
+      "HTML and CSS for an area-based layout. Download both files and open index.html to compare viewport widths. Source material is in Spanish.",
+    status: "Available",
+    type: "Local practice",
+    category: "exercises",
+    tags: ["web"],
+    level: "Basic",
+    topic: "CSS Grid and media queries",
+    time: "20-30 min",
+    href: "https://github.com/chiletedevpath/aprendizaje/tree/main/07-desarrollo-web/06-flexbox-grid-y-responsive/practicas/layout-grid-responsive",
+  },
+  {
+    title: "Excel: formulas and references",
+    description:
+      "Budget and quotation workbooks with fictional data. Open in Excel, change an input and verify the calculation. Workbooks are in Spanish.",
+    status: "Available",
+    type: "Excel practice",
+    category: "exercises",
+    tags: ["excel"],
+    level: "Basic",
+    topic: "References, formulas and percentages",
+    time: "20-40 min",
+    href: "https://github.com/chiletedevpath/aprendizaje/tree/main/excel-y-productividad/02-formulas-operadores-y-referencias",
+  },
   {
     title: "Fundamentals: solved exercises",
     description:

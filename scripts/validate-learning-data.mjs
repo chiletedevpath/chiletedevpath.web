@@ -62,6 +62,14 @@ for (const requiredStage of ["productividad-datos", "software"]) {
 }
 
 for (const lang of ["es", "en"]) {
+  for (const path of getLearningPaths(lang)) {
+    for (const module of path.modules) {
+      register(
+        ["public", "account"].includes(module.access),
+        `Acceso sin clasificar en ${lang}: ${path.id}/${module.id}.`,
+      );
+    }
+  }
   const routes = getTechnologyRoutes(lang);
   register(routes.length >= 2, `La portada ${lang.toUpperCase()} debe mostrar al menos dos rutas.`);
   register(

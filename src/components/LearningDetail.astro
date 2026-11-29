@@ -1,5 +1,8 @@
 ---
 import { getLearningPaths } from "../data/ruta.js";
+import ModuleAccessLabel from "./ModuleAccessLabel.astro";
+import AccessPolicyNote from "./AccessPolicyNote.astro";
+import { getModulePage } from "../data/module-pages.js";
 import {
   fundamentalBlocks,
   fundamentalExercises,
@@ -77,6 +80,19 @@ const label = (es, english) => (en ? english : es);
     {label("Comenzar por los fundamentos", "Start with fundamentals")} {moduleView ? "↗" : "→"}
   </a>
 </header>
+{moduleView && (
+  <div class="contenedor learning-activity-entry">
+    <p>
+      {label(
+        "Práctica interactiva · Entrada, proceso y salida",
+        "Interactive activity · Input, process and output",
+      )}
+    </p>
+    <a class="boton boton-principal" href={`${moduleUrl}entrada-proceso-salida/`}>
+      {label("Del dato a una conclusión", "From data to a conclusion")} →
+    </a>
+  </div>
+)}
 <div class="contenedor learning-layout">
   <aside class="learning-index">
     <nav aria-label={label("En esta página", "On this page")}>
@@ -143,6 +159,7 @@ const label = (es, english) => (en ? english : es);
         </ol>
       ) : (
         <div class="learning-phases">
+          <AccessPolicyNote lang={lang} />
           {path.stages.map((stage) => (
             <section>
               <h3>
@@ -153,15 +170,16 @@ const label = (es, english) => (en ? english : es);
                 {stage.modules.map((module) => (
                   <li>
                     <a
-                      href={module.id === "fundamentos" ? moduleUrl : module.href}
-                      target={module.id === "fundamentos" ? undefined : "_blank"}
-                      rel={module.id === "fundamentos" ? undefined : "noopener noreferrer"}
+                      href={getModulePage(module.id, lang) || module.href}
+                      target={getModulePage(module.id, lang) ? undefined : "_blank"}
+                      rel={getModulePage(module.id, lang) ? undefined : "noopener noreferrer"}
                     >
                       <span>
                         {module.number} · {module.title}
                       </span>
                       <small>{module.statusLabel}</small>
                     </a>
+                    <ModuleAccessLabel access={module.access} lang={lang} />
                   </li>
                 ))}
               </ol>
@@ -219,12 +237,7 @@ const label = (es, english) => (en ? english : es);
               "These criteria describe what to demonstrate; they do not track or certify your progress. Linked materials are in Spanish.",
             )}
           </p>
-          <a
-            class="learning-next"
-            href="https://github.com/chiletedevpath/aprendizaje/tree/main/01-pseudocodigo"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a class="learning-next" href={`${prefix}/ruta/software/pseudocodigo/`}>
             {label("Después: 01 · Pseudocódigo", "Next: 01 · Pseudocode")} →
           </a>
         </>
