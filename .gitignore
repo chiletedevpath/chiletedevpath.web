@@ -22,10 +22,13 @@ out/
 *.bak
 .env
 .env.local
+.env.platform-test.local
+.local-content/
 .dev.vars
 .wrangler/
 playwright-report/
 test-results/
+test-results-auth/
 
 # Imagenes generadas en revision local
 public/assets/img/ChatGPT Image *.png
