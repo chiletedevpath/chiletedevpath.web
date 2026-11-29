@@ -1,0 +1,77 @@
+<section id="registration-panel" role="tabpanel" aria-labelledby="registration-tab" hidden>
+  <p class="registration-notice">Registro en el proyecto de pruebas · solo correos autorizados.</p>
+  <form id="registration-form">
+    <label for="registration-name">¿Cómo quieres que te llamemos?</label>
+    <input
+      id="registration-name"
+      name="display_name"
+      autocomplete="nickname"
+      required
+      minlength="2"
+      maxlength="60"
+    />
+    <label for="registration-email">Correo</label>
+    <input
+      id="registration-email"
+      name="email"
+      type="email"
+      autocomplete="email"
+      required
+      maxlength="254"
+    />
+    <label for="registration-password">Contraseña</label>
+    <input
+      id="registration-password"
+      name="password"
+      type="password"
+      autocomplete="new-password"
+      required
+      minlength="12"
+      maxlength="128"
+      aria-describedby="registration-password-hint"
+    />
+    <p id="registration-password-hint">
+      Al menos 12 caracteres. Usa una contraseña distinta de la de tu correo.
+    </p>
+    <label for="registration-confirm">Repite la contraseña</label>
+    <input
+      id="registration-confirm"
+      type="password"
+      autocomplete="new-password"
+      required
+      maxlength="128"
+    />
+    <label class="tab-session-choice">
+      <input id="registration-consent" type="checkbox" required />
+      <span>
+        He leído el <a href="#registration-privacy">aviso del registro de pruebas</a>.
+      </span>
+    </label>
+    <p id="registration-privacy">
+      Tu nombre y correo se guardan en Supabase de pruebas. Supabase gestiona tu contraseña y Brevo
+      envía el correo de confirmación. No se guardan aquí tus notas ni reflexiones. Este registro
+      todavía no está disponible para el público.
+    </p>
+    <button type="submit">Crear mi cuenta de pruebas →</button>
+    <p id="registration-status" role="status"></p>
+  </form>
+  <div id="registration-result" hidden>
+    <span class="access-kicker">SIGUIENTE PASO</span>
+    <h2>Solicitud recibida.</h2>
+    <p>
+      El servicio respondió a la solicitud; esto no acredita la entrega del correo.
+      Si el correo puede registrarse, recibirás un enlace para confirmarlo. Ábrelo en este mismo
+      navegador antes de 15 minutos. Revisa también la carpeta de spam.
+    </p>
+    <p class="registration-notice">
+      Todavía no has iniciado sesión. Si ya tenías una cuenta, entra con tu contraseña o usa la
+      recuperación.
+    </p>
+    <a class="access-preview-button" href="/acceso/">
+      Ir a iniciar sesión →
+    </a>
+    <button id="registration-again" type="button" class="secondary">
+      Volver al formulario
+    </button>
+  </div>
+</section>

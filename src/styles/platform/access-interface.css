@@ -1,0 +1,177 @@
+.access:has(.access-welcome) {
+  width: min(1060px, calc(100% - 40px));
+  margin-block: 28px 60px;
+}
+.access-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.access .account-theme-toggle {
+  padding: 0;
+  color: var(--tema-texto);
+  background: var(--tema-superficie);
+  border-color: var(--tema-borde);
+}
+[data-theme="dark"] .access button:not(.secondary):not([role="tab"]):not(.account-theme-toggle) {
+  color: var(--tema-fondo);
+}
+.access-welcome {
+  position: relative;
+  margin-top: 26px;
+  min-height: 240px;
+  display: flex;
+  align-items: end;
+  overflow: hidden;
+  background: #17302f;
+  color: #fff;
+}
+.access-welcome > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.access-welcome::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(10, 28, 27, 0.95),
+    rgba(10, 28, 27, 0.7) 65%,
+    rgba(10, 28, 27, 0.35)
+  );
+}
+.access-welcome > div {
+  position: relative;
+  z-index: 1;
+  padding: 28px 32px;
+}
+.access .access-welcome h1 {
+  font-size: 34px;
+  line-height: 1.15;
+  margin: 10px 0 16px;
+}
+.access .access-welcome .access-environment {
+  color: #d5df68;
+  margin: 0;
+}
+.access-intro {
+  max-width: 70ch;
+  margin: 22px 0;
+  font-size: 14px;
+}
+.access-entry {
+  max-width: 560px;
+  margin: 32px auto 0;
+}
+.access:has(#access-login[hidden]) .access-entry {
+  display: none;
+}
+#access-mode {
+  display: flex;
+  border-bottom: 1px solid var(--tema-borde);
+  margin-bottom: 26px;
+}
+.access #access-mode button {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  color: var(--tema-texto-suave);
+}
+.access #access-mode button[aria-selected="true"] {
+  color: var(--tema-acento);
+  border-bottom-color: var(--tema-acento);
+}
+.registration-notice {
+  padding: 10px 14px;
+  margin-bottom: 22px;
+  background: var(--tema-superficie-alterna);
+  border-left: 3px solid var(--tema-acento);
+  font-size: 14px;
+}
+.access-guest {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 28px 0;
+  margin-top: 24px;
+  border-top: 1px solid var(--tema-borde);
+}
+.access-guest span,
+.access-previews {
+  font-size: 14px;
+  color: var(--tema-texto-suave);
+}
+.access-previews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  border-top: 1px solid var(--tema-borde);
+  padding-top: 20px;
+}
+.access .access-preview-button {
+  display: block;
+  margin: 24px 0;
+  padding: 12px 16px;
+  background: var(--tema-acento);
+  color: var(--tema-superficie);
+  text-decoration: none;
+  text-align: center;
+  border-radius: 4px;
+}
+.access-kicker {
+  color: var(--tema-acento);
+  font:
+    12px Consolas,
+    monospace;
+}
+#registration-status:empty {
+  display: none;
+}
+#registration-form > p {
+  font-size: 13px;
+  color: var(--tema-texto-suave);
+}
+.access .tab-session-choice a {
+  display: inline;
+}
+@media (max-width: 600px) {
+  .access .access-welcome h1 {
+    font-size: 28px;
+  }
+  .access-welcome > div {
+    padding: 24px 20px;
+  }
+  .access-welcome {
+    min-height: 260px;
+  }
+  .access-guest {
+    justify-items: start;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .access-entry {
+    animation: access-enter 0.35s ease-out both;
+  }
+  .access #access-mode button {
+    transition:
+      color 0.18s,
+      border-color 0.18s;
+  }
+  @keyframes access-enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

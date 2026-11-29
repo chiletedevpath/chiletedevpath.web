@@ -1,0 +1,245 @@
+---
+import "../../../styles/core/tokens.css";
+import "../../../styles/core/reset.css";
+import "../../../styles/platform/access-design.css";
+import AccountThemeToggle from "../../../components/AccountThemeToggle.astro";
+export function getStaticPaths() {
+  return import.meta.env.DEV ? [{ params: { path: undefined } }] : [];
+}
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Tu espacio · Diseño de acceso | Chilete DevPath</title>
+  </head>
+  <body>
+    <a class="design-skip" href="#acceso">
+      Ir al acceso
+    </a>
+    <header class="entry-header">
+      <a href="/" class="entry-brand">
+        <img src="/assets/img/marca-simbolo-nav.png" alt="" width="42" height="42" />
+        Chilete DevPath
+      </a>
+      <div>
+        <span class="design-label">Vista de diseño · sin conexión a cuentas</span>
+        <AccountThemeToggle />
+      </div>
+    </header>
+    <main class="entry-layout">
+      <section class="entry-story" aria-labelledby="story-title">
+        <img
+          class="entry-photo"
+          src="/assets/img/editorial/editorial-ruta-aprendizaje.webp"
+          alt=""
+          width="1440"
+          height="600"
+        />
+        <div class="entry-story-copy">
+          <span class="entry-eyebrow">TECNOLOGÍA, PASO A PASO</span>
+          <h1 id="story-title">
+            Tu próximo paso
+            <br />
+            empieza aquí.
+          </h1>
+          <p>
+            Explora una ruta. Prueba una idea.
+            <br />
+            Construye algo que puedas explicar.
+          </p>
+          <a href="/ruta/" class="story-link">
+            Explorar las rutas <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <div class="entry-path" aria-hidden="true">
+          <span>Explorar</span>
+          <i></i>
+          <span>Practicar</span>
+          <i></i>
+          <span>Construir</span>
+        </div>
+      </section>
+      <section id="acceso" class="entry-account" aria-labelledby="entry-title">
+        <div class="entry-account-inner">
+          <p class="entry-eyebrow">MI APRENDIZAJE</p>
+          <h2 id="entry-title" tabindex="-1">
+            Qué bueno verte de nuevo.
+          </h2>
+          <p id="entry-description" class="entry-description">
+            Entra a tu espacio y retoma tu camino.
+          </p>
+          <div class="entry-tabs" role="tablist" aria-label="Acceso a tu espacio">
+            <button
+              type="button"
+              id="design-login-tab"
+              role="tab"
+              aria-selected="true"
+              aria-controls="design-login"
+            >
+              Iniciar sesión
+            </button>
+            <button
+              type="button"
+              id="design-register-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="design-register"
+              tabindex="-1"
+            >
+              Crear cuenta
+            </button>
+          </div>
+          <section id="design-login" role="tabpanel" aria-labelledby="design-login-tab">
+            <form data-design-form="login">
+              <label for="design-email">Correo electrónico</label>
+              <input
+                id="design-email"
+                type="email"
+                autocomplete="username"
+                placeholder="tu@correo.com"
+                required
+                maxlength="254"
+              />
+              <div class="entry-label-row">
+                <label for="design-password">Contraseña</label>
+                <a href="#recuperacion" data-design-recovery>
+                  ¿La olvidaste?
+                </a>
+              </div>
+              <div class="entry-password">
+                <input
+                  id="design-password"
+                  type="password"
+                  autocomplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  data-reveal="design-password"
+                  aria-label="Mostrar contraseña"
+                  aria-pressed="false"
+                >
+                  Mostrar
+                </button>
+              </div>
+              <p class="entry-session-note">
+                En equipos compartidos, cierra tu sesión al terminar.
+              </p>
+              <button class="entry-primary" type="submit">
+                Entrar a mi espacio <span aria-hidden="true">→</span>
+              </button>
+            </form>
+          </section>
+          <section
+            id="design-register"
+            role="tabpanel"
+            aria-labelledby="design-register-tab"
+            hidden
+          >
+            <form data-design-form="register">
+              <label for="design-name">¿Cómo quieres que te llamemos?</label>
+              <input
+                id="design-name"
+                autocomplete="nickname"
+                minlength="2"
+                maxlength="60"
+                required
+              />
+              <label for="design-register-email">Correo electrónico</label>
+              <input
+                id="design-register-email"
+                type="email"
+                autocomplete="email"
+                required
+                maxlength="254"
+              />
+              <label for="design-new-password">Crea una contraseña</label>
+              <div class="entry-password">
+                <input
+                  id="design-new-password"
+                  type="password"
+                  autocomplete="new-password"
+                  minlength="12"
+                  maxlength="128"
+                  aria-describedby="design-password-hint"
+                  required
+                />
+                <button
+                  type="button"
+                  data-reveal="design-new-password"
+                  aria-label="Mostrar contraseña"
+                  aria-pressed="false"
+                >
+                  Mostrar
+                </button>
+              </div>
+              <p id="design-password-hint" class="entry-session-note">
+                Al menos 12 caracteres. No uses la contraseña de tu correo.
+              </p>
+              <label class="entry-consent">
+                <input type="checkbox" required />
+                <span>
+                  He leído el <a href="/politicas/">aviso de privacidad</a>.
+                </span>
+              </label>
+              <button class="entry-primary" type="submit">
+                Crear mi cuenta <span aria-hidden="true">→</span>
+              </button>
+            </form>
+          </section>
+          <section id="design-recovery" hidden aria-label="Recuperar acceso">
+            <form data-design-form="recovery">
+              <label for="design-recovery-email">Correo de tu cuenta</label>
+              <input id="design-recovery-email" type="email" autocomplete="email" required />
+              <button class="entry-primary" type="submit">
+                Solicitar enlace <span aria-hidden="true">→</span>
+              </button>
+            </form>
+            <button class="entry-back" type="button" data-design-back>
+              Volver a iniciar sesión
+            </button>
+          </section>
+          <section id="design-feedback" hidden aria-label="Estado de la solicitud">
+            <span class="entry-state-symbol" aria-hidden="true">
+              @
+            </span>
+            <h3>Revisa tu correo</h3>
+            <p>Abre el enlace en el mismo navegador para continuar.</p>
+            <p class="entry-demo-note">
+              Estado de muestra. Esta maqueta no envía correos ni crea cuentas.
+            </p>
+            <button class="entry-back" type="button" data-design-back>
+              Volver al acceso
+            </button>
+          </section>
+          <p id="design-status" role="status" aria-live="polite"></p>
+          <aside class="entry-visitor" aria-label="Acceso sin cuenta">
+            <div>
+              <h3>¿Solo quieres explorar?</h3>
+              <p>Continúa como visitante. El avance no se guardará en una cuenta.</p>
+            </div>
+            <a href="/ruta/">
+              Continuar sin cuenta <span aria-hidden="true">↗</span>
+            </a>
+          </aside>
+          <p class="entry-privacy">Tu espacio es personal. Nadie más debe usar tus credenciales.</p>
+        </div>
+      </section>
+    </main>
+    <footer class="entry-footer">
+      <span>Aprender con intención.</span>
+      <a href="/criterios/">Criterios</a>
+      <a href="/politicas/">Privacidad y políticas</a>
+      <span>Maqueta local. Los permisos se implementan por separado.</span>
+    </footer>
+    <script>
+      import { initAccessDesign } from "../../../scripts/platform/access-design.js";
+      initAccessDesign();
+    </script>
+  </body>
+</html>

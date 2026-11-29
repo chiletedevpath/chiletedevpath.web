@@ -11,6 +11,13 @@
     "modules:check": "node scripts/check-module-size.mjs",
     "data:check": "node scripts/validate-learning-data.mjs",
     "data:typecheck": "tsc --noEmit --project tsconfig.data.json",
+    "platform:db:test": "node scripts/test-platform-db.mjs",
+    "platform:api:test": "node scripts/test-platform-api.mjs",
+    "platform:sessions:test": "node scripts/test-platform-sessions.mjs",
+    "platform:ui:test": "playwright test --config playwright.auth.config.js",
+    "platform:unit:test": "node --test scripts/tests/*.mjs",
+    "platform:remote:check": "node scripts/check-platform-remote.mjs",
+    "platform:delivery:check": "node scripts/check-platform-delivery.mjs",
     "pwa:check": "node scripts/check-pwa.mjs",
     "pwa:test": "node --test scripts/test-pwa.mjs",
     "contact:test": "node --test scripts/test-contact.mjs",
@@ -31,6 +38,8 @@
     "wrangler": "^4.127.1"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.119.0",
+    "qrcode": "1.5.4",
     "simple-icons": "^16.29.0"
   }
 }

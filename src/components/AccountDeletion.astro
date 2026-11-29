@@ -1,0 +1,17 @@
+<section id="account-deletion" hidden aria-labelledby="deletion-heading">
+  <h2 id="deletion-heading">Eliminar mi cuenta</h2>
+  <p>
+    Se eliminarán tu cuenta, perfil y avance. No se puede deshacer. El registro administrativo y las
+    copias del proveedor tienen conservación separada.
+  </p>
+  <p>
+    Antes de confirmar, cierra sesión y vuelve a entrar con contraseña y tu autenticador, si lo
+    tienes. Dispones de cinco minutos.
+  </p>
+  <form id="deletion-form">
+    <label for="deletion-confirmation">Escribe ELIMINAR para confirmar</label>
+    <input id="deletion-confirmation" required pattern="ELIMINAR" autocomplete="off" />
+    <button type="submit">Eliminar definitivamente mi cuenta</button>
+  </form>
+  <p id="deletion-status" role="status"></p>
+</section>

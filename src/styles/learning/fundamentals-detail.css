@@ -1,0 +1,133 @@
+.learning-experience .lesson-nav a {
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+.learning-experience .fundamental-inputs {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0;
+}
+.learning-experience .fundamental-inputs label {
+  display: grid;
+  grid-template-columns: 1fr 90px;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.learning-experience .fundamental-inputs input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.learning-experience .fundamental-inputs input[aria-invalid="true"] {
+  border-color: var(--negative);
+}
+.learning-experience .reasoning {
+  grid-column: 1;
+  grid-row: 2;
+  background: var(--code);
+  color: #e5eee8;
+  list-style: none;
+  padding: 14px 0;
+  margin: 0;
+}
+.learning-experience .reasoning li {
+  padding: 12px 18px;
+  border-left: 3px solid transparent;
+  transition: background-color 0.2s;
+}
+.learning-experience .reasoning li.active {
+  background: #29463c;
+  border-color: #d1e782;
+}
+.learning-experience .reasoning small {
+  color: #a8d8c7;
+  font:
+    10px Consolas,
+    monospace;
+}
+.learning-experience .reasoning h2 {
+  font-size: 14px;
+  line-height: 1.4;
+  margin: 4px 0;
+  font-weight: 500;
+}
+.learning-experience .reasoning p {
+  font-size: 12px;
+  color: #b2c5be;
+  line-height: 1.5;
+}
+.learning-experience .fundamentals-trace {
+  justify-content: center;
+}
+.learning-experience .fundamentals-trace .trace-node {
+  width: min(100%, 310px);
+  padding: 12px;
+}
+.learning-experience .fundamentals-trace .trace-link {
+  height: 22px;
+}
+.learning-experience .fundamentals-trace .invalid {
+  border-color: #a94e34;
+  background: #f6e0d3;
+  color: #6b2f1d;
+}
+.learning-experience .case-selectors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block: 22px 12px;
+}
+.learning-experience .case-selectors [aria-pressed="true"] {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.learning-experience .case-output[data-branch="invalid"] {
+  border-color: var(--negative);
+}
+@media (max-width: 1050px) {
+  .learning-experience .reasoning {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+@media (max-width: 700px) {
+  .learning-experience .fundamental-inputs {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 4px 0;
+  }
+  .learning-experience .fundamental-inputs label {
+    grid-template-columns: 1fr;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .learning-experience .fundamental-inputs input {
+    font-size: 20px;
+  }
+  .learning-experience .prediction {
+    grid-template-columns: 1fr;
+  }
+  .learning-experience .prediction label span {
+    min-height: 46px;
+    font-size: 12px;
+  }
+  .learning-experience .prediction input {
+    top: 15px;
+  }
+  .learning-experience .reasoning li {
+    padding-block: 10px;
+  }
+  .learning-experience .reasoning h2 {
+    font-size: 13px;
+  }
+}

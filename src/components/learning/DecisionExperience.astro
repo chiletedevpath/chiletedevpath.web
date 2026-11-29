@@ -1,0 +1,323 @@
+---
+import "../../styles/learning/decision.css";
+const { lang = "es" } = Astro.props;
+const en = lang === "en";
+const prefix = en ? "/en" : "";
+const t = (es, english) => (en ? english : es);
+const foundation = `${prefix}/ruta/software/fundamentos/entrada-proceso-salida/`;
+---
+
+<div class="learning-experience shell" data-decision data-lang={en ? "en" : "es"}>
+  <nav class="lesson-nav" aria-label={t("Volver", "Back")}>
+    <a href={`${prefix}/ruta/software/pseudocodigo/`}>
+      {t("← Volver a Pseudocódigo", "← Back to Pseudocode")}
+    </a>
+    <span>{t("01 / PSEUDOCÓDIGO / DECISIONES", "01 / PSEUDOCODE / DECISIONS")}</span>
+  </nav>
+  <header class="lesson-heading">
+    <div>
+      <p class="eyebrow">{t("DECISIONES A LA VISTA", "DECISIONS IN VIEW")}</p>
+      <h1>{t("¿Por dónde pasa tu código?", "Which path does your code take?")}</h1>
+      <p class="lesson-context">
+        {t(
+          "Objetivo: explicar cómo una condición selecciona una rama.",
+          "Goal: explain how a condition selects a branch.",
+        )}
+        <br />
+        {t(
+          "Antes: distingue entradas, reglas y salidas.",
+          "Before you start: distinguish inputs, rules and outputs.",
+        )}{" "}
+        <a href={foundation}>{t("Revisar Fundamentos", "Review Fundamentals")}</a>.
+      </p>
+    </div>
+    <p>
+      {t("Modifica una entrada.", "Change an input.")}
+      <br />
+      {t("Sigue su efecto, paso a paso.", "Follow its effect, step by step.")}
+    </p>
+  </header>
+  <ol class="learning-stages" aria-label={t("Recorrido de la práctica", "Activity stages")}>
+    {[
+      ["predict", t("Predice", "Predict")],
+      ["execute", t("Comprueba", "Check")],
+      ["compare", t("Compara", "Compare")],
+      ["explain", t("Explica", "Explain")],
+    ].map(([stage, label], index) => (
+      <li data-stage={stage} aria-current={index === 0 ? "step" : undefined}>
+        <span>{String(index + 1).padStart(2, "0")}</span> {label}
+      </li>
+    ))}
+  </ol>
+  <noscript>
+    <p>
+      {t(
+        "Activa JavaScript para recorrer esta simulación.",
+        "Enable JavaScript to use this simulation.",
+      )}
+    </p>
+  </noscript>
+  <div class="experiment">
+    <aside class="input-rail">
+      <label class="eyebrow" for="age-number">
+        {t("LA ENTRADA", "THE INPUT")}
+      </label>
+      <div class="age-control">
+        <input
+          id="age-number"
+          type="number"
+          min="0"
+          max="120"
+          step="1"
+          value="20"
+          required
+          aria-describedby="age-error input-note"
+        />
+        <span>{t("años", "years")}</span>
+      </div>
+      <input
+        id="age-range"
+        aria-label={t("Cambiar edad", "Change age")}
+        type="range"
+        min="0"
+        max="120"
+        value="20"
+      />
+      <p id="age-error" class="error" role="alert"></p>
+      <p id="input-note">
+        {t(
+          "Una edad entera entre 0 y 120. La regla del ejemplo es",
+          "A whole-number age from 0 to 120. The example rule is",
+        )}{" "}
+        <code>edad ≥ 18</code>.
+      </p>
+      <fieldset class="prediction" id="prediction">
+        <legend>{t("¿Qué salida esperas?", "What output do you expect?")}</legend>
+        {[
+          ["allow", t("Acceso permitido", "Access allowed"), "↗"],
+          ["deny", t("Acceso restringido", "Access restricted"), "↘"],
+        ].map(([value, label, symbol]) => (
+          <label>
+            <input type="radio" name="prediction" value={value} />
+            <span>
+              {label}
+              <b aria-hidden="true">{symbol}</b>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      <p id="prediction-record" hidden></p>
+      <button class="primary" id="begin" disabled>
+        {t("Comprobar mi predicción", "Check my prediction")} <span aria-hidden="true">→</span>
+      </button>
+      <button class="quiet" id="new-prediction" hidden>
+        {t("Hacer otra predicción", "Make another prediction")}
+      </button>
+    </aside>
+    <div class="execution-space">
+      <div class="code-strip">
+        <span>ACCESO.PSC</span>
+        <span class="step-pill" id="step-label">
+          {t("Sin ejecutar", "Not run")}
+        </span>
+      </div>
+      <pre
+        class="code"
+        id="code-panel"
+        lang="es"
+        aria-label={t("Algoritmo de referencia", "Reference algorithm in PSeInt (Spanish syntax)")}
+      ><code><span data-line="1"><i>01</i><b>Algoritmo</b> Acceso</span><span data-line="2"><i>02</i>  <b>Definir</b> edad <b>Como Entero</b></span><span data-line="3"><i>03</i>  <b>Leer</b> edad</span><span data-line="4"><i>04</i>  <b>Si</b> edad &gt;= <em>18</em> <b>Entonces</b></span><span data-line="5"><i>05</i>    <b>Escribir</b> <q>Acceso permitido</q></span><span data-line="6"><i>06</i>  <b>SiNo</b></span><span data-line="7"><i>07</i>    <b>Escribir</b> <q>Acceso restringido</q></span><span data-line="8"><i>08</i>  <b>FinSi</b></span><span data-line="9"><i>09</i><b>FinAlgoritmo</b></span></code></pre>
+      <div class="trace-heading">
+        <span>{t("EL RECORRIDO", "THE WALKTHROUGH")}</span>
+        <span id="condition-result">{t("Condición pendiente", "Condition pending")}</span>
+      </div>
+      <div class="trace" aria-label={t("Recorrido de ejecución", "Execution walkthrough")}>
+        <div class="trace-node" data-node="start">
+          <span>{t("Inicio", "Start")}</span>
+        </div>
+        <div class="trace-link" data-edge="read" aria-hidden="true"></div>
+        <div class="trace-node" data-node="read">
+          <small>{t("ENTRADA", "INPUT")}</small>
+          <span>
+            {t("Leer edad", "Read edad")} <b id="read-value">—</b>
+          </span>
+        </div>
+        <div class="trace-link" data-edge="condition" aria-hidden="true"></div>
+        <div class="trace-node decision" data-node="condition">
+          <span>edad ≥ 18</span>
+        </div>
+        <div class="branches">
+          {[
+            ["allow", t("Sí", "Yes"), t("Acceso permitido", "Access allowed")],
+            ["deny", t("No", "No"), t("Acceso restringido", "Access restricted")],
+          ].map(([branch, label, output]) => (
+            <div class="branch" data-branch={branch}>
+              <span class="branch-label">{label}</span>
+              <span class="branch-line" aria-hidden="true"></span>
+              <div class="trace-node" data-node={branch}>
+                <small>{t("SALIDA", "OUTPUT")}</small>
+                <span>{output}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div class="finish-node" data-node="end">
+          {t("Fin", "End")}
+        </div>
+      </div>
+      <div class="memory-strip">
+        <span>{t("MEMORIA", "MEMORY")}</span>
+        <code>
+          edad <b id="memory-value">{t("sin definir", "undefined")}</b>
+        </code>
+        <span id="memory-type">—</span>
+      </div>
+      <div
+        class="playback"
+        role="group"
+        aria-label={t("Controles de ejecución", "Execution controls")}
+      >
+        <button
+          class="icon-button"
+          id="reset"
+          aria-label={t("Reiniciar ejecución", "Restart execution")}
+          title={t("Reiniciar ejecución", "Restart execution")}
+          disabled
+        >
+          ↺
+        </button>
+        <button
+          class="icon-button"
+          id="play"
+          aria-label={t("Reproducir automáticamente", "Play automatically")}
+          title={t("Reproducir o pausar", "Play or pause")}
+          disabled
+        >
+          ▶
+        </button>
+        <button class="primary" id="next" disabled>
+          {t("Siguiente paso", "Next step")} <span aria-hidden="true">→</span>
+        </button>
+        <progress
+          id="progress"
+          max="5"
+          value="0"
+          aria-label={t("Pasos ejecutados", "Steps executed")}
+        ></progress>
+      </div>
+    </div>
+  </div>
+  {en && (
+    <p class="execution-language-note">
+      The reference keeps PSeInt's Spanish keywords. <code>edad</code> means age; «Acceso permitido»
+      means access allowed and «Acceso restringido» means access restricted.
+    </p>
+  )}
+  <p class="execution-message" id="status" role="status">
+    {t(
+      "Primero, elige qué crees que ocurrirá. El algoritmo aún no se ha ejecutado.",
+      "First, choose what you think will happen. The algorithm has not run yet.",
+    )}
+  </p>
+  <div id="after-run" hidden>
+    <div class="result-summary">
+      <strong id="prediction-result"></strong>
+      <button id="open-compare" class="text-action">
+        {t("Comparar dos entradas", "Compare two inputs")} <span aria-hidden="true">↗</span>
+      </button>
+    </div>
+  </div>
+  <section class="comparison" id="comparison" hidden aria-labelledby="comparison-title">
+    <header>
+      <div>
+        <p class="eyebrow">
+          {t("CAMBIA LA ENTRADA, NO LA REGLA", "CHANGE THE INPUT, NOT THE RULE")}
+        </p>
+        <h2 id="comparison-title">
+          {t("El punto donde se separan.", "The point where paths split.")}
+        </h2>
+      </div>
+      <button class="quiet" id="boundary">
+        {t("Probar el límite: 18", "Test the boundary: 18")}
+      </button>
+    </header>
+    <div class="comparison-cases">
+      {["a", "b"].map((id) => (
+        <article>
+          <small>{id === "a" ? t("TU ENTRADA", "YOUR INPUT") : t("CONTRASTE", "COMPARISON")}</small>
+          <h3>
+            edad = <span id={`case-${id}-age`}>{id === "a" ? 20 : 17}</span>
+          </h3>
+          <p class="case-path">
+            {t("Leer", "Read")} <span aria-hidden="true">→</span>
+            <code id={`case-${id}-condition`}></code>
+            <span aria-hidden="true">→</span>
+            <b id={`case-${id}-branch`}></b>
+          </p>
+          <p id={`case-${id}-output`} class="case-output"></p>
+        </article>
+      ))}
+    </div>
+    <p id="comparison-insight" role="status"></p>
+    <button id="open-explain" class="text-action">
+      {t("Explicar lo que observé", "Explain what I observed")} <span aria-hidden="true">→</span>
+    </button>
+  </section>
+  <section class="reflection" id="reflection" hidden aria-labelledby="reflection-title">
+    <div>
+      <p class="eyebrow">{t("DALE SENTIDO AL RESULTADO", "MAKE SENSE OF THE RESULT")}</p>
+      <h2 id="reflection-title">{t("Ahora, con tus palabras.", "Now, in your own words.")}</h2>
+      <p>
+        {t(
+          "¿Qué cambia entre 17 y 18? ¿Por qué 18 recorre la misma rama que 20?",
+          "What changes between 17 and 18? Why does 18 take the same branch as 20?",
+        )}
+      </p>
+    </div>
+    <form id="reflection-form">
+      <label for="explanation">{t("Tu explicación", "Your explanation")}</label>
+      <textarea
+        id="explanation"
+        rows="3"
+        minlength="20"
+        maxlength="800"
+        required
+        placeholder={t("La condición compara…", "The condition compares…")}
+        aria-describedby="reflection-help"
+      ></textarea>
+      <p class="privacy" id="reflection-help">
+        {t(
+          "Se requieren al menos 20 caracteres para registrar la reflexión; la longitud no demuestra comprensión. El contenido no se califica ni se envía y desaparece al cerrar o recargar esta página.",
+          "At least 20 characters are required to record your reflection; length does not demonstrate understanding. Your writing is not graded or sent anywhere and disappears when you close or reload this page.",
+        )}
+      </p>
+      <button class="primary" type="submit">
+        {t("Terminar el recorrido", "Finish the walkthrough")} <span aria-hidden="true">↗</span>
+      </button>
+      <p id="reflection-status" role="status"></p>
+    </form>
+  </section>
+  <footer class="lesson-footer">
+    <a href={`${prefix}/ruta/software/programacion-basica/`}>
+      {t("Continuar con Programación básica →", "Continue to Programming basics →")}
+    </a>
+    <span>
+      {t(
+        "Ejemplo creado para Chilete DevPath. La simulación solo recorre este algoritmo: no interpreta código libre ni certifica dominio.",
+        "An example created for Chilete DevPath. This simulation only traces this algorithm: it does not interpret arbitrary code or certify proficiency.",
+      )}
+    </span>
+    <a
+      href="https://github.com/chiletedevpath/aprendizaje/tree/main/01-pseudocodigo"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {t("Explorar PSeInt en Aprendizaje ↗", "Explore PSeInt in Aprendizaje (Spanish) ↗")}
+    </a>
+    <a href={foundation}>{t("Revisar Fundamentos →", "Review Fundamentals →")}</a>
+  </footer>
+</div>
+<script>
+  import { initDecision } from "../../scripts/learning/decision-experience.js";
+  document.querySelectorAll("[data-decision]").forEach(initDecision);
+</script>

@@ -1,0 +1,138 @@
+import { getLearningActivity } from "../../data/learning-catalog.js";
+const definition = getLearningActivity("programming-console");
+export function initConsoleTopic(client, root, panel) {
+  const area = panel.querySelector("[data-console-topic]");
+  const button = area.querySelector("[data-console-open]");
+  const status = area.querySelector("[data-console-status]");
+  const files = area.querySelector("[data-console-files]");
+  const filters = area.querySelector("[data-console-filters]");
+  const language = area.querySelector("[data-console-language]");
+  const kind = area.querySelector("[data-console-kind]");
+  const count = area.querySelector("[data-console-count]");
+  const objectUrls = new Set();
+  const filter = () => {
+    let visible = 0;
+    for (const item of files.children) {
+      item.hidden = !(
+        (language.value === "all" || item.dataset.language === language.value) &&
+        (kind.value === "all" || item.dataset.kind === kind.value)
+      );
+      if (!item.hidden) visible++;
+    }
+    count.textContent = `${visible} de ${files.children.length} materiales`;
+  };
+  language.addEventListener("change", filter);
+  kind.addEventListener("change", filter);
+  let epoch = 0,
+    controller;
+  const reset = () => {
+    epoch++;
+    controller?.abort();
+    files.replaceChildren();
+    for (const url of objectUrls) URL.revokeObjectURL(url);
+    objectUrls.clear();
+    filters.hidden = true;
+    language.value = "all";
+    kind.value = "all";
+    count.textContent = "";
+    status.textContent = "";
+    button.disabled = false;
+  };
+  button.addEventListener("click", async () => {
+    reset();
+    const generation = epoch;
+    controller = new AbortController();
+    button.disabled = true;
+    status.textContent = "Consultando materiales…";
+    try {
+      const { data, error } = await client.auth.getSession();
+      if (error || !data.session?.access_token) throw new Error();
+      const url = new URL("/functions/v1/learning-content", root.dataset.url);
+      url.search = new URLSearchParams({
+        activity: definition.id,
+        version: String(definition.version),
+        lang: "es",
+      });
+      const response = await fetch(url, {
+        headers: { apikey: root.dataset.key, Authorization: `Bearer ${data.session.access_token}` },
+        cache: "no-store",
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
+      });
+      if (!response.ok) throw new Error();
+      const row = await response.json();
+      if (generation !== epoch) return;
+      if (
+        row.activity_id !== definition.id ||
+        row.version !== definition.version ||
+        row.language !== "es" ||
+        row.body?.format !== definition.format ||
+        row.body.materials?.length !== definition.materialCount
+      )
+        throw new Error();
+      const fragment = document.createDocumentFragment();
+      const paths = new Set();
+      for (const file of row.body.materials) {
+        if (
+          typeof file.text !== "string" ||
+          file.text.length > 100000 ||
+          !/^(README\.md|(java|scala)\/(ejemplos|practicas|soluciones)\/[\w.-]+\.(java|scala))$/.test(
+            file.path,
+          )
+        )
+          throw new Error();
+        if (paths.has(file.path)) throw new Error();
+        paths.add(file.path);
+        const bytes = new TextEncoder().encode(file.text);
+        const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), (b) =>
+          b.toString(16).padStart(2, "0"),
+        ).join("");
+        if (bytes.length !== file.bytes || hash !== file.sha256) throw new Error();
+        const details = document.createElement("details");
+        const parts = file.path.split("/");
+        details.dataset.language = parts.length === 1 ? "guide" : parts[0];
+        details.dataset.kind = parts.length === 1 ? "guide" : parts[1];
+        const summary = document.createElement("summary");
+        summary.textContent = file.path;
+        details.append(summary);
+        const pre = document.createElement("pre");
+        const code = document.createElement("code");
+        code.textContent = file.text;
+        pre.append(code);
+        details.append(pre);
+        const download = document.createElement("button");
+        download.type = "button";
+        download.textContent = "Descargar archivo";
+        download.addEventListener("click", () => {
+          if (generation !== epoch) return;
+          const url = URL.createObjectURL(new Blob([bytes], { type: "text/plain;charset=utf-8" }));
+          objectUrls.add(url);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = parts.at(-1);
+          link.click();
+          setTimeout(() => {
+            URL.revokeObjectURL(url);
+            objectUrls.delete(url);
+          }, 1000);
+        });
+        details.append(download);
+        fragment.append(details);
+      }
+      if (generation !== epoch) return;
+      files.replaceChildren(fragment);
+      filters.hidden = false;
+      filter();
+      status.textContent =
+        "Diez materiales cargados y verificados. Ejecuta el código en tu entorno; este tema todavía no guarda avance.";
+    } catch {
+      if (generation === epoch) {
+        files.replaceChildren();
+        status.textContent =
+          "No se pudieron verificar los materiales. No se muestra contenido incompleto.";
+      }
+    } finally {
+      if (generation === epoch) button.disabled = false;
+    }
+  });
+  return { reset };
+}

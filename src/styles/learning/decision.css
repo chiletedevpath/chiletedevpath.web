@@ -1,0 +1,15 @@
+@import "./experience-base.css";
+@import "./experience-layout.css";
+@import "./experience-responsive.css";
+
+.learning-experience :is(.comparison, .reflection) {
+  scroll-margin-top: var(--espacio-ancla);
+}
+.learning-experience .lesson-context a {
+  text-decoration: underline;
+}
+.learning-experience .execution-language-note {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 12px;
+}

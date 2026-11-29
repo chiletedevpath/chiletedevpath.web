@@ -1,0 +1,218 @@
+---
+const { owner = false } = Astro.props;
+import AccountThemeToggle from "./AccountThemeToggle.astro";
+---
+
+<div class="account-shell" data-account-preview>
+  <aside class="account-sidebar">
+    <a class="account-wordmark" href="/">
+      <img src="/assets/img/marca-simbolo-nav.png" alt="" width="40" height="40" />
+      Chilete DevPath
+    </a>
+    <p class="account-caption">MI ESPACIO</p>
+    <nav aria-label="Espacio personal">
+      <button type="button" data-view="learning" aria-current="page">
+        Mi aprendizaje <span>01</span>
+      </button>
+      <button type="button" data-view="profile">
+        Mi perfil <span>02</span>
+      </button>
+      <button type="button" data-view="security">
+        Seguridad <span>03</span>
+      </button>
+      {owner && (
+        <>
+          <p class="account-caption">PROPIETARIO</p>
+          <button type="button" data-view="admin">
+            Administración <span>04</span>
+          </button>
+        </>
+      )}
+    </nav>
+    <div class="account-sidebar-bottom">
+      <a href="/ruta/">Explorar las rutas ↗</a>
+      <a href="/acceso/">Volver al acceso ←</a>
+    </div>
+  </aside>
+  <main class="account-main">
+    <header class="account-topbar">
+      <span>Vista local · datos de ejemplo · sin conexión a cuentas</span>
+      <a href={owner ? "/acceso/vista/estudiante/" : "/acceso/vista/propietario/"}>
+        {owner ? "Ver como estudiante" : "Ver administración"} ↗
+      </a>
+      <AccountThemeToggle />
+    </header>
+    <section data-screen="learning">
+      <p class="account-eyebrow">UN PASO A LA VEZ</p>
+      <h1>
+        Hola, <span data-preview-name>Alex</span>.<br />
+        Tu próximo paso está aquí.
+      </h1>
+      <p class="account-lead">Retoma tu recorrido o encuentra algo nuevo para practicar.</p>
+      <div class="account-progress-band">
+        <div>
+          <strong>01</strong>
+          <span>Recorrido en curso</span>
+        </div>
+        <div>
+          <strong>02 / 04</strong>
+          <span>Pasos guardados · ejemplo</span>
+        </div>
+        <div>
+          <strong>Fundamentos</strong>
+          <span>Tu punto de partida</span>
+        </div>
+      </div>
+      <article class="account-current">
+        <img
+          src="/assets/img/projects/aprendizaje-cover.webp"
+          alt="Material de programación y aprendizaje"
+          width="900"
+          height="450"
+        />
+        <div>
+          <p class="account-eyebrow">DESARROLLO DE SOFTWARE · 00</p>
+          <h2>Del dato a una conclusión.</h2>
+          <p>Identifica las entradas, comprueba el proceso y explica la salida.</p>
+          <ol class="account-steps">
+            <li class="done">Identifica</li>
+            <li class="done">Comprueba</li>
+            <li>Contrasta</li>
+            <li>Explica</li>
+          </ol>
+          <a class="account-primary" href="/ruta/software/fundamentos/entrada-proceso-salida/">
+            Abrir práctica pública →
+          </a>
+          <p class="account-small">
+            El avance de esta vista es ilustrativo. La práctica se abre sin cuenta.
+          </p>
+        </div>
+      </article>
+      <div class="account-section-heading">
+        <h2>También en tu camino</h2>
+        <a href="/ruta/">Todas las rutas ↗</a>
+      </div>
+      <div class="account-route-list">
+        <a href="/ruta/software/pseudocodigo/">
+          <span>01</span>
+          <div>
+            <strong>Pseudocódigo</strong>
+            <p>Decisiones antes de escribir código.</p>
+          </div>
+          <span>Explorar ↗</span>
+        </a>
+        <a href="/ruta/excel/">
+          <span>02</span>
+          <div>
+            <strong>Excel</strong>
+            <p>De los datos a decisiones más claras.</p>
+          </div>
+          <span>Explorar ↗</span>
+        </a>
+      </div>
+    </section>
+    <section data-screen="profile" hidden>
+      <p class="account-eyebrow">TU IDENTIDAD AQUÍ</p>
+      <h1>Mi perfil.</h1>
+      <p class="account-lead">Puedes usar el nombre con el que te sientas más cómodo.</p>
+      <form id="preview-profile" class="account-form">
+        <label for="preview-name">Nombre visible</label>
+        <input
+          id="preview-name"
+          value="Alex"
+          required
+          minlength="2"
+          maxlength="60"
+          autocomplete="nickname"
+        />
+        <label for="preview-email">Correo de ejemplo</label>
+        <input id="preview-email" type="email" value="alex@example.invalid" readonly />
+        <button class="account-primary" type="submit">
+          Guardar en esta vista
+        </button>
+        <p role="status" id="preview-profile-status"></p>
+      </form>
+    </section>
+    <section data-screen="security" hidden>
+      <p class="account-eyebrow">CONTROL DE TU CUENTA</p>
+      <h1>Seguridad.</h1>
+      <p class="account-lead">Acceso y privacidad, en un mismo lugar.</p>
+      <div class="account-setting">
+        <div>
+          <h2>Contraseña</h2>
+          <p>La recuperación estará disponible desde el acceso.</p>
+        </div>
+        <a href="/acceso/recuperacion/solicitar/">Ir a recuperación ↗</a>
+      </div>
+      <div class="account-setting">
+        <div>
+          <h2>Aplicación autenticadora</h2>
+          <p>
+            Se configura después de iniciar una sesión real. Esta vista no muestra códigos ni QR.
+          </p>
+        </div>
+        <span class="account-state">Sin configurar · ejemplo</span>
+      </div>
+      <div class="account-setting">
+        <div>
+          <h2>Eliminar cuenta</h2>
+          <p>Requerirá confirmar tu identidad. No se eliminan cuentas desde esta vista previa.</p>
+        </div>
+        <button type="button" disabled>
+          Disponible al conectar cuentas
+        </button>
+      </div>
+    </section>
+    {owner && (
+      <section data-screen="admin" hidden>
+        <p class="account-eyebrow">SOLO PROPIETARIO · VISTA DE EJEMPLO</p>
+        <h1>Administración.</h1>
+        <p class="account-lead">Un resumen del espacio, sin entrar en las respuestas de nadie.</p>
+        <div class="account-progress-band">
+          <div>
+            <strong>12</strong>
+            <span>Estudiantes · ejemplo</span>
+          </div>
+          <div>
+            <strong>07</strong>
+            <span>Con avance · ejemplo</span>
+          </div>
+          <div>
+            <strong>05</strong>
+            <span>Recorridos terminados · ejemplo</span>
+          </div>
+        </div>
+        <div class="account-section-heading">
+          <h2>Estudiantes</h2>
+          <label>
+            Buscar <input id="preview-student-search" type="search" placeholder="Nombre" />
+          </label>
+        </div>
+        <ul class="account-students">
+          {["Alex", "Lucía", "Diego"].map((name) => (
+            <li data-student={name.toLowerCase()}>
+              <span class="account-avatar">{name[0]}</span>
+              <div>
+                <strong>{name}</strong>
+                <p>Cuenta de ejemplo</p>
+              </div>
+              <span class="account-state" data-student-state>
+                Activa
+              </span>
+              <button type="button" data-preview-suspend>
+                Suspender
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p id="preview-admin-status" role="status"></p>
+        <h2>Actividad administrativa de esta vista</h2>
+        <ul id="preview-action-log" class="account-action-log"></ul>
+      </section>
+    )}
+  </main>
+</div>
+<script>
+  import { initAccountPreview } from "../scripts/platform/account-preview.js";
+  document.querySelectorAll("[data-account-preview]").forEach(initAccountPreview);
+</script>

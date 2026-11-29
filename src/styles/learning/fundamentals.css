@@ -1,0 +1,8 @@
+@import "./experience-base.css";
+@import "./experience-layout.css";
+@import "./experience-responsive.css";
+@import "./fundamentals-detail.css";
+
+.learning-experience :is(.comparison, .reflection) {
+  scroll-margin-top: var(--espacio-ancla);
+}

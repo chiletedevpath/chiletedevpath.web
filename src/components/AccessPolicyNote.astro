@@ -1,0 +1,19 @@
+---
+const { lang = "es" } = Astro.props;
+---
+
+<p class="access-policy-note">
+  {lang === "en"
+    ? "Planned access: introductory modules remain open; the rest will require an account. Access restrictions are not active yet."
+    : "Acceso previsto: los módulos introductorios seguirán abiertos; el resto requerirá cuenta. Las restricciones todavía no están activas."}
+</p>
+<style>
+  .access-policy-note {
+    margin-block: 16px;
+    padding-inline-start: 12px;
+    border-inline-start: 2px solid var(--tema-acento);
+    font-size: 14px;
+    color: var(--tema-texto-suave);
+    max-width: 76ch;
+  }
+</style>

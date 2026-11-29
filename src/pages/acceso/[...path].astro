@@ -1,0 +1,345 @@
+---
+import "../../styles/core/tokens.css";
+import "../../styles/core/reset.css";
+import "../../styles/platform/access.css";
+import FundamentalsExperience from "../../components/learning/FundamentalsExperience.astro";
+import OwnerPanel from "../../components/OwnerPanel.astro";
+import AccountDeletion from "../../components/AccountDeletion.astro";
+import AccessRegistration from "../../components/AccessRegistration.astro";
+import AccountThemeToggle from "../../components/AccountThemeToggle.astro";
+import "../../styles/platform/access-interface.css";
+import "../../styles/platform/workspace-integrated.css";
+import "../../styles/platform/access-connected.css";
+import "../../styles/platform/workspace-polish.css";
+import AccountLearningOverview from "../../components/AccountLearningOverview.astro";
+export function getStaticPaths() {
+  return import.meta.env.DEV ? [{ params: { path: undefined } }] : [];
+}
+const url = import.meta.env.PUBLIC_PLATFORM_URL || "";
+const key = import.meta.env.PUBLIC_PLATFORM_PUBLISHABLE_KEY || "";
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Cache-Control" content="no-store" />
+    <title>Acceso de pruebas | Chilete DevPath</title>
+  </head>
+  <body>
+    <main data-platform-access data-url={url} data-key={key}>
+      <section class="access connected-access" aria-label="Acceso de pruebas">
+        <div class="access-brand-row">
+          <a href="/" class="access-brand">
+            <img src="/assets/img/marca-simbolo-nav.png" alt="" width="48" height="48" />
+            <span>Chilete DevPath</span>
+          </a>
+          <AccountThemeToggle />
+        </div>
+        <div class="access-welcome">
+          <img
+            src="/assets/img/editorial/editorial-ruta-aprendizaje.webp"
+            alt=""
+            width="1440"
+            height="600"
+          />
+          <div>
+            <p class="access-environment">TECNOLOGÍA, PASO A PASO</p>
+            <h1>
+              Tu próximo paso
+              <br />
+              empieza aquí.
+            </h1>
+            <p>
+              Explora una ruta. Prueba una idea.
+              <br />
+              Construye algo que puedas explicar.
+            </p>
+            <a href="/ruta/" class="connected-story-link">
+              Explorar las rutas ↗
+            </a>
+          </div>
+          <nav class="connected-path" aria-label="Proceso de aprendizaje">
+            <span>Explorar</span>
+            <i aria-hidden="true"></i>
+            <span>Practicar</span>
+            <i aria-hidden="true"></i>
+            <span>Construir</span>
+          </nav>
+        </div>
+        <p role="status" id="access-status" aria-live="polite">
+          Introduce las credenciales de tu cuenta de pruebas.
+        </p>
+        <p id="workspace-context" hidden></p>
+        <div class="access-entry">
+          <p class="connected-eyebrow">MI APRENDIZAJE</p>
+          <h2 id="access-entry-title">Qué bueno verte de nuevo.</h2>
+          <p id="access-entry-description">Entra a tu espacio y retoma tu camino.</p>
+          <div id="access-mode" role="tablist" aria-label="Acceder a mi aprendizaje">
+            <button
+              id="login-tab"
+              role="tab"
+              type="button"
+              aria-selected="true"
+              aria-controls="login-panel"
+            >
+              Iniciar sesión
+            </button>
+            <button
+              id="registration-tab"
+              role="tab"
+              type="button"
+              aria-selected="false"
+              aria-controls="registration-panel"
+              tabindex="-1"
+            >
+              Crear cuenta
+            </button>
+          </div>
+          <section id="login-panel" role="tabpanel" aria-labelledby="login-tab">
+            <form id="access-login">
+              <label for="access-email">Correo electrónico</label>
+              <input
+                id="access-email"
+                name="email"
+                type="email"
+                autocomplete="username"
+                required
+                maxlength="254"
+              />
+              <div class="connected-label">
+                <label for="access-password">Contraseña</label>
+                <a href="/acceso/recuperacion/solicitar/">Olvidé mi contraseña</a>
+              </div>
+              <div class="connected-password">
+                <input
+                  id="access-password"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  data-access-reveal
+                  aria-label="Mostrar contraseña"
+                  aria-pressed="false"
+                >
+                  Mostrar
+                </button>
+              </div>
+              <label class="tab-session-choice">
+                <input id="access-remember-tab" type="checkbox" /> Mantener sesión en esta pestaña ·
+                máximo 30 minutos
+              </label>
+              <p>
+                No lo actives en un equipo compartido. Guarda temporalmente tokens en esta pestaña;
+                no guarda contraseña ni respuestas.
+              </p>
+              <button type="submit">Iniciar sesión →</button>
+            </form>
+          </section>
+          <AccessRegistration />
+          <div class="access-guest">
+            <h3>¿Solo quieres explorar?</h3>
+            <span>Continúa como visitante. El avance no se guardará en una cuenta.</span>
+            <a href="/ruta/">Continuar sin cuenta →</a>
+          </div>
+          <p class="access-intro">
+            Acceso real al entorno de pruebas. El registro público permanece cerrado.
+          </p>
+          <nav class="access-previews" aria-label="Vistas previas locales">
+            <span>Revisar interfaces</span>
+            <a href="/acceso/vista/estudiante/">Estudiante ↗</a>
+            <a href="/acceso/vista/propietario/">Administración ↗</a>
+          </nav>
+        </div>
+        <section id="access-session" hidden aria-labelledby="session-title">
+          <h2 id="session-title">Tu sesión</h2>
+          <p id="access-identity"></p>
+          <div id="access-enroll" hidden>
+            <p>Vincula una aplicación autenticadora para proteger tu cuenta.</p>
+            <button id="access-start-enroll" type="button">
+              Configurar autenticador
+            </button>
+          </div>
+          <div id="access-qr-panel" hidden>
+            <p>Escanea el QR con tu aplicación autenticadora. No lo compartas ni hagas capturas.</p>
+            <img
+              id="access-qr"
+              alt="Código QR privado para vincular el autenticador"
+              width="240"
+              height="240"
+            />
+            <p>
+              Conserva la entrada del autenticador: todavía no hay recuperación automática de MFA en
+              este piloto.
+            </p>
+            <button type="button" class="secondary" id="access-cancel-enroll">
+              Cancelar configuración
+            </button>
+          </div>
+          <form id="access-verify" hidden>
+            <label for="access-code">Código de seis dígitos</label>
+            <input
+              id="access-code"
+              name="code"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]{6}"
+              minlength="6"
+              maxlength="6"
+              autocomplete="one-time-code"
+              required
+            />
+            <button type="submit">Verificar código →</button>
+          </form>
+          <div id="access-verified" hidden>
+            <aside class="workspace-sidebar">
+              <a href="/" class="workspace-brand">
+                <img src="/assets/img/marca-simbolo-nav.png" alt="" width="40" height="40" />
+                Chilete DevPath
+              </a>
+              <p class="workspace-kicker">MI ESPACIO</p>
+              <nav class="workspace-nav" aria-label="Mi espacio">
+                <a href="#learning-personal" data-workspace-link aria-current="location">
+                  <span class="workspace-nav-number" aria-hidden="true">
+                    01
+                  </span>{" "}
+                  Aprendizaje
+                </a>
+                <a href="#profile-personal" data-workspace-link>
+                  <span class="workspace-nav-number" aria-hidden="true">
+                    02
+                  </span>{" "}
+                  Mi perfil
+                </a>
+                <a href="#workspace-security" data-workspace-link>
+                  <span class="workspace-nav-number" aria-hidden="true">
+                    03
+                  </span>{" "}
+                  Seguridad
+                </a>
+                <a href="#owner-panel" data-workspace-link id="workspace-owner-link" hidden>
+                  Administración
+                </a>
+              </nav>
+              <div class="workspace-public-links">
+                <a href="/ruta/">Explorar las rutas ↗</a>
+                <a href="/">Volver a Inicio ←</a>
+              </div>
+              <div class="workspace-account">
+                <p class="workspace-kicker">TU CUENTA</p>
+                <div data-workspace-identity></div>
+                <div data-workspace-session></div>
+              </div>
+            </aside>
+            <div class="workspace-content">
+              <header class="workspace-heading">
+                <div>
+                  <p class="workspace-kicker">MI APRENDIZAJE</p>
+                  <h1 id="workspace-greeting">Tu espacio de aprendizaje.</h1>
+                </div>
+                <div class="workspace-tools">
+                  <span class="workspace-live">Entorno de pruebas</span>
+                  <AccountThemeToggle />
+                </div>
+              </header>
+              <div class="workspace-status-bar" data-workspace-status></div>
+              <div data-workspace-notices></div>
+              <AccountLearningOverview />
+              <details class="workspace-permissions">
+                <summary>Estado de acceso y permisos</summary>
+                <h2 id="access-level">Acceso personal</h2>
+                <p id="access-permission"></p>
+              </details>
+              <section id="profile-personal" hidden aria-labelledby="profile-heading">
+                <h2 id="profile-heading">Mi perfil</h2>
+                <p id="profile-greeting"></p>
+                <form id="profile-form">
+                  <label for="profile-name">Nombre visible</label>
+                  <input
+                    id="profile-name"
+                    name="display_name"
+                    type="text"
+                    required
+                    autocomplete="nickname"
+                    aria-describedby="profile-hint"
+                  />
+                  <p id="profile-hint">
+                    Entre 2 y 60 caracteres. No necesitas usar tu nombre completo.
+                  </p>
+                  <button id="profile-save" type="submit" disabled>
+                    Guardar nombre
+                  </button>
+                </form>
+                <button id="profile-reload" type="button" class="secondary">
+                  Actualizar perfil
+                </button>
+                <p id="profile-status" role="status"></p>
+              </section>
+              <section
+                id="workspace-security"
+                class="workspace-section"
+                aria-labelledby="workspace-security-heading"
+              >
+                <p class="workspace-kicker">CONTROL DE TU CUENTA</p>
+                <h2 id="workspace-security-heading">Seguridad</h2>
+                <p>
+                  Tu contraseña y tu autenticador se gestionan con el servicio de acceso. No
+                  compartas códigos ni el QR.
+                </p>
+                <a href="/acceso/recuperacion/solicitar/">Recuperar mi contraseña ↗</a>
+                <AccountDeletion />
+              </section>
+              <OwnerPanel />
+            </div>
+          </div>
+          <button id="access-logout" class="secondary" type="button">
+            Cerrar sesión
+          </button>
+          <button id="access-check-session" class="secondary" type="button">
+            Comprobar sesión
+          </button>
+        </section>
+        <p class="access-note">
+          Al iniciar sesión, la contraseña y el código se envían al servicio de autenticación de
+          pruebas. El registro envía tus datos a ese mismo proyecto y requiere confirmar el correo.
+        </p>
+        <noscript>Necesitas JavaScript para iniciar sesión.</noscript>
+      </section>
+      <section id="access-practice" hidden aria-label="Práctica personal de Fundamentos">
+        <header class="practice-toolbar">
+          <div>
+            <strong>Avance personal</strong>
+            <p>
+              Registro del recorrido, no una evaluación. Las notas y la reflexión no se guardan.
+            </p>
+            <p id="learning-inline-status"></p>
+          </div>
+          <button id="learning-save" type="button" disabled>
+            Guardar mi avance
+          </button>
+          <button id="workspace-back" type="button">
+            Volver a mi espacio
+          </button>
+        </header>
+        <FundamentalsExperience lang="es" />
+      </section>
+    </main>
+    <script>
+      import { initAccess } from "../../scripts/platform/access.js";
+      import { initWorkspace } from "../../scripts/platform/workspace.js";
+      import { initAccessInterface } from "../../scripts/platform/access-interface.js";
+      const root = document.querySelector("[data-platform-access]");
+      if (root) {
+        initWorkspace(root);
+        initAccessInterface(root);
+        initAccess(root);
+      }
+    </script>
+  </body>
+</html>

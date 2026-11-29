@@ -1,0 +1,108 @@
+---
+import "../../../styles/core/tokens.css";
+import "../../../styles/core/reset.css";
+import "../../../styles/platform/access.css";
+export function getStaticPaths() {
+  return import.meta.env.DEV
+    ? ["solicitar", "restablecer"].map((mode) => ({ params: { mode } }))
+    : [];
+}
+const callback = Astro.params.mode === "restablecer";
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Cache-Control" content="no-store" />
+    <title>Recuperar acceso | Chilete DevPath</title>
+  </head>
+  <body>
+    <main
+      class="access"
+      data-platform-recovery
+      data-mode={Astro.params.mode}
+      data-url={import.meta.env.PUBLIC_PLATFORM_URL || ""}
+      data-key={import.meta.env.PUBLIC_PLATFORM_PUBLISHABLE_KEY || ""}
+    >
+      <a href="/acceso/" class="access-brand">
+        <img src="/assets/img/marca-simbolo-nav.png" width="48" height="48" alt="" />
+        <span>Chilete DevPath</span>
+      </a>
+      <p class="access-environment">RECUPERACIÓN · ENTORNO DE PRUEBAS</p>
+      <h1>{callback ? "Elige tu nueva contraseña." : "Recupera tu acceso."}</h1>
+      <p class="access-intro">
+        El registro público permanece cerrado. Este flujo no recupera ni desactiva el autenticador.
+      </p>
+      <p id="recovery-status" role="status" aria-live="polite">
+        Preparando recuperación…
+      </p>
+      <form id="recovery-request" hidden>
+        <label for="recovery-email">Correo de tu cuenta</label>
+        <input
+          id="recovery-email"
+          type="email"
+          name="email"
+          autocomplete="email"
+          maxlength="254"
+          required
+        />
+        <button type="submit">Solicitar enlace</button>
+      </form>
+      <form id="recovery-mfa" hidden>
+        <label for="recovery-code">Código del autenticador</label>
+        <input
+          id="recovery-code"
+          type="text"
+          name="code"
+          inputmode="numeric"
+          pattern="[0-9]{6}"
+          minlength="6"
+          maxlength="6"
+          autocomplete="one-time-code"
+          required
+        />
+        <button type="submit">Verificar autenticador</button>
+      </form>
+      <form id="recovery-update" hidden>
+        <label for="recovery-password">Nueva contraseña</label>
+        <input
+          id="recovery-password"
+          name="password"
+          type="password"
+          autocomplete="new-password"
+          aria-describedby="recovery-password-hint"
+          required
+        />
+        <p id="recovery-password-hint">
+          Entre 12 y 128 caracteres. Puedes usar una frase larga o un gestor de contraseñas.
+        </p>
+        <label for="recovery-confirm">Repite la nueva contraseña</label>
+        <input
+          id="recovery-confirm"
+          name="confirmation"
+          type="password"
+          autocomplete="new-password"
+          required
+        />
+        <button type="submit">Actualizar contraseña y cerrar sesiones</button>
+      </form>
+      <button id="recovery-revoke" type="button" hidden>
+        Cerrar sesiones
+      </button>
+      <p class="access-note">
+        <a href="/acceso/">Volver al acceso</a> ·{" "}
+        <a href="/acceso/recuperacion/solicitar/">Solicitar otro enlace</a>
+      </p>
+      <noscript>Necesitas JavaScript para recuperar el acceso.</noscript>
+    </main>
+    <script>
+      import { initRecovery } from "../../../scripts/platform/recovery.js";
+      const root = document.querySelector("[data-platform-recovery]");
+      if (root) initRecovery(root);
+    </script>
+  </body>
+</html>

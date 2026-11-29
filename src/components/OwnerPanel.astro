@@ -1,0 +1,52 @@
+---
+import OwnerMetrics from "./OwnerMetrics.astro";
+---
+
+<section id="owner-panel" hidden aria-labelledby="owner-heading">
+  <OwnerMetrics />
+  <h2 id="owner-heading">Estudiantes</h2>
+  <p>Hasta 100 cuentas confirmadas. Suspender bloquea sus datos, no elimina la cuenta.</p>
+  <button id="owner-reload" type="button" class="secondary">
+    Actualizar listado
+  </button>
+  <p id="owner-status" role="status"></p>
+  <ul id="owner-students"></ul>
+  <form id="owner-change" hidden>
+    <h3 id="owner-target"></h3>
+    <label for="owner-reason">Motivo del cambio</label>
+    <input id="owner-reason" required minlength="10" maxlength="300" autocomplete="off" />
+    <p>No incluyas contraseñas, datos sensibles ni información innecesaria.</p>
+    <button type="submit">Confirmar cambio</button>
+    <button id="owner-cancel" type="button" class="secondary">
+      Cancelar
+    </button>
+  </form>
+  <h3>Últimas acciones</h3>
+  <ul id="owner-actions"></ul>
+</section>
+
+<style>
+  #owner-panel {
+    border-top: 1px solid var(--color-border, #78938c);
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+  li {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--color-border, #78938c);
+  }
+  #owner-actions {
+    max-height: 18rem;
+    overflow: auto;
+  }
+  #owner-change {
+    border-left: 3px solid currentColor;
+    padding-left: 1rem;
+    margin: 1.5rem 0;
+  }
+</style>

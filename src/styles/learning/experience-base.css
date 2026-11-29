@@ -1,0 +1,87 @@
+.learning-experience {
+  --bg: var(--tema-fondo);
+  --panel: var(--tema-superficie);
+  --ink: var(--tema-texto);
+  --muted: var(--tema-texto-suave);
+  --line: var(--tema-borde);
+  --accent: #435e0a;
+  --teal: var(--tema-acento);
+  --negative: #9c4429;
+  --selected: #e4eedb;
+  --code: #111d20;
+  color: var(--ink);
+  font:
+    16px/1.5 "Segoe UI",
+    Arial,
+    sans-serif;
+  letter-spacing: 0;
+  padding-bottom: 24px;
+}
+[data-theme="dark"] .learning-experience {
+  --accent: #cbdc71;
+  --negative: #f2a084;
+  --selected: #263f36;
+}
+.learning-experience.shell {
+  width: min(1280px, calc(100% - 64px));
+  margin-inline: auto;
+}
+.learning-experience :is(button, input, textarea) {
+  font: inherit;
+}
+.learning-experience button {
+  cursor: pointer;
+}
+.learning-experience button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+.learning-experience a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+.learning-experience :is(button, a, input, textarea):focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 4px;
+}
+.learning-experience [hidden] {
+  display: none !important;
+}
+.learning-experience :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.learning-experience :is(h1, h2, h3) {
+  font-family: inherit;
+  line-height: 1.13;
+  font-weight: 600;
+  color: inherit;
+}
+.learning-experience .icon-button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--ink);
+  background: var(--panel);
+  font-size: 21px;
+}
+.learning-experience .icon-button:hover:not(:disabled) {
+  border-color: var(--teal);
+}
+.learning-experience .eyebrow {
+  color: var(--teal);
+  font:
+    11px/1.5 Consolas,
+    monospace;
+}
+.learning-experience .lesson-nav a {
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+.learning-experience :is(.comparison, .reflection) {
+  scroll-margin-top: var(--espacio-ancla);
+}

@@ -1,0 +1,262 @@
+/* Only the unauthenticated gateway changes; the workspace keeps its existing layout. */
+.connected-access:has(#access-login:not([hidden])) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  width: min(1360px, calc(100% - 64px));
+  margin: 24px auto 40px;
+}
+.connected-access > .access-brand-row {
+  grid-column: 1 / -1;
+  padding: 0 0 26px;
+}
+.connected-access > .access-welcome {
+  grid-column: 1;
+  grid-row: 2;
+  margin: 0;
+  min-height: 750px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+}
+.connected-access .access-welcome > div {
+  padding: 64px 48px 32px;
+}
+.connected-access .access-welcome h1 {
+  font:
+    52px/1.08 Georgia,
+    serif;
+  margin: 28px 0;
+}
+.connected-access .access-welcome > div > p:not(.access-environment) {
+  font-size: 18px;
+  line-height: 1.7;
+  color: #e1ece8;
+}
+.connected-access .access-welcome::after {
+  background: linear-gradient(
+    180deg,
+    rgba(5, 22, 23, 0.94),
+    rgba(5, 22, 23, 0.62) 65%,
+    rgba(5, 22, 23, 0.94)
+  );
+}
+.connected-access .access-welcome > img {
+  object-position: 60% center;
+}
+.connected-access .access-welcome a {
+  display: inline-block;
+  color: #fff;
+  text-decoration: none;
+  border-bottom: 1px solid #adc9bd;
+  padding-block: 8px;
+  margin-top: 24px;
+}
+.connected-path {
+  z-index: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 48px;
+  font:
+    12px Consolas,
+    monospace;
+  color: #e1ece8;
+}
+.connected-path i {
+  height: 1px;
+  flex: 1;
+  background: #99afa5;
+}
+.connected-access > .access-entry {
+  grid-column: 2;
+  grid-row: 2;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 48px 64px;
+  background: var(--tema-superficie);
+}
+.connected-access .connected-eyebrow {
+  font:
+    12px Consolas,
+    monospace;
+  color: var(--tema-acento);
+}
+.connected-access #access-entry-title {
+  font-size: 28px;
+  line-height: 1.2;
+  margin: 14px 0 10px;
+}
+.connected-access #access-entry-description {
+  color: var(--tema-texto-suave);
+  margin-bottom: 24px;
+}
+.connected-access #access-mode {
+  margin-bottom: 28px;
+}
+.connected-access #access-mode button {
+  min-width: 0;
+  padding-inline: 8px;
+}
+.connected-access #access-login {
+  gap: 8px;
+}
+.connected-access #access-login > label:not(.tab-session-choice),
+.connected-label {
+  margin-top: 12px;
+  font-size: 14px;
+}
+.connected-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.connected-label a {
+  font-size: 12px;
+}
+.connected-password {
+  position: relative;
+}
+.connected-password input {
+  padding-right: 88px;
+}
+.connected-access .connected-password button {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  min-height: 42px;
+  padding: 0 10px;
+  font-size: 12px;
+  border: 0;
+  color: var(--tema-acento);
+  background: transparent;
+}
+.connected-access .tab-session-choice,
+.connected-access #access-login > p {
+  font-size: 12px;
+  color: var(--tema-texto-suave);
+}
+.connected-access .access-entry button[type="submit"] {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  color: #fff;
+  background: #076b66;
+}
+.connected-access .access-entry button[type="submit"]:hover {
+  background: #085853;
+}
+.connected-access :is(#access-login, #registration-form) button[type="submit"] {
+  color: #fff;
+  background: #076b66;
+}
+.connected-access > .access-note {
+  grid-column: 1 / -1;
+}
+.connected-access .access-guest {
+  justify-items: stretch;
+  text-align: left;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+.connected-access .access-guest h3 {
+  font-size: 15px;
+  margin: 0;
+}
+.connected-access .access-guest span {
+  font-size: 13px;
+}
+.connected-access .access-guest a {
+  padding: 12px 0;
+  text-decoration: none;
+  font-weight: 600;
+}
+.connected-access .access-intro {
+  font-size: 12px;
+  margin: 16px 0;
+}
+.connected-access > #access-status,
+.connected-access > #workspace-context,
+.connected-access > #access-session {
+  grid-column: 1 / -1;
+}
+.connected-access .access-previews {
+  font-size: 12px;
+}
+.connected-access:has(#access-login[hidden]) {
+  display: block;
+}
+.connected-access:has(#access-login[hidden]) > .access-welcome {
+  display: none;
+}
+@media (max-width: 1100px) {
+  .connected-access > .access-entry {
+    padding: 40px 28px;
+  }
+  .connected-access .access-welcome > div {
+    padding: 40px 28px;
+  }
+  .connected-access .access-welcome h1 {
+    font-size: 42px;
+  }
+  .connected-path {
+    padding-inline: 28px;
+  }
+}
+@media (max-width: 760px) {
+  .connected-access:has(#access-login:not([hidden])) {
+    display: block;
+    width: 100%;
+    margin: 0;
+  }
+  .connected-access > .access-brand-row {
+    padding: 18px 20px;
+  }
+  .connected-access .access-brand {
+    font-size: 19px;
+    gap: 10px;
+  }
+  .connected-access .access-brand img {
+    width: 42px;
+    height: 42px;
+  }
+  .connected-access > .access-welcome {
+    min-height: 0;
+  }
+  .connected-access .access-welcome > div {
+    padding: 28px 24px;
+  }
+  .connected-access .access-welcome h1 {
+    font-size: 34px;
+    margin: 16px 0;
+  }
+  .connected-access .access-welcome > div > p:not(.access-environment) {
+    font-size: 15px;
+  }
+  .connected-access .access-welcome a {
+    margin-top: 6px;
+  }
+  .connected-path {
+    display: none;
+  }
+  .connected-access > .access-entry {
+    padding: 32px 24px;
+  }
+  .connected-access #access-entry-title {
+    font-size: 26px;
+  }
+  .connected-access > #access-status {
+    margin-inline: 24px;
+  }
+  .connected-access > .access-note {
+    padding-inline: 24px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .connected-access .access-entry button[type="submit"] {
+    transition: background-color 0.18s;
+  }
+}

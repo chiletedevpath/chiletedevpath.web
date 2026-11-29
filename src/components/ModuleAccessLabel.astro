@@ -1,0 +1,39 @@
+---
+interface Props {
+  access: "public" | "account";
+  lang?: string;
+}
+const { access, lang = "es" } = Astro.props;
+const en = lang === "en";
+const label =
+  access === "public"
+    ? en
+      ? "Open access"
+      : "Acceso libre"
+    : en
+      ? "Account required"
+      : "Requiere cuenta";
+---
+
+<span class="module-access" data-module-access={access}>
+  {label}
+</span>
+<style>
+  .module-access {
+    display: inline-block;
+    width: fit-content;
+    max-width: 100%;
+    padding: 3px 7px;
+    border: 1px solid var(--tema-borde);
+    border-radius: 4px;
+    font: 12px/1.5 var(--fuente-base);
+    font-style: normal;
+    color: var(--tema-texto-suave);
+    background: var(--tema-superficie);
+    overflow-wrap: anywhere;
+  }
+  .module-access[data-module-access="public"] {
+    color: var(--tema-acento);
+    background: var(--tema-superficie-alterna);
+  }
+</style>

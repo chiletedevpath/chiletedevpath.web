@@ -1,0 +1,223 @@
+body {
+  background: var(--tema-fondo);
+  color: var(--tema-texto);
+  font:
+    16px/1.6 "Segoe UI",
+    Arial,
+    sans-serif;
+}
+.access {
+  width: min(560px, calc(100% - 40px));
+  margin: 48px auto;
+}
+.access:has(#access-login[hidden]) {
+  width: min(1040px, calc(100% - 40px));
+}
+.workspace-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  padding: 1rem 0;
+  border-block: 1px solid var(--tema-borde);
+  margin-block: 1.5rem;
+}
+:is(#learning-personal, #profile-personal, #owner-panel) {
+  scroll-margin-top: 2rem;
+}
+.access-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-weight: 700;
+  font-size: 20px;
+  text-decoration: none;
+  color: inherit;
+}
+.access-brand img {
+  border-radius: 6px;
+}
+.access-environment {
+  margin-top: 36px;
+  color: var(--tema-acento);
+  font:
+    12px/1.5 Consolas,
+    monospace;
+}
+.access h1 {
+  font-size: 32px;
+  line-height: 1.2;
+  margin: 12px 0 18px;
+}
+.access h2 {
+  font-size: 21px;
+  margin: 24px 0 12px;
+}
+.access-intro,
+.access-note {
+  color: var(--tema-texto-suave);
+}
+#access-status {
+  margin: 24px 0;
+  padding: 14px 0;
+  border-block: 1px solid var(--tema-borde);
+  min-height: 55px;
+  overflow-wrap: anywhere;
+}
+#recovery-status {
+  margin-block: 24px;
+  min-height: 80px;
+  overflow-wrap: anywhere;
+}
+.access a:not(.access-brand) {
+  color: var(--tema-acento);
+  text-underline-offset: 4px;
+}
+#recovery-password-hint {
+  font-size: 14px;
+  color: var(--tema-texto-suave);
+}
+.access form {
+  display: grid;
+  gap: 10px;
+}
+.access input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--tema-borde);
+  border-radius: 4px;
+  background: var(--tema-superficie);
+  color: var(--tema-texto);
+  font: inherit;
+  margin-bottom: 8px;
+}
+.tab-session-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.access .tab-session-choice input {
+  width: 20px;
+  min-height: 20px;
+  flex: 0 0 20px;
+  margin-top: 0.25rem;
+}
+.access button {
+  min-height: 46px;
+  padding: 10px 16px;
+  border: 1px solid var(--tema-acento);
+  border-radius: 4px;
+  background: var(--tema-acento);
+  color: white;
+  font:
+    600 15px/1.5 "Segoe UI",
+    Arial,
+    sans-serif;
+  cursor: pointer;
+}
+.access button.secondary {
+  color: var(--tema-acento);
+  background: transparent;
+  margin-top: 20px;
+}
+.access button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.access :is(button, input, a):focus-visible {
+  outline: 3px solid var(--tema-acento);
+  outline-offset: 4px;
+}
+.access [hidden] {
+  display: none !important;
+}
+.access-note {
+  font-size: 13px;
+  margin-top: 30px;
+}
+#access-identity {
+  overflow-wrap: anywhere;
+}
+#profile-personal {
+  margin-block: 24px;
+  padding-block: 8px 24px;
+  border-block: 1px solid var(--tema-borde);
+}
+#profile-greeting {
+  overflow-wrap: anywhere;
+  margin-bottom: 16px;
+}
+#profile-hint,
+#profile-status {
+  color: var(--tema-texto-suave);
+  font-size: 14px;
+}
+#access-qr {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 20px 0;
+  background: white;
+}
+#access-verify {
+  margin-top: 24px;
+}
+.practice-toolbar {
+  width: min(1280px, calc(100% - 64px));
+  margin: 28px auto 0;
+  padding-block: 20px;
+  border-block: 1px solid var(--tema-borde);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.practice-toolbar p,
+#learning-save-status {
+  color: var(--tema-texto-suave);
+  font-size: 14px;
+  margin-top: 12px;
+}
+.practice-toolbar button {
+  flex-shrink: 0;
+  min-height: 46px;
+  padding: 10px 16px;
+  background: var(--tema-acento);
+  border: 1px solid var(--tema-acento);
+  color: white;
+  border-radius: 4px;
+  font: inherit;
+  cursor: pointer;
+}
+.practice-toolbar button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.practice-toolbar button:focus-visible {
+  outline: 3px solid var(--tema-acento);
+  outline-offset: 4px;
+}
+#access-practice[hidden],
+#learning-personal[hidden] {
+  display: none !important;
+}
+@media (max-width: 700px) {
+  .practice-toolbar {
+    width: calc(100% - 36px);
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+#access-code {
+  font-family: Consolas, monospace;
+  font-size: 24px;
+  max-width: 220px;
+}
+@media (max-width: 400px) {
+  .access {
+    margin-top: 24px;
+  }
+  .access h1 {
+    font-size: 28px;
+  }
+}

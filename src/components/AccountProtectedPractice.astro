@@ -1,0 +1,37 @@
+---
+import AccountConsoleTopic from "./AccountConsoleTopic.astro";
+---
+
+<section class="workspace-next" data-protected-practice hidden>
+  <h3>Programación básica</h3>
+  <p>Variables y cambios de estado · práctica con cuenta.</p>
+  <button type="button" data-content-open>
+    Abrir práctica
+  </button>
+  <p data-content-status role="status"></p>
+  <p data-practice-record></p>
+  <p data-practice-status role="status"></p>
+  <article data-content-body hidden>
+    <h4 data-content-title></h4>
+    <p data-content-objective></p>
+    <pre><code data-content-code></code></pre>
+    <ol data-content-questions></ol>
+    <details>
+      <summary>Contrastar mi respuesta</summary>
+      <p data-content-explanation></p>
+    </details>
+    <p data-content-reporting></p>
+    <div class="workspace-practice-actions">
+      <button type="button" data-practice-start>
+        Guardar como iniciada
+      </button>
+      <button type="button" data-practice-complete>
+        Marcar como terminada
+      </button>
+      <button type="button" data-practice-reload>
+        Actualizar avance
+      </button>
+    </div>
+  </article>
+  <AccountConsoleTopic />
+</section>

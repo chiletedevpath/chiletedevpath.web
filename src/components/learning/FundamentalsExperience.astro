@@ -1,0 +1,375 @@
+---
+import "../../styles/learning/fundamentals.css";
+const { lang = "es" } = Astro.props;
+const en = lang === "en";
+const prefix = en ? "/en" : "";
+const t = (es, english) => (en ? english : es);
+const parts = [
+  [
+    "goal",
+    t("OBJETIVO", "GOAL"),
+    t("Determinar el resultado del curso.", "Determine the course result."),
+    t(
+      "La respuesta necesita datos, reglas y comprobaciones.",
+      "The answer needs data, rules and checks.",
+    ),
+  ],
+  [
+    "input",
+    t("ENTRADAS", "INPUTS"),
+    t("Tres notas y una regla.", "Three grades and a rule."),
+    t("Capturar no significa que el dato sea válido.", "Capturing a value does not make it valid."),
+  ],
+  [
+    "validation",
+    t("VALIDACIÓN", "VALIDATION"),
+    t("Antes de calcular, revisar.", "Check before calculating."),
+    t(
+      "Las tres notas deben existir y estar dentro del rango acordado.",
+      "All three grades must be present and within the agreed range.",
+    ),
+  ],
+  [
+    "process",
+    t("PROCESO", "PROCESS"),
+    t("Sumar, dividir y comparar.", "Add, divide and compare."),
+    t(
+      "El promedio se contrasta con 11, sin cambiar la regla según el resultado.",
+      "Compare the average with 11, without changing the rule to suit the result.",
+    ),
+  ],
+  [
+    "output",
+    t("SALIDA", "OUTPUT"),
+    t("Una conclusión justificable.", "A conclusion you can justify."),
+    t(
+      "Aprueba, no aprueba o se necesita corregir los datos.",
+      "Pass, fail or correct the data first.",
+    ),
+  ],
+];
+const nodes = [
+  [
+    "input",
+    t("ENTRADAS", "INPUTS"),
+    "input-values",
+    t("Tres notas por revisar", "Three grades to check"),
+  ],
+  [
+    "validation",
+    t("VALIDACIÓN", "VALIDATION"),
+    "validation-value",
+    t("¿Son datos válidos?", "Are the data valid?"),
+  ],
+  [
+    "process",
+    t("PROCESO", "PROCESS"),
+    "calculation",
+    t("El cálculo aún no se realiza", "No calculation yet"),
+  ],
+  [
+    "output",
+    t("SALIDA", "OUTPUT"),
+    "output-value",
+    t("Todavía no hay una conclusión", "No conclusion yet"),
+  ],
+];
+---
+
+<div class="learning-experience shell" data-fundamentals data-lang={en ? "en" : "es"}>
+  <nav class="lesson-nav" aria-label={t("Volver", "Back")}>
+    <a href={`${prefix}/ruta/software/fundamentos/`}>
+      {t("← Volver a Fundamentos", "← Back to Fundamentals")}
+    </a>
+    <span>
+      {t(
+        "00 / FUNDAMENTOS / ENTRADA, PROCESO Y SALIDA",
+        "00 / FUNDAMENTALS / INPUT, PROCESS AND OUTPUT",
+      )}
+    </span>
+  </nav>
+  <header class="lesson-heading">
+    <div>
+      <p class="eyebrow">{t("ANTES DE ESCRIBIR CÓDIGO", "BEFORE WRITING CODE")}</p>
+      <h1>{t("Del dato a una conclusión.", "From data to a conclusion.")}</h1>
+      <p class="lesson-context">
+        {t(
+          "Objetivo: distinguir entradas, reglas, validación, proceso y salida.",
+          "Goal: distinguish inputs, rules, validation, process and output.",
+        )}
+        <br />
+        {t(
+          "Antes: saber sumar y dividir. No necesitas programación.",
+          "Before you start: know how to add and divide. No programming needed.",
+        )}
+      </p>
+    </div>
+    <p>
+      {t("Identifica lo que entra.", "Identify the inputs.")}
+      <br />
+      {t("Justifica lo que sale.", "Justify the output.")}
+    </p>
+  </header>
+  <ol class="learning-stages" aria-label={t("Recorrido de la práctica", "Activity stages")}>
+    {[
+      ["predict", t("Identifica", "Identify")],
+      ["execute", t("Comprueba", "Check")],
+      ["compare", t("Contrasta", "Compare")],
+      ["explain", t("Explica", "Explain")],
+    ].map(([stage, label], index) => (
+      <li data-stage={stage} aria-current={index === 0 ? "step" : undefined}>
+        <span>{String(index + 1).padStart(2, "0")}</span> {label}
+      </li>
+    ))}
+  </ol>
+  <noscript>
+    <p>
+      {t(
+        "Activa JavaScript para recorrer esta simulación.",
+        "Enable JavaScript to use this simulation.",
+      )}
+    </p>
+  </noscript>
+  <div class="experiment">
+    <aside class="input-rail">
+      <p class="eyebrow">{t("LAS ENTRADAS", "THE INPUTS")}</p>
+      <div class="fundamental-inputs">
+        {[12, 14, 10].map((value, index) => (
+          <label for={`grade-${index + 1}`}>
+            {t("Nota", "Grade")} {index + 1}
+            <input
+              id={`grade-${index + 1}`}
+              type="number"
+              step="0.01"
+              value={value}
+              inputmode="decimal"
+              aria-describedby="input-note"
+            />
+          </label>
+        ))}
+      </div>
+      <p id="input-note">
+        {t(
+          "Caso de práctica: tres notas entre 0 y 20, con igual peso. Se aprueba con promedio ≥ 11, sin redondear para decidir. No es una regla institucional.",
+          "Practice case: three equally weighted grades from 0 to 20. An average ≥ 11 passes, without rounding to decide. This is not an institutional policy.",
+        )}
+      </p>
+      <fieldset class="prediction" id="prediction">
+        <legend>{t("¿Qué resultado esperas?", "What result do you expect?")}</legend>
+        {[
+          ["pass", t("Aprueba", "Pass"), "↗"],
+          ["fail", t("No aprueba", "Fail"), "↘"],
+          ["invalid", t("Revisar datos", "Check data"), "↺"],
+        ].map(([value, label, symbol]) => (
+          <label>
+            <input type="radio" name="prediction" value={value} />
+            <span>
+              {label}
+              <b aria-hidden="true">{symbol}</b>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      <p id="prediction-record" hidden></p>
+      <button class="primary" id="begin" disabled>
+        {t("Comprobar mi razonamiento", "Check my reasoning")} <span aria-hidden="true">→</span>
+      </button>
+      <button class="quiet" id="new-prediction" hidden>
+        {t("Volver a identificar", "Identify again")}
+      </button>
+    </aside>
+    <div class="execution-space">
+      <div class="code-strip">
+        <span>{t("EL RAZONAMIENTO", "THE REASONING")}</span>
+        <span class="step-pill" id="step-label">
+          {t("Sin comprobar", "Not checked")}
+        </span>
+      </div>
+      <ol class="reasoning" aria-label={t("Elementos de la solución", "Elements of the solution")}>
+        {parts.map(([part, label, title, description]) => (
+          <li data-part={part}>
+            <small>{label}</small>
+            <h2>{title}</h2>
+            <p>{description}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="trace-heading">
+        <span>{t("EL RECORRIDO", "THE WALKTHROUGH")}</span>
+        <span id="result-label">{t("Resultado pendiente", "Result pending")}</span>
+      </div>
+      <div
+        class="trace fundamentals-trace"
+        aria-label={t("Recorrido del razonamiento", "Reasoning walkthrough")}
+      >
+        {nodes.map(([node, label, id, initial], index) => (
+          <>
+            {index > 0 && <div class="trace-link" data-edge={node} aria-hidden="true"></div>}
+            <div class="trace-node" data-node={node}>
+              <small>{label}</small>
+              <span id={id}>{initial}</span>
+            </div>
+          </>
+        ))}
+      </div>
+      <div class="memory-strip">
+        <span>{t("SUPUESTOS DEL CASO", "CASE ASSUMPTIONS")}</span>
+        <span>
+          {t("Tres notas · mismo peso · mínimo 11", "Three grades · equal weight · minimum 11")}
+        </span>
+      </div>
+      <div
+        class="playback"
+        role="group"
+        aria-label={t("Controles del recorrido", "Walkthrough controls")}
+      >
+        <button
+          class="icon-button"
+          id="reset"
+          disabled
+          aria-label={t("Reiniciar comprobación", "Restart walkthrough")}
+          title={t("Reiniciar", "Restart")}
+        >
+          ↺
+        </button>
+        <button
+          class="icon-button"
+          id="play"
+          disabled
+          aria-label={t("Reproducir automáticamente", "Play automatically")}
+          title={t("Reproducir o pausar", "Play or pause")}
+        >
+          ▶
+        </button>
+        <button class="primary" id="next" disabled>
+          {t("Siguiente paso", "Next step")} <span aria-hidden="true">→</span>
+        </button>
+        <progress
+          id="progress"
+          max="6"
+          value="0"
+          aria-label={t("Pasos comprobados", "Steps checked")}
+        ></progress>
+      </div>
+    </div>
+  </div>
+  <p class="execution-message" id="status" role="status">
+    {t(
+      "Identifica las entradas y lee la regla. Predice la salida antes de comprobarla.",
+      "Identify the inputs and read the rule. Predict the output before checking it.",
+    )}
+  </p>
+  <div id="after-run" hidden>
+    <div class="result-summary">
+      <strong id="prediction-result"></strong>
+      <button class="text-action" id="open-compare">
+        {t("Contrastar casos", "Compare cases")} <span aria-hidden="true">↗</span>
+      </button>
+    </div>
+  </div>
+  <section class="comparison" id="comparison" hidden aria-labelledby="comparison-title">
+    <header>
+      <div>
+        <p class="eyebrow">
+          {t("NO PRUEBES SOLO EL CASO QUE FUNCIONA", "DO NOT TEST ONLY THE CASE THAT WORKS")}
+        </p>
+        <h2 id="comparison-title">
+          {t("Normal, límite e inválido.", "Normal, boundary and invalid.")}
+        </h2>
+      </div>
+    </header>
+    <div
+      class="case-selectors"
+      role="group"
+      aria-label={t("Casos de contraste", "Comparison cases")}
+    >
+      {[
+        ["normal", t("Normal: 12, 14, 10", "Normal: 12, 14, 10")],
+        ["boundary", t("Límite: 11, 11, 11", "Boundary: 11, 11, 11")],
+        ["invalid", t("Inválido: falta una nota", "Invalid: one grade missing")],
+      ].map(([value, label]) => (
+        <button
+          class="quiet"
+          data-case={value}
+          aria-pressed={value === "normal" ? "true" : "false"}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+    <div class="comparison-cases">
+      {["a", "b"].map((id) => (
+        <article>
+          <small id={id === "b" ? "contrast-label" : undefined}>
+            {id === "a" ? t("TUS ENTRADAS", "YOUR INPUTS") : t("CASO NORMAL", "NORMAL CASE")}
+          </small>
+          <h3 id={`case-${id}-input`}></h3>
+          <p class="case-path" id={`case-${id}-process`}></p>
+          <p class="case-output" id={`case-${id}-output`}></p>
+        </article>
+      ))}
+    </div>
+    <p id="comparison-insight" role="status"></p>
+    <button class="text-action" id="open-explain">
+      {t("Explicar lo que observé", "Explain what I observed")} <span aria-hidden="true">→</span>
+    </button>
+  </section>
+  <section class="reflection" id="reflection" hidden aria-labelledby="reflection-title">
+    <div>
+      <p class="eyebrow">{t("ANTES DE PASAR AL ALGORITMO", "BEFORE MOVING TO THE ALGORITHM")}</p>
+      <h2 id="reflection-title">
+        {t("Haz explícitas tus decisiones.", "Make your decisions explicit.")}
+      </h2>
+      <p>
+        {t(
+          "¿Qué es una entrada y qué es una regla? ¿Por qué una nota ausente no equivale a cero? ¿Qué supuesto confirmarías antes de construir el sistema?",
+          "What is an input and what is a rule? Why is a missing grade not the same as zero? Which assumption would you confirm before building the system?",
+        )}
+      </p>
+    </div>
+    <form id="reflection-form">
+      <label for="explanation">{t("Tu explicación", "Your explanation")}</label>
+      <textarea
+        id="explanation"
+        rows="3"
+        minlength="20"
+        maxlength="800"
+        required
+        placeholder={t("Las entradas son… La regla es…", "The inputs are… The rule is…")}
+        aria-describedby="reflection-help"
+      ></textarea>
+      <p class="privacy" id="reflection-help">
+        {t(
+          "Se requieren al menos 20 caracteres para registrar la reflexión; la longitud no demuestra comprensión. El contenido no se califica ni se envía y desaparece al cerrar o recargar esta página.",
+          "At least 20 characters are required to record your reflection; length does not demonstrate understanding. Your writing is not graded or sent anywhere and disappears when you close or reload this page.",
+        )}
+      </p>
+      <button type="submit" class="primary">
+        {t("Terminar el recorrido", "Finish the walkthrough")} <span aria-hidden="true">↗</span>
+      </button>
+      <p id="reflection-status" role="status"></p>
+    </form>
+  </section>
+  <footer class="lesson-footer">
+    <span>
+      {t(
+        "Adaptación del ejercicio 06 de Fundamentos. Supuestos declarados para esta simulación; no ejecuta código libre.",
+        "Adapted from Fundamentals exercise 06. Assumptions are specific to this simulation; it does not execute arbitrary code.",
+      )}
+    </span>
+    <a
+      href="https://github.com/chiletedevpath/aprendizaje/blob/main/00-fundamentos/ejercicios-propuestos/06-entrada-proceso-salida.md"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {t("Consultar el ejercicio original ↗", "Read the original exercise (Spanish) ↗")}
+    </a>
+    <a href={`${prefix}/ruta/software/pseudocodigo/decisiones/`}>
+      {t("Continuar con una decisión →", "Continue with a decision →")}
+    </a>
+  </footer>
+</div>
+<script>
+  import { initFundamentals } from "../../scripts/learning/fundamentals-experience.js";
+  document.querySelectorAll("[data-fundamentals]").forEach(initFundamentals);
+</script>

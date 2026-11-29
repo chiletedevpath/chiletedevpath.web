@@ -1,0 +1,78 @@
+<section id="owner-metrics" aria-labelledby="owner-metrics-heading">
+  <header>
+    <h3 id="owner-metrics-heading">Resumen educativo</h3>
+    <button id="owner-metrics-reload" type="button" class="secondary">
+      Actualizar métricas
+    </button>
+  </header>
+  <p id="owner-metrics-status" role="status"></p>
+  <dl id="owner-metrics-values" hidden>
+    <div>
+      <dt>Estudiantes confirmados</dt>
+      <dd data-metric="confirmed_students"></dd>
+    </div>
+    <div>
+      <dt>Cuentas activas</dt>
+      <dd data-metric="active_students"></dd>
+    </div>
+    <div>
+      <dt>Cuentas suspendidas</dt>
+      <dd data-metric="suspended_students"></dd>
+    </div>
+    <div>
+      <dt>Estudiantes con avance</dt>
+      <dd data-metric="students_with_progress"></dd>
+    </div>
+    <div>
+      <dt>Guardaron avance · últimos 30 días</dt>
+      <dd data-metric="students_updated_30d"></dd>
+    </div>
+    <div>
+      <dt>Recorridos iniciados</dt>
+      <dd data-metric="started_records"></dd>
+    </div>
+    <div>
+      <dt>Recorridos terminados</dt>
+      <dd data-metric="completed_records"></dd>
+    </div>
+  </dl>
+  <p>
+    Los recorridos se cuentan por estudiante, actividad y versión. Iniciados incluye terminados. Son
+    avances declarados, no evaluaciones de dominio.
+  </p>
+  <p>
+    Incluye estudiantes confirmados activos y suspendidos; excluye al propietario. No mide visitas,
+    sesiones ni tiempo de estudio.
+  </p>
+</section>
+
+<style>
+  section {
+    margin: 1.5rem 0;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #78938c;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  dl[hidden] {
+    display: none;
+  }
+  dl div {
+    border-left: 3px solid currentColor;
+    padding-left: 0.75rem;
+  }
+  dt {
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
+  dd {
+    margin: 0.35rem 0 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

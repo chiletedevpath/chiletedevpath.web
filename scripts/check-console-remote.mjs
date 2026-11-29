@@ -1,0 +1,47 @@
+import { readFileSync } from "node:fs";
+import { parseEnv } from "node:util";
+import { createHash } from "node:crypto";
+import assert from "node:assert/strict";
+import { createClient } from "@supabase/supabase-js";
+import { validateConfig } from "./test-platform-api.mjs";
+const credentials = parseEnv(readFileSync(".env.platform-test.local", "utf8"));
+const { url, key } = validateConfig(parseEnv(readFileSync(".env.local", "utf8")), credentials);
+const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+try {
+  const endpoint = `${url}/functions/v1/learning-content?activity=programming-console&version=1&lang=es`;
+  const headers = { Origin: "http://127.0.0.1:4401", apikey: key };
+  const denied = await fetch(endpoint, { headers, signal: AbortSignal.timeout(15000) });
+  assert.equal(denied.status, 401);
+  const login = await client.auth.signInWithPassword({
+    email: credentials.PLATFORM_TEST_EMAIL_A,
+    password: credentials.PLATFORM_TEST_PASSWORD_A,
+  });
+  assert.ok(!login.error, "Cuenta ficticia no disponible");
+  const response = await fetch(endpoint, {
+    headers: { ...headers, Authorization: `Bearer ${login.data.session.access_token}` },
+    signal: AbortSignal.timeout(15000),
+  });
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("cache-control"), /no-store/);
+  const row = await response.json();
+  assert.equal(row.body.format, "source-bundle-v1");
+  const manifest = JSON.parse(readFileSync(".local-content/console-manifest.json", "utf8"));
+  const actual = row.body.materials.map(({ path, text, bytes, sha256 }) => {
+    assert.equal(Buffer.byteLength(text), bytes);
+    assert.equal(createHash("sha256").update(text).digest("hex"), sha256);
+    return { path, bytes, sha256 };
+  });
+  assert.deepEqual(actual, manifest);
+  console.log(
+    "PASS: diez archivos remotos coinciden en ruta, bytes y SHA-256; acceso anónimo denegado y no-store presente.",
+  );
+} catch (error) {
+  console.error(
+    error instanceof assert.AssertionError
+      ? error.message
+      : "Fallo al verificar importación remota",
+  );
+  process.exitCode = 1;
+} finally {
+  await client.auth.signOut({ scope: "local" });
+}

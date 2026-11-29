@@ -1,0 +1,47 @@
+---
+const { lang = "es" } = Astro.props;
+const en = lang === "en";
+---
+
+{import.meta.env.DEV && (
+  <aside
+    class="account-entry"
+    aria-label={en ? "Personal progress pilot" : "Avance personal de pruebas"}
+  >
+    <div>
+      <strong>{en ? "Keep your progress" : "Guarda tu recorrido"}</strong>
+      <p>
+        {en
+          ? "The Spanish-language pilot saves checkpoints, not notes or answers. You can also practise without an account."
+          : "El piloto guarda puntos del recorrido, no notas ni respuestas. También puedes practicar sin cuenta."}
+      </p>
+    </div>
+    <a href="/acceso/?actividad=fundamentos">
+      {en ? "Open personal access (ES)" : "Entrar a mi aprendizaje"} →
+    </a>
+  </aside>
+)}
+<style>
+  .account-entry {
+    max-width: 1280px;
+    margin: 1.5rem auto;
+    padding: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    align-items: center;
+    justify-content: space-between;
+    border-block: 1px solid var(--tema-borde);
+    color: var(--tema-texto);
+  }
+  .account-entry div {
+    flex: 1 1 20rem;
+  }
+  p {
+    margin: 0.5rem 0 0;
+  }
+  a {
+    color: var(--tema-acento);
+    text-underline-offset: 4px;
+  }
+</style>

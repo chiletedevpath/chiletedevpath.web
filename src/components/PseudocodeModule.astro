@@ -1,0 +1,172 @@
+---
+import { pseudocodeBlocks, pseudocodeSource } from "../data/pseudocode.js";
+import "../styles/pages/aprendizaje-detalle.css";
+const en = Astro.props.lang === "en";
+const prefix = en ? "/en" : "";
+const t = (es, english) => (en ? english : es);
+const count = pseudocodeBlocks.reduce((total, block) => total + block.count, 0);
+---
+
+<nav class="contenedor learning-breadcrumb" aria-label={t("Ubicación", "Breadcrumb")}>
+  <a href={`${prefix}/ruta/`}>{t("Rutas", "Paths")}</a>
+  <span aria-hidden="true">/</span>
+  <a href={`${prefix}/ruta/software/`}>Software</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">{t("Pseudocódigo", "Pseudocode")}</span>
+</nav>
+<header class="learning-heading contenedor">
+  <p class="etiqueta">{t("MÓDULO 01 / LÓGICA", "MODULE 01 / LOGIC")}</p>
+  <h1>{t("Pseudocódigo", "Pseudocode")}</h1>
+  <p class="learning-lead">
+    {t(
+      "De un problema a un algoritmo que puedas probar y explicar.",
+      "From a problem to an algorithm you can test and explain.",
+    )}
+  </p>
+  <div class="learning-facts">
+    <span>
+      {count} {t("algoritmos en PSeInt", "PSeInt algorithms")}
+    </span>
+    <span>
+      {pseudocodeBlocks.length} {t("bloques", "blocks")}
+    </span>
+  </div>
+  <a class="boton boton-principal" href="#recorrido">
+    {t("Explorar el contenido", "Explore the material")} ↓
+  </a>
+</header>
+<div class="contenedor learning-activity-entry">
+  <p>
+    {t("Práctica interactiva · Decisiones a la vista", "Interactive activity · Decisions in view")}
+  </p>
+  <a class="boton boton-principal" href={`${prefix}/ruta/software/pseudocodigo/decisiones/`}>
+    {t("Seguir una decisión paso a paso", "Follow a decision step by step")} →
+  </a>
+</div>
+<div class="contenedor learning-layout">
+  <aside class="learning-index">
+    <nav aria-label={t("En esta página", "On this page")}>
+      <a href="#requisitos">{t("Antes de empezar", "Before starting")}</a>
+      <a href="#recorrido">{t("Contenidos", "Contents")}</a>
+      <a href="#practicar">{t("Práctica y verificación", "Practice and verification")}</a>
+      <a href="#avance">{t("Antes de avanzar", "Before moving on")}</a>
+    </nav>
+  </aside>
+  <div class="learning-content">
+    <section id="requisitos">
+      <h2>{t("Primero, delimita el problema", "First, define the problem")}</h2>
+      <p>
+        {t(
+          "Completa Fundamentos: identifica entradas, salidas, supuestos y resultados esperados. Para ejecutar los archivos .psc necesitas PSeInt; esta página orienta la práctica, no ejecuta los algoritmos.",
+          "Complete Fundamentals: identify inputs, outputs, assumptions and expected results. You need PSeInt to run .psc files; this page guides practice, it does not run algorithms.",
+        )}
+      </p>
+      <a href={`${prefix}/ruta/software/fundamentos/`}>
+        {t("Revisar Fundamentos", "Review Fundamentals")} →
+      </a>
+    </section>
+    <section id="recorrido">
+      <h2>{t("Decidir, repetir y comprobar", "Decide, repeat and verify")}</h2>
+      <p>
+        {t(
+          "La guía, los enunciados y los algoritmos originales están en español.",
+          "The original guide, exercises and algorithms are in Spanish.",
+        )}
+      </p>
+      <a href={pseudocodeSource + "guia-didactica.md"} target="_blank" rel="noopener noreferrer">
+        {t("Estudiar la guía didáctica", "Read the study guide")} ↗
+      </a>
+      <ol class="learning-blocks">
+        {pseudocodeBlocks.map((block) => (
+          <li>
+            <h3>{en ? block.en : block.es}</h3>
+            <p>
+              {block.count} {t("algoritmos de referencia", "reference algorithms")}
+            </p>
+            <a
+              href={pseudocodeSource + "pseint/" + block.folder}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t("Consultar archivos .psc", "Read .psc files")} ↗
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+    <section id="practicar">
+      <h2>{t("Resuelve antes de comparar", "Solve before comparing")}</h2>
+      <ol>
+        <li>
+          {t(
+            "Define entradas y salidas y escribe una prueba de escritorio.",
+            "Define inputs and outputs and write a desk check.",
+          )}
+        </li>
+        <li>
+          {t(
+            "Resuelve un reto sin consultar la solución; ejecútalo en PSeInt.",
+            "Solve a challenge before reading the solution; run it in PSeInt.",
+          )}
+        </li>
+        <li>
+          {t(
+            "Prueba casos normales, límite e inválidos. Anota qué esperabas y qué ocurrió.",
+            "Test normal, boundary and invalid cases. Record expected and actual results.",
+          )}
+        </li>
+        <li>
+          {t(
+            "Compara enfoques y explica una corrección con tus palabras.",
+            "Compare approaches and explain one correction in your own words.",
+          )}
+        </li>
+      </ol>
+      <p>
+        <a
+          href={pseudocodeSource + "practica/retos/01-conversion-duracion.md"}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t("Comenzar: conversión de duración", "Start: duration conversion")} ↗
+        </a>
+      </p>
+      <details>
+        <summary>{t("Comparar después del intento", "Compare after trying")}</summary>
+        <a
+          href={pseudocodeSource + "practica/soluciones/"}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t("Consultar soluciones de referencia", "Read reference solutions")} ↗
+        </a>
+      </details>
+      <p>
+        <a
+          href={pseudocodeSource + "practica/laboratorios/01-seguimiento-pedidos.md"}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t("Laboratorio integrador: seguimiento de pedidos", "Integrated lab: order tracking")} ↗
+        </a>
+      </p>
+    </section>
+    <section id="avance">
+      <h2>{t("Tu evidencia para continuar", "Your evidence for moving on")}</h2>
+      <p>
+        {t(
+          "Avanza cuando puedas completar el laboratorio, justificar las estructuras, documentar las pruebas y explicar un error y su corrección. La cantidad de archivos disponibles no acredita tu dominio.",
+          "Move on when you can complete the lab, justify the control structures, document tests and explain a corrected error. The number of available files does not certify mastery.",
+        )}
+      </p>
+      <a href={pseudocodeSource + "checklist-avance.md"} target="_blank" rel="noopener noreferrer">
+        {t("Revisar el checklist", "Review the checklist")} ↗
+      </a>
+      <p>
+        <a href={`${prefix}/ruta/software/programacion-basica/`}>
+          {t("Después: programación básica", "Next: programming basics")} →
+        </a>
+      </p>
+    </section>
+  </div>
+</div>

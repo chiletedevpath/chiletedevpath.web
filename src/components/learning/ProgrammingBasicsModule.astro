@@ -1,0 +1,205 @@
+---
+import {
+  programmingTopics,
+  programmingLevels,
+  programmingSource,
+} from "../../data/programming-basics.js";
+import "../../styles/pages/aprendizaje-detalle.css";
+import "../../styles/learning/programming-module.css";
+const language = Astro.props.lang === "en" ? "en" : "es";
+const en = language === "en";
+const prefix = en ? "/en" : "";
+const t = (es, english) => (en ? english : es);
+const languageNames = { javascript: "JavaScript", typescript: "TypeScript" };
+---
+
+<nav class="contenedor learning-breadcrumb" aria-label={t("Ubicación", "Breadcrumb")}>
+  <a href={`${prefix}/ruta/`}>{t("Rutas", "Paths")}</a>
+  <span aria-hidden="true">/</span>
+  <a href={`${prefix}/ruta/software/`}>Software</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">{t("Programación básica", "Programming basics")}</span>
+</nav>
+<header class="learning-heading contenedor">
+  <p class="etiqueta">{t("MÓDULO 02 / PROGRAMAS REALES", "MODULE 02 / REAL PROGRAMS")}</p>
+  <h1>{t("Programación básica", "Programming basics")}</h1>
+  <p class="learning-lead">
+    {t(
+      "Del razonamiento a un programa que puedas ejecutar, probar y explicar.",
+      "From reasoning to a program you can run, test and explain.",
+    )}
+  </p>
+  <div class="learning-facts">
+    <span>
+      {programmingTopics.length} {t("temas", "topics")}
+    </span>
+    <span>Java · Scala</span>
+    <span>{t("Básico → Intermedio", "Basic → Intermediate")}</span>
+  </div>
+  <a class="boton boton-principal" href="#recorrido">
+    {t("Comenzar el recorrido", "Start the sequence")} ↓
+  </a>
+</header>
+<div class="contenedor learning-layout">
+  <aside class="learning-index">
+    <nav aria-label={t("En esta página", "On this page")}>
+      <a href="#requisitos">{t("Antes de empezar", "Before starting")}</a>
+      {programmingLevels.map((level) => (
+        <a href={`#${level.id}`}>{level.title[language]}</a>
+      ))}
+      <a href="#avance">{t("Antes de avanzar", "Before moving on")}</a>
+    </nav>
+  </aside>
+  <div class="learning-content programming-module">
+    <section id="requisitos">
+      <p class="etiqueta">{t("EL SIGUIENTE PASO", "THE NEXT STEP")}</p>
+      <h2>{t("La lógica ya tiene dónde ejecutarse", "Give your logic a place to run")}</h2>
+      <p>
+        {t(
+          "Parte de Fundamentos y Pseudocódigo. No necesitas conocer Java o Scala: el primer tema prepara el entorno y la consola. Elige uno como lenguaje principal y compara el otro cuando entiendas la solución.",
+          "Build on Fundamentals and Pseudocode. You do not need to know Java or Scala: the first topic introduces the environment and console. Choose one as your main language and compare the other once you understand the solution.",
+        )}
+      </p>
+      <a href={`${prefix}/ruta/software/pseudocodigo/decisiones/`}>
+        {t("Revisar cómo se recorre una decisión", "Review how a decision is traced")} →
+      </a>
+      <p class="learning-note">
+        {t(
+          "Los archivos se ejecutan en tu entorno, no dentro de esta página. Los enunciados y el código original están en español. JavaScript y TypeScript aparecen solo en los temas con material complementario existente.",
+          "Run the files in your own environment, not inside this page. The original exercises and code are in Spanish. JavaScript and TypeScript appear only where complementary material exists.",
+        )}
+      </p>
+    </section>
+    <section id="recorrido">
+      <p class="etiqueta">
+        {t("UN CONCEPTO, DOS IMPLEMENTACIONES BASE", "ONE CONCEPT, TWO CORE IMPLEMENTATIONS")}
+      </p>
+      <h2>
+        {t(
+          "De instrucciones simples a una solución integrada",
+          "From simple instructions to an integrated solution",
+        )}
+      </h2>
+      <div class="programming-sequence">
+        {programmingLevels.map((level) => (
+          <section id={level.id} class="programming-level" aria-labelledby={`title-${level.id}`}>
+            <header>
+              <span>
+                {String(level.start).padStart(2, "0")}—{String(level.end).padStart(2, "0")}
+              </span>
+              <h3 id={`title-${level.id}`}>{level.title[language]}</h3>
+            </header>
+            {programmingTopics
+              .filter((topic) => topic.number >= level.start && topic.number <= level.end)
+              .map((topic) => (
+                <details class="programming-topic">
+                  <summary>
+                    <span class="topic-number">{String(topic.number).padStart(2, "0")}</span>
+                    <span>{topic.title[language]}</span>
+                    <span class="topic-expand" aria-hidden="true">
+                      +
+                    </span>
+                  </summary>
+                  <div class="topic-content">
+                    <p>{topic.goal[language]}</p>
+                    <a
+                      href={`${programmingSource}${topic.id}/README.md`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t("Conceptos y reto del tema", "Topic concepts and challenge")} ↗
+                    </a>
+                    <div class="topic-languages">
+                      {["java", "scala"].map((code) => (
+                        <div>
+                          <h4>{code === "java" ? "Java" : "Scala"}</h4>
+                          <div class="topic-links">
+                            {[
+                              ["ejemplos", t("Ejemplos", "Examples")],
+                              ["practicas", t("Prácticas", "Practice")],
+                            ].map(([folder, title]) => (
+                              <a
+                                href={`${programmingSource}${topic.id}/${code}/${folder}/`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                {title} ↗
+                              </a>
+                            ))}
+                          </div>
+                          <details class="topic-solution">
+                            <summary>
+                              {t("Comparar después de resolver", "Compare after solving")}
+                            </summary>
+                            <a
+                              href={`${programmingSource}${topic.id}/${code}/soluciones/`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {t("Solución de referencia", "Reference solution")} ↗
+                            </a>
+                          </details>
+                        </div>
+                      ))}
+                    </div>
+                    {topic.complementary.length > 0 && (
+                      <div class="topic-complementary">
+                        <span>{t("Práctica complementaria", "Complementary practice")}</span>
+                        {topic.complementary.map((code) => (
+                          <a
+                            href={`${programmingSource}${topic.id}/${code}/`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {languageNames[code]} ↗
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </details>
+              ))}
+          </section>
+        ))}
+      </div>
+    </section>
+    <section id="avance">
+      <h2>{t("Ejecutar no es el último paso", "Running it is not the last step")}</h2>
+      <p>
+        {t(
+          "Antes de pasar a POO, comprueba que puedes elegir tipos y estructuras de control, dividir una solución en funciones, trabajar con colecciones y archivos, validar entradas y explicar un error y su corrección.",
+          "Before moving to OOP, check that you can choose types and control structures, break a solution into functions, work with collections and files, validate inputs and explain an error and its correction.",
+        )}
+      </p>
+      <p>
+        {t(
+          "Prueba casos normales, límite e inválidos cuando corresponda. El número de temas disponibles no mide tu aprendizaje.",
+          "Test normal, boundary and invalid cases where applicable. The number of available topics does not measure your learning.",
+        )}
+      </p>
+      <div class="learning-practice-links">
+        <a
+          href={`${programmingSource}checklist-avance.md`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t("Revisar el checklist de avance", "Review the progression checklist")} ↗
+        </a>
+        <a
+          href={`${programmingSource}15-integracion/README.md`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t("Resolver la práctica integrada", "Solve the integrated practice")} ↗
+        </a>
+        <a
+          href="https://github.com/chiletedevpath/aprendizaje/tree/main/03-poo"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t("Después: programación orientada a objetos", "Next: object-oriented programming")} ↗
+        </a>
+      </div>
+    </section>
+  </div>
+</div>

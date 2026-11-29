@@ -1,0 +1,41 @@
+---
+import { getLearningCatalog } from "../data/learning-catalog.js";
+const paths = getLearningCatalog();
+---
+
+<div class="workspace-next">
+  <h3>Explorar mis rutas</h3>
+  {paths.map((path) => (
+    <section class="workspace-catalog-route" aria-labelledby={`account-route-${path.id}`}>
+      <h4 id={`account-route-${path.id}`}>
+        <a href={path.href}>
+          {path.title}
+          <span>Ver ruta ↗</span>
+        </a>
+      </h4>
+      <ul class="workspace-catalog-activities">
+        {path.modules
+          .flatMap((module) => module.activities)
+          .filter((activity) => activity.delivery !== "authenticated")
+          .map((activity) => (
+            <li data-catalog-activity={activity.id}>
+              <a href={activity.href}>
+                {activity.title}
+                <span>Explorar ↗</span>
+              </a>
+              <p>
+                {activity.progress
+                  ? "Avance disponible en Mi aprendizaje."
+                  : "Práctica pública sin guardado de avance."}
+              </p>
+            </li>
+          ))}
+      </ul>
+      {path.modules.every((module) => module.activities.length === 0) && (
+        <p>
+          Consulta los módulos y sus materiales en la ruta. Todavía no tienen guardado de avance.
+        </p>
+      )}
+    </section>
+  ))}
+</div>
