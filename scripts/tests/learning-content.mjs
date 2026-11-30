@@ -14,12 +14,12 @@ const makeRequest = (headers = {}, query = "activity=programming-variables") =>
   new Request(`https://example.invalid/learning-content?${query}`, {
     headers: { origin, authorization: "Bearer student-token", ...headers },
   });
-function setup({ verified = true, rows = [row], error = false } = {}) {
+function setup({ verified = true, rows = [row], error = false, origins = [origin] } = {}) {
   const calls = [];
   const handler = createContentHandler({
     url: "https://znsuiyxhsfiknzieevmy.supabase.co",
     publicKey: "sb_publishable_test",
-    origins: [origin],
+    origins,
     request: async (url, options) => {
       calls.push({ url, options });
       if (error) throw new Error("network");
@@ -51,6 +51,27 @@ test("anonymous, expired and unapproved origins never receive content", async ()
   const { handler, calls } = setup({ verified: false });
   assert.equal((await handler(makeRequest())).status, 401);
   assert.equal(calls.length, 1);
+});
+
+test("pilot CORS uses exact origins and still requires authentication", async () => {
+  const pilot = "https://piloto.chiletedevpath.com";
+  const origins = [origin, pilot];
+  const { handler } = setup({ origins });
+  const response = await handler(makeRequest({ origin: pilot }));
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("access-control-allow-origin"), pilot);
+  assert.match(response.headers.get("cache-control"), /no-store/);
+  const unauthenticated = await handler(makeRequest({ origin: pilot, authorization: "" }));
+  assert.equal(unauthenticated.status, 401);
+  for (const denied of [
+    "http://piloto.chiletedevpath.com",
+    `${pilot}.evil.invalid`,
+    "https://chiletedevpath.com",
+  ]) {
+    const blocked = setup({ origins });
+    assert.equal((await blocked.handler(makeRequest({ origin: denied }))).status, 403);
+    assert.equal(blocked.calls.length, 0);
+  }
 });
 test("RLS denial, missing content and malformed requests fail closed", async () => {
   assert.equal((await setup({ rows: [] }).handler(makeRequest())).status, 404);

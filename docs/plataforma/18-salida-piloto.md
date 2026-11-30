@@ -53,10 +53,18 @@ No usar una cuenta temporal de vista previa para este despliegue.
 
 Estado del 30 de noviembre: build de 40 páginas, 30 pruebas unitarias, formato y
 `pilot:check` correctos. El dry-run reconoce 150 archivos y no publica recursos.
-`wrangler whoami` indica que no hay sesión activa; falta autorización interactiva
-mediante `npx wrangler login` desde la raíz de este repositorio. No se han cambiado
-DNS, funciones remotas ni retornos de Supabase. La siguiente comprobación será
-identificar la cuenta y zona autorizadas antes de enlazar el subdominio.
+La autorización de Wrangler se completó mediante el flujo de dispositivo y
+`wrangler whoami` confirmó la cuenta del propietario. El propietario confirmó
+haber guardado los dos retornos HTTPS exactos de correo en Supabase; esa
+configuración todavía no se ha consultado ni probado desde aquí.
+
+Los entrypoints locales de `learning-content` y `delete-account` admiten el origen
+HTTPS exacto del piloto además de `http://127.0.0.1:4401`. No aceptan comodines ni
+el dominio público principal. La autenticación y los permisos de cada handler
+permanecen intactos. Falta aplicar este cambio en ambas funciones remotas antes de
+publicar el frontend. En el editor del dashboard solo se modifica `origins` en
+`index.ts`; se conservan los imports y el handler remoto, incluido su nombre de
+archivo. No se cambia la opción JWT del gateway como parte de esta operación.
 
 La restricción a invitados depende de la lista de registro, Auth y RLS, no de
 robots.txt ni de ocultar el subdominio. Los formularios HTML son públicos; los
