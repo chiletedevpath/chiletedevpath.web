@@ -4,15 +4,20 @@ import { resolve } from "node:path";
 const npm = process.env.npm_execpath;
 if (!npm) throw new Error("Ejecuta npm run platform:delivery:check desde la raíz del proyecto.");
 const checks = [
+  "dependencies:check",
   "format:check",
   "modules:check",
   "data:check",
   "data:typecheck",
   "platform:unit:test",
   "platform:db:test",
+  "build",
+  "pwa:check",
   "ui:test",
   "platform:ui:test",
   "pwa:test",
+  "build:pilot",
+  "pilot:check",
 ];
 const failed = [];
 for (const script of checks) {
