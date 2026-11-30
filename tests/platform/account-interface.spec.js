@@ -24,7 +24,7 @@ test("registro valida y solicita confirmación solo al proyecto de pruebas", asy
     if (request.url().includes("supabase.co")) remote.push(request.url());
   });
   await page.goto("/acceso/?modo=registro");
-  await expect(page.locator("#access-entry-title")).toHaveText("Haz tuyo este camino.");
+  await expect(page.locator("#access-entry-title")).toHaveText("Crear mi cuenta.");
   await expect(page.locator("#registration-panel")).toBeVisible();
   await expect(page.locator("#login-panel")).toBeHidden();
   await page.locator("#registration-name").fill("Alex");
@@ -46,7 +46,7 @@ test("registro valida y solicita confirmación solo al proyecto de pruebas", asy
   await page.locator("#registration-tab").focus();
   await page.keyboard.press("ArrowLeft");
   await expect(page.locator("#login-tab")).toHaveAttribute("aria-selected", "true");
-  await expect(page.locator("#access-entry-title")).toHaveText("Qué bueno verte de nuevo.");
+  await expect(page.locator("#access-entry-title")).toHaveText("Iniciar sesión.");
   await page.locator("#access-password").fill("ejemplo-local-123");
   await page.getByRole("button", { name: "Mostrar contraseña", exact: true }).click();
   await expect(page.locator("#access-password")).toHaveAttribute("type", "text");

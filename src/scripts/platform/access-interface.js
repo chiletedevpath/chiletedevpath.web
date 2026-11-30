@@ -28,12 +28,10 @@ export function initAccessInterface(root) {
     $("#access-status").hidden = register;
     $(".access-intro").hidden = register;
     if ($("#access-entry-title")) {
-      $("#access-entry-title").textContent = register
-        ? "Haz tuyo este camino."
-        : "Qué bueno verte de nuevo.";
+      $("#access-entry-title").textContent = register ? "Crear mi cuenta." : "Iniciar sesión.";
       $("#access-entry-description").textContent = register
-        ? "Un espacio personal para continuar aprendiendo."
-        : "Entra a tu espacio y retoma tu camino.";
+        ? "Guarda tu avance con una cuenta."
+        : "Consulta tus materiales y continúa tus prácticas.";
     }
     loginTab.setAttribute("aria-selected", String(!register));
     registrationTab.setAttribute("aria-selected", String(register));

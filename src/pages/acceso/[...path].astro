@@ -50,16 +50,16 @@ const key = import.meta.env.PUBLIC_PLATFORM_PUBLISHABLE_KEY || "";
             height="600"
           />
           <div>
-            <p class="access-environment">TECNOLOGÍA, PASO A PASO</p>
+            <p class="access-environment">APRENDIZAJE DE TECNOLOGÍA</p>
             <h1>
-              Tu próximo paso
+              Chilete
               <br />
-              empieza aquí.
+              DevPath
             </h1>
             <p>
-              Explora una ruta. Prueba una idea.
+              Fundamentos, programación y trabajo con datos.
               <br />
-              Construye algo que puedas explicar.
+              Guías y ejercicios para estudiar y practicar.
             </p>
             <a href="/ruta/" class="connected-story-link">
               Explorar las rutas ↗
@@ -74,13 +74,13 @@ const key = import.meta.env.PUBLIC_PLATFORM_PUBLISHABLE_KEY || "";
           </nav>
         </div>
         <p role="status" id="access-status" aria-live="polite">
-          Introduce las credenciales de tu cuenta de pruebas.
+          Introduce tu correo y contraseña.
         </p>
         <p id="workspace-context" hidden></p>
         <div class="access-entry">
           <p class="connected-eyebrow">MI APRENDIZAJE</p>
-          <h2 id="access-entry-title">Qué bueno verte de nuevo.</h2>
-          <p id="access-entry-description">Entra a tu espacio y retoma tu camino.</p>
+          <h2 id="access-entry-title">Iniciar sesión.</h2>
+          <p id="access-entry-description">Consulta tus materiales y continúa tus prácticas.</p>
           <div id="access-mode" role="tablist" aria-label="Acceder a mi aprendizaje">
             <button
               id="login-tab"
@@ -147,13 +147,11 @@ const key = import.meta.env.PUBLIC_PLATFORM_PUBLISHABLE_KEY || "";
           </section>
           <AccessRegistration />
           <div class="access-guest">
-            <h3>¿Solo quieres explorar?</h3>
-            <span>Continúa como visitante. El avance no se guardará en una cuenta.</span>
+            <h3>Acceso sin cuenta</h3>
+            <span>Consulta el contenido introductorio sin guardar tu avance.</span>
             <a href="/ruta/">Continuar sin cuenta →</a>
           </div>
-          <p class="access-intro">
-            Acceso real al entorno de pruebas. El registro público permanece cerrado.
-          </p>
+          <p class="access-intro">Piloto para invitados. El registro público permanece cerrado.</p>
           {import.meta.env.DEV && (
             <nav class="access-previews" aria-label="Vistas previas locales">
               <span>Revisar interfaces</span>
