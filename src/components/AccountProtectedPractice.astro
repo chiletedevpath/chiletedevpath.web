@@ -1,5 +1,6 @@
 ---
 import AccountConsoleTopic from "./AccountConsoleTopic.astro";
+import { sourceTopics } from "../data/source-topics.js";
 ---
 
 <section class="workspace-next" data-protected-practice hidden>
@@ -33,5 +34,7 @@ import AccountConsoleTopic from "./AccountConsoleTopic.astro";
       </button>
     </div>
   </article>
-  <AccountConsoleTopic />
+  {sourceTopics.map((topic) => (
+    <AccountConsoleTopic topic={topic} />
+  ))}
 </section>

@@ -1,14 +1,27 @@
 import { getLearningActivity } from "../../data/learning-catalog.js";
 import { initContentProgress } from "./content-progress.js";
-const definition = getLearningActivity("programming-console");
+import { parseMaterialPath } from "../../data/material-contract.js";
 export function initConsoleTopic(client, root, panel) {
-  const area = panel.querySelector("[data-console-topic]");
-  const continuation = root.querySelector("[data-continue-console]");
-  const continueButton = continuation.querySelector("[data-continue-console-open]");
+  const topics = [...panel.querySelectorAll("[data-console-topic]")].map((area) =>
+    initSourceTopic(client, root, panel, area),
+  );
+  return {
+    reset: () => topics.forEach((topic) => topic.reset()),
+    activate: async (id) => {
+      await Promise.all(topics.map((topic) => topic.activate(id)));
+    },
+  };
+}
+function initSourceTopic(client, root, panel, area) {
+  const definition = getLearningActivity(area.dataset.activityId);
+  const continuation =
+    definition.id === "programming-console" ? root.querySelector("[data-continue-console]") : null;
+  const continueButton = continuation?.querySelector("[data-continue-console-open]");
   const progress = initContentProgress(
     client,
     area,
     (record) => {
+      if (!continuation) return;
       continuation.hidden = !record;
       continueButton.disabled = !record;
       continueButton.textContent =
@@ -23,7 +36,7 @@ export function initConsoleTopic(client, root, panel) {
   );
   const progressPanel = area.querySelector("[data-console-progress]");
   const button = area.querySelector("[data-console-open]");
-  continueButton.addEventListener("click", () => {
+  continueButton?.addEventListener("click", () => {
     if (continueButton.disabled || panel.hidden) return;
     area.scrollIntoView({ behavior: "instant", block: "start" });
     button.click();
@@ -99,14 +112,8 @@ export function initConsoleTopic(client, root, panel) {
       const fragment = document.createDocumentFragment();
       const paths = new Set();
       for (const file of row.body.materials) {
-        if (
-          typeof file.text !== "string" ||
-          file.text.length > 100000 ||
-          !/^(README\.md|(java|scala)\/(ejemplos|practicas|soluciones)\/[\w.-]+\.(java|scala))$/.test(
-            file.path,
-          )
-        )
-          throw new Error();
+        if (typeof file.text !== "string" || file.text.length > 100000) throw new Error();
+        const material = parseMaterialPath(file.path);
         if (paths.has(file.path)) throw new Error();
         paths.add(file.path);
         const bytes = new TextEncoder().encode(file.text);
@@ -115,9 +122,8 @@ export function initConsoleTopic(client, root, panel) {
         ).join("");
         if (bytes.length !== file.bytes || hash !== file.sha256) throw new Error();
         const details = document.createElement("details");
-        const parts = file.path.split("/");
-        details.dataset.language = parts.length === 1 ? "guide" : parts[0];
-        details.dataset.kind = parts.length === 1 ? "guide" : parts[1];
+        details.dataset.language = material.language;
+        details.dataset.kind = material.kind;
         const summary = document.createElement("summary");
         summary.textContent = file.path;
         details.append(summary);
@@ -135,7 +141,7 @@ export function initConsoleTopic(client, root, panel) {
           objectUrls.add(url);
           const link = document.createElement("a");
           link.href = url;
-          link.download = parts.at(-1);
+          link.download = material.filename;
           link.click();
           setTimeout(() => {
             URL.revokeObjectURL(url);
@@ -152,8 +158,7 @@ export function initConsoleTopic(client, root, panel) {
       heading.focus({ preventScroll: true });
       filters.hidden = false;
       filter();
-      status.textContent =
-        "Diez materiales cargados y verificados. Ejecuta el código en tu entorno.";
+      status.textContent = `${definition.materialCount} materiales cargados y verificados. Ejecuta el código en tu entorno.`;
       await progress.activate(data.session.user.id);
       if (generation !== epoch) {
         progress.reset();

@@ -2,6 +2,7 @@ import { spawn, spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
+import { sourceTopics } from "../src/data/source-topics.js";
 
 const image = "postgres:17-alpine";
 const name = `cdp-platform-test-${randomUUID()}`;
@@ -70,6 +71,23 @@ try {
     );
     console.log(`${file}: OK`);
     if (output.includes("PASS:")) console.log(output.slice(output.lastIndexOf("PASS:")));
+  }
+  const topicArgument = process.argv.find((value) => value.startsWith("--topic="));
+  if (topicArgument) {
+    const topic = sourceTopics.find((topic) => topic.id === topicArgument.slice(8));
+    assert.ok(topic, "Unknown reviewed topic");
+    const sql = readFileSync(
+      new URL(`../.local-content/${topic.id}-import.sql`, import.meta.url),
+      "utf8",
+    );
+    docker(["exec", "-i", name, "psql", "-X", "-v", "ON_ERROR_STOP=1", "-U", "postgres"], {
+      input: sql,
+    });
+    const count = docker(["exec", "-i", name, "psql", "-X", "-At", "-U", "postgres"], {
+      input: `select jsonb_array_length(body->'materials') from public.learning_content where activity_id='${topic.id}' and version=${topic.version} and language='es';`,
+    });
+    assert.equal(Number(count.trim()), topic.materialCount);
+    console.log(`PASS: generated import ${topic.id} validated in isolated PostgreSQL`);
   }
   const compete = (requestId) =>
     new Promise((resolve, reject) => {

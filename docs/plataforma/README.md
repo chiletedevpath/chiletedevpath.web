@@ -2,19 +2,21 @@
 
 ## Estado vigente: 29/11/2026
 
+La estructura reutilizable y la preparación del segundo tema se documentan en [17 · Temas reutilizables](17-temas-reutilizables.md). El segundo tema todavía no se ha importado remotamente; no repetir las operaciones del primero.
+
 El expediente 01–12 conserva decisiones y evidencias de fases anteriores. Para contenido autenticado y progreso educativo prevalecen los registros [13](13-catalogo-y-progreso.md), [14](14-entrega-contenido.md), [15](15-migracion-contenido.md) y [16](16-primer-tema-privado.md). Las instrucciones marcadas como pendientes en documentos anteriores deben contrastarse con esos registros antes de ejecutar operaciones remotas. La web pública no incorpora todavía el acceso de estudiantes.
 
 El registro solo está habilitado de forma restringida en pruebas. Variables tiene guardado y recuperación confirmados; el tema de consola tiene entrega remota verificada y visor local con descarga. Falta completar la migración del currículo y preparar la publicación. No existe certificación ISO ni garantía de ausencia de vulnerabilidades.
 
-| Control documental | Valor |
-| --- | --- |
-| Identificador | CDP-PLAT-00 |
-| Revisión documental | 1.0 |
-| Fecha de revisión | 2026-11-06 |
-| Responsable y aprobador | Propietario de Chilete DevPath |
-| Estado documental | Propuesta para revisión del propietario |
-| Estado del producto | Piloto local con servicios remotos de pruebas; no autorizado para registro público |
-| Clasificación | Documentación técnica publicable, sin secretos ni evidencias personales |
+| Control documental      | Valor                                                                              |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| Identificador           | CDP-PLAT-00                                                                        |
+| Revisión documental     | 1.0                                                                                |
+| Fecha de revisión       | 2026-11-06                                                                         |
+| Responsable y aprobador | Propietario de Chilete DevPath                                                     |
+| Estado documental       | Propuesta para revisión del propietario                                            |
+| Estado del producto     | Piloto local con servicios remotos de pruebas; no autorizado para registro público |
+| Clasificación           | Documentación técnica publicable, sin secretos ni evidencias personales            |
 
 ## Objetivo y alcance
 
@@ -35,20 +37,20 @@ pantalla no equivale a autorizar registro público o aceptar todos los riesgos.
 
 ## Documentos y fuente de verdad
 
-| ID | Documento | Responsabilidad |
-| --- | --- | --- |
-| CDP-PLAT-01 | [Cuentas y permisos](01-cuentas-y-permisos.md) | Modelo y permisos previstos |
-| CDP-PLAT-02 | [Entorno y autenticación](02-entorno-y-autenticacion.md) | Infraestructura y migraciones aplicadas |
-| CDP-PLAT-03 | [Acceso local](03-acceso-local.md) | Flujo de acceso, perfil y privacidad de sesión |
-| CDP-PLAT-04 | [Avance de Fundamentos](04-avance-fundamentos.md) | Contrato de datos y pruebas de aislamiento |
-| CDP-PLAT-05 | [Recuperación](05-recuperacion-de-acceso.md) | Correo, PKCE, cambio y limitaciones |
-| CDP-PLAT-06 | [Operación segura](06-operacion-segura.md) | Procedimientos, incidentes y publicación |
-| CDP-PLAT-07 | [Panel del propietario](07-panel-propietario.md) | Migración aplicada; prueba remota confirmada por propietario |
-| CDP-PLAT-08 | [Ciclo de cuenta](08-ciclo-de-cuenta.md) | Función y migración desplegadas en pruebas; borrado integral pendiente |
-| CDP-PLAT-09 | [Métricas educativas](09-metricas-educativas.md) | Migración remota aplicada; denegación al estudiante comprobada |
-| CDP-PLAT-10 | [Integración local](10-integracion-local.md) | Navegación y práctica conectadas; sin publicación de cuentas |
-| CDP-PLAT-11 | [Estado de entrega](11-estado-de-entrega.md) | Estado consolidado, continuidad optativa y bloqueos reales de publicación |
-| CDP-PLAT-12 | [Interfaces locales](12-interfaces-locales.md) | Registro, espacio de estudiante y administración para revisión visual, sin altas remotas |
+| ID          | Documento                                                | Responsabilidad                                                                          |
+| ----------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| CDP-PLAT-01 | [Cuentas y permisos](01-cuentas-y-permisos.md)           | Modelo y permisos previstos                                                              |
+| CDP-PLAT-02 | [Entorno y autenticación](02-entorno-y-autenticacion.md) | Infraestructura y migraciones aplicadas                                                  |
+| CDP-PLAT-03 | [Acceso local](03-acceso-local.md)                       | Flujo de acceso, perfil y privacidad de sesión                                           |
+| CDP-PLAT-04 | [Avance de Fundamentos](04-avance-fundamentos.md)        | Contrato de datos y pruebas de aislamiento                                               |
+| CDP-PLAT-05 | [Recuperación](05-recuperacion-de-acceso.md)             | Correo, PKCE, cambio y limitaciones                                                      |
+| CDP-PLAT-06 | [Operación segura](06-operacion-segura.md)               | Procedimientos, incidentes y publicación                                                 |
+| CDP-PLAT-07 | [Panel del propietario](07-panel-propietario.md)         | Migración aplicada; prueba remota confirmada por propietario                             |
+| CDP-PLAT-08 | [Ciclo de cuenta](08-ciclo-de-cuenta.md)                 | Función y migración desplegadas en pruebas; borrado integral pendiente                   |
+| CDP-PLAT-09 | [Métricas educativas](09-metricas-educativas.md)         | Migración remota aplicada; denegación al estudiante comprobada                           |
+| CDP-PLAT-10 | [Integración local](10-integracion-local.md)             | Navegación y práctica conectadas; sin publicación de cuentas                             |
+| CDP-PLAT-11 | [Estado de entrega](11-estado-de-entrega.md)             | Estado consolidado, continuidad optativa y bloqueos reales de publicación                |
+| CDP-PLAT-12 | [Interfaces locales](12-interfaces-locales.md)           | Registro, espacio de estudiante y administración para revisión visual, sin altas remotas |
 
 Esta matriz registra el estado global. Los documentos especializados describen
 contratos y procedimientos; sus secciones históricas no sustituyen el estado
@@ -57,12 +59,12 @@ resuelve revisando la implementación, no eligiendo el texto más favorable.
 
 ## Referencias y límites de aplicación
 
-| Referencia adoptada | Uso en este piloto | Límite |
-| --- | --- | --- |
-| [ISO/IEC 27001:2022](https://www.iso.org/standard/27001) | Organización de responsabilidades, riesgos y evidencias | No se ha establecido ni auditado un SGSI conforme a la norma |
-| [ISO/IEC 27002:2022](https://www.iso.org/standard/75652.html) | Orientación de controles de acceso, secretos y operación | No se declara cobertura de todos los controles |
-| [ISO/IEC 25010:2023](https://www.iso.org/standard/78176.html) | Requisitos de calidad medibles | No hay evaluación integral de todas sus características |
-| [OWASP ASVS 5.0.0](https://asvs.owasp.org/) | Referencia para verificación técnica de autenticación, autorización y sesiones | No se declara nivel ASVS alcanzado |
+| Referencia adoptada                                           | Uso en este piloto                                                             | Límite                                                       |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| [ISO/IEC 27001:2022](https://www.iso.org/standard/27001)      | Organización de responsabilidades, riesgos y evidencias                        | No se ha establecido ni auditado un SGSI conforme a la norma |
+| [ISO/IEC 27002:2022](https://www.iso.org/standard/75652.html) | Orientación de controles de acceso, secretos y operación                       | No se declara cobertura de todos los controles               |
+| [ISO/IEC 25010:2023](https://www.iso.org/standard/78176.html) | Requisitos de calidad medibles                                                 | No hay evaluación integral de todas sus características      |
+| [OWASP ASVS 5.0.0](https://asvs.owasp.org/)                   | Referencia para verificación técnica de autenticación, autorización y sesiones | No se declara nivel ASVS alcanzado                           |
 
 Se consultaron las fichas públicas ISO y el estándar público OWASP. Las relaciones
 indicadas son temáticas, no una correspondencia validada cláusula por cláusula.
@@ -88,31 +90,31 @@ locales son auxiliares y pueden desaparecer; no se usan como único registro.
 
 ## Matriz de controles y aceptación
 
-| ID interno / tema | Criterio de aceptación | Implementación / evidencia | Estado y límite |
-| --- | --- | --- | --- |
-| CDP-AC-01 / autorización | Ningún estudiante lee o modifica avance ajeno | RLS, RPC, `supabase/tests/progress.sql`, `scripts/test-platform-api.mjs` | Verificado local y remoto con dos estudiantes; no implica auditoría completa de API |
-| CDP-AC-02 / propietario | Solo propietario activo con AAL2 accede a función administrativa | `202611050001_accounts.sql`, pruebas SQL, acceso del propietario | Verificado local y remoto; nombre visible no concede rol |
-| CDP-ID-01 / perfil | Solo titular modifica `display_name`, nunca identidad o rol | RLS y privilegios por columna; `tests/platform/progress.spec.js` | Local y nombre recuperado en acceso real; edición cruzada cubierta en SQL |
-| CDP-AU-01 / autenticación | Correo confirmado; TOTP existente requerido por la interfaz | `access.js`, `tests/platform/access.spec.js` | Local y acceso real con MFA; correo de alta pública no probado |
-| CDP-RC-01 / recuperación | Correo entregado y acceso posterior al cambio | `recovery.js`, registro SMTP, Brevo Entregado, acceso con MFA | Remoto observado; rechazo de contraseña antigua/nueva y enlace reutilizado confirmado por usuario |
-| CDP-SE-01 / sesiones | Renovación revocada se rechaza y su comprobación retira datos privados | `scripts/test-platform-sessions.mjs` remoto; `session-check.js` y tres casos Playwright | Renovación verificada remota; retirada visual manual verificada con respuestas simuladas; sin medición de caducidad JWT |
-| CDP-DS-01 / privacidad | Memoria por defecto; continuidad de pestaña solo optativa; privados fuera de caché | tab-session.js, pruebas unitarias y de navegación, exclusión PWA | Opt-in de hasta treinta minutos con riesgo XSS documentado en CDP-PLAT-11; sin notas persistidas |
-| CDP-IN-01 / integridad | Reintento no duplica revisión; escritura antigua se rechaza | RPC, pruebas SQL concurrentes y API real | Local y remoto para casos documentados; no existe cola offline |
-| CDP-QA-01 / interacción | Teclado y ausencia de desbordamiento a 320, 390 y 1440 px | Playwright de acceso, perfil y recuperación | Local; no equivale a conformidad WCAG integral |
-| CDP-OP-01 / secretos | Claves SMTP solo en proveedor; ningún secreto en Git | Entrada personal de clave y archivos locales ignorados | Configurado; falta análisis completo de historial antes de publicación |
-| CDP-OP-02 / resiliencia | Restaurar cuentas y avance desde copia custodiada | Procedimiento en CDP-PLAT-06 | Pendiente: copia y restauración no ensayadas |
-| CDP-LC-01 / ciclo de cuenta | Eliminar con reautenticación y conservación definida | Cuarta migración, función de servidor y pruebas locales | Desplegado en pruebas; borrado real y conservación aún pendientes |
+| ID interno / tema           | Criterio de aceptación                                                             | Implementación / evidencia                                                              | Estado y límite                                                                                                         |
+| --------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| CDP-AC-01 / autorización    | Ningún estudiante lee o modifica avance ajeno                                      | RLS, RPC, `supabase/tests/progress.sql`, `scripts/test-platform-api.mjs`                | Verificado local y remoto con dos estudiantes; no implica auditoría completa de API                                     |
+| CDP-AC-02 / propietario     | Solo propietario activo con AAL2 accede a función administrativa                   | `202611050001_accounts.sql`, pruebas SQL, acceso del propietario                        | Verificado local y remoto; nombre visible no concede rol                                                                |
+| CDP-ID-01 / perfil          | Solo titular modifica `display_name`, nunca identidad o rol                        | RLS y privilegios por columna; `tests/platform/progress.spec.js`                        | Local y nombre recuperado en acceso real; edición cruzada cubierta en SQL                                               |
+| CDP-AU-01 / autenticación   | Correo confirmado; TOTP existente requerido por la interfaz                        | `access.js`, `tests/platform/access.spec.js`                                            | Local y acceso real con MFA; correo de alta pública no probado                                                          |
+| CDP-RC-01 / recuperación    | Correo entregado y acceso posterior al cambio                                      | `recovery.js`, registro SMTP, Brevo Entregado, acceso con MFA                           | Remoto observado; rechazo de contraseña antigua/nueva y enlace reutilizado confirmado por usuario                       |
+| CDP-SE-01 / sesiones        | Renovación revocada se rechaza y su comprobación retira datos privados             | `scripts/test-platform-sessions.mjs` remoto; `session-check.js` y tres casos Playwright | Renovación verificada remota; retirada visual manual verificada con respuestas simuladas; sin medición de caducidad JWT |
+| CDP-DS-01 / privacidad      | Memoria por defecto; continuidad de pestaña solo optativa; privados fuera de caché | tab-session.js, pruebas unitarias y de navegación, exclusión PWA                        | Opt-in de hasta treinta minutos con riesgo XSS documentado en CDP-PLAT-11; sin notas persistidas                        |
+| CDP-IN-01 / integridad      | Reintento no duplica revisión; escritura antigua se rechaza                        | RPC, pruebas SQL concurrentes y API real                                                | Local y remoto para casos documentados; no existe cola offline                                                          |
+| CDP-QA-01 / interacción     | Teclado y ausencia de desbordamiento a 320, 390 y 1440 px                          | Playwright de acceso, perfil y recuperación                                             | Local; no equivale a conformidad WCAG integral                                                                          |
+| CDP-OP-01 / secretos        | Claves SMTP solo en proveedor; ningún secreto en Git                               | Entrada personal de clave y archivos locales ignorados                                  | Configurado; falta análisis completo de historial antes de publicación                                                  |
+| CDP-OP-02 / resiliencia     | Restaurar cuentas y avance desde copia custodiada                                  | Procedimiento en CDP-PLAT-06                                                            | Pendiente: copia y restauración no ensayadas                                                                            |
+| CDP-LC-01 / ciclo de cuenta | Eliminar con reautenticación y conservación definida                               | Cuarta migración, función de servidor y pruebas locales                                 | Desplegado en pruebas; borrado real y conservación aún pendientes                                                       |
 
 ## Riesgos y salida a producción
 
-| ID | Riesgo / pendiente | Tratamiento requerido | Responsable |
-| --- | --- | --- | --- |
+| ID   | Riesgo / pendiente                                                 | Tratamiento requerido                                                                                                                                                                 | Responsable |
+| ---- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | R-01 | JWT anterior vigente y falta de detección inmediata entre pestañas | Comprobación manual y al recuperar foco, visibilidad o conexión; intervalo automático mínimo de un minuto. Medir caducidad y validar el retorno con sesiones reales antes de publicar | Propietario |
-| R-02 | Abuso de acceso y correo | Validar límites y protección del proveedor; la espera del cliente no es un control suficiente | Propietario |
-| R-03 | Remitente Gmail reescrito por Brevo | Autenticar dominio propio y verificar entregabilidad sin contratar extras | Propietario |
-| R-04 | Pérdida de MFA o cuenta propietaria | Procedimiento protegido de recuperación, sin segundo administrador implícito | Propietario |
-| R-05 | Borrado, conservación y tratamiento externo incompletos | Definir plazos, derechos, eliminación, proveedores y evaluación legal aplicable | Propietario |
-| R-06 | Pérdida o pausa del entorno gratuito | Copia protegida y restauración ensayada; documentar límites y continuidad | Propietario |
+| R-02 | Abuso de acceso y correo                                           | Validar límites y protección del proveedor; la espera del cliente no es un control suficiente                                                                                         | Propietario |
+| R-03 | Remitente Gmail reescrito por Brevo                                | Autenticar dominio propio y verificar entregabilidad sin contratar extras                                                                                                             | Propietario |
+| R-04 | Pérdida de MFA o cuenta propietaria                                | Procedimiento protegido de recuperación, sin segundo administrador implícito                                                                                                          | Propietario |
+| R-05 | Borrado, conservación y tratamiento externo incompletos            | Definir plazos, derechos, eliminación, proveedores y evaluación legal aplicable                                                                                                       | Propietario |
+| R-06 | Pérdida o pausa del entorno gratuito                               | Copia protegida y restauración ensayada; documentar límites y continuidad                                                                                                             | Propietario |
 
 Son pendientes abiertos, no riesgos aceptados. No se asigna una puntuación numérica
 sin metodología y análisis acordados. El registro permanece cerrado hasta resolver
@@ -127,6 +129,6 @@ Los cambios se revisan mediante diff de Git y commit cuando el propietario los
 aprueba. No se inventan firmas, aprobaciones o fechas de pruebas. Una edición debe
 actualizar simultáneamente contrato afectado, evidencia y esta matriz.
 
-| Fecha | Revisión | Cambio | Aprobación |
-| --- | --- | --- | --- |
-| 2026-11-05 | 1.0 | Organización del expediente, trazabilidad y criterios de publicación | Pendiente de revisión del propietario |
+| Fecha      | Revisión | Cambio                                                               | Aprobación                            |
+| ---------- | -------- | -------------------------------------------------------------------- | ------------------------------------- |
+| 2026-11-05 | 1.0      | Organización del expediente, trazabilidad y criterios de publicación | Pendiente de revisión del propietario |

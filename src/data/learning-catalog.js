@@ -1,5 +1,6 @@
 import { getLearningPaths } from "./ruta.js";
 import { getModulePage } from "./module-pages.js";
+import { sourceTopics } from "./source-topics.js";
 
 // Metadata only: private exercise bodies must never be bundled here.
 const activities = [
@@ -32,22 +33,7 @@ const activities = [
     titles: { es: "Variables y cambios de estado", en: "Variables and state changes" },
     progress: { checkpoints: ["read", "compare"], reporting: "self_reported" },
   },
-  {
-    id: "programming-console",
-    moduleId: "programacion-basica",
-    version: 1,
-    href: "/acceso/",
-    delivery: "authenticated",
-    contentLanguages: ["es"],
-    format: "source-bundle-v1",
-    progressLabels: {
-      inProgress: "En curso · Lectura de materiales.",
-      completed: "Tema terminado, declarado por ti.",
-    },
-    materialCount: 10,
-    titles: { es: "Entorno y entrada/salida", en: "Environment and input/output" },
-    progress: { checkpoints: ["read", "compare"], reporting: "self_reported" },
-  },
+  ...sourceTopics,
 ];
 
 export function getLearningCatalog(lang = "es") {

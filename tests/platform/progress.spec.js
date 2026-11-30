@@ -345,6 +345,69 @@ test("nombre visible valida longitud real y rechaza controles", () => {
   expect(validateDisplayName("😀".repeat(60))).toBe("😀".repeat(60));
 });
 
+test("segundo tema reutiliza visor y conserva separado el primero", async ({ page }) => {
+  await mockBackend(page);
+  let saved = null;
+  await page.route("https://*.supabase.co/rest/v1/student_progress?**", (route) =>
+    route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify(
+        new URL(route.request().url()).searchParams.get("activity_id") === "eq.programming-types"
+          ? saved
+          : null,
+      ),
+    }),
+  );
+  await page.route("https://*.supabase.co/rest/v1/rpc/save_activity_progress", (route) => {
+    const payload = route.request().postDataJSON();
+    expect(payload.p_activity_id).toBe("programming-types");
+    saved = row(a, {
+      activity_id: "programming-types",
+      checkpoint: payload.p_checkpoint,
+      state: payload.p_state,
+      revision: payload.p_expected_revision + 1,
+    });
+    return route.fulfill({ contentType: "application/json", body: JSON.stringify(saved) });
+  });
+  const text = "# Reto JavaScript\nTexto como <script>no ejecutar</script>";
+  const materials = Array.from({ length: 13 }, (_, i) => ({
+    path: `javascript/retos/reto-${i}.md`,
+    text,
+    bytes: Buffer.byteLength(text),
+    sha256: createHash("sha256").update(text).digest("hex"),
+  }));
+  await page.route("https://*.supabase.co/functions/v1/learning-content?**", (route) => {
+    expect(new URL(route.request().url()).searchParams.get("activity")).toBe("programming-types");
+    return route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        activity_id: "programming-types",
+        version: 1,
+        language: "es",
+        body: { format: "source-bundle-v1", materials },
+      }),
+    });
+  });
+  await page.goto("/acceso/");
+  await login(page);
+  const viewer = page.locator('[data-activity-id="programming-types"]');
+  await viewer.locator("[data-console-open]").click();
+  await expect(viewer.locator("[data-console-files] details")).toHaveCount(13);
+  await viewer.locator("[data-console-language]").selectOption("javascript");
+  await viewer.locator("[data-console-kind]").selectOption("retos");
+  await expect(viewer.locator("[data-console-count]")).toHaveText("13 de 13 materiales");
+  await expect(viewer.locator("script")).toHaveCount(0);
+  await viewer.locator("[data-practice-start]").click();
+  await expect(viewer.locator("[data-practice-status]")).toHaveText("Guardado confirmado.");
+  expect(saved.state).toBe("in_progress");
+  await expect(
+    page.locator('[data-activity-id="programming-console"] [data-practice-record]'),
+  ).toHaveText("Todavía no hay avance guardado.");
+  await expect(
+    page.locator('[data-activity-id="programming-console"] [data-console-files]'),
+  ).toBeEmpty();
+});
+
 test("primer tema usa acceso privado solo en desarrollo, ES y EN", async ({ page }) => {
   for (const prefix of ["", "/en"]) {
     await page.goto(`${prefix}/ruta/software/programacion-basica/`);
@@ -395,31 +458,53 @@ test("el tema privado verifica archivos y los elimina al cerrar sesión", async 
   await login(page);
   await expect(page.locator("[data-continue-console]")).toBeVisible();
   await page.locator("[data-continue-console-open]").click();
-  await expect(page.locator("[data-console-files] details")).toHaveCount(10);
-  await expect(page.locator("[data-console-progress] [data-practice-record]")).toHaveText(
-    "En curso · Lectura de materiales.",
-  );
+  await expect(
+    page.locator("[data-activity-id='programming-console'] [data-console-files] details"),
+  ).toHaveCount(10);
+  await expect(
+    page.locator(
+      "[data-activity-id='programming-console'] [data-console-progress] [data-practice-record]",
+    ),
+  ).toHaveText("En curso · Lectura de materiales.");
   for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.locator("[data-console-filters]").scrollIntoViewIfNeeded();
+    await page
+      .locator("[data-activity-id='programming-console'] [data-console-filters]")
+      .scrollIntoViewIfNeeded();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
     await page.screenshot({ path: `test-results-auth/console-filters-${width}.png` });
   }
-  await page.locator("[data-console-language]").selectOption("scala");
-  await expect(page.locator("[data-console-count]")).toHaveText("0 de 10 materiales");
-  await page.locator("[data-console-language]").selectOption("java");
-  await page.locator("[data-console-files] summary").first().click();
+  await page
+    .locator("[data-activity-id='programming-console'] [data-console-language]")
+    .selectOption("scala");
+  await expect(
+    page.locator("[data-activity-id='programming-console'] [data-console-count]"),
+  ).toHaveText("0 de 10 materiales");
+  await page
+    .locator("[data-activity-id='programming-console'] [data-console-language]")
+    .selectOption("java");
+  await page
+    .locator("[data-activity-id='programming-console'] [data-console-files] summary")
+    .first()
+    .click();
   const downloaded = page.waitForEvent("download");
-  await page.locator("[data-console-files] button").first().click();
+  await page
+    .locator("[data-activity-id='programming-console'] [data-console-files] button")
+    .first()
+    .click();
   expect((await downloaded).suggestedFilename()).toBe("Test0.java");
-  await expect(page.locator("[data-console-files] script")).toHaveCount(0);
+  await expect(
+    page.locator("[data-activity-id='programming-console'] [data-console-files] script"),
+  ).toHaveCount(0);
   await Promise.all([
     page.waitForEvent("domcontentloaded"),
     page.locator("#access-logout").click(),
   ]);
-  await expect(page.locator("[data-console-files]")).toBeEmpty();
+  await expect(
+    page.locator("[data-activity-id='programming-console'] [data-console-files]"),
+  ).toBeEmpty();
   await expect(page.locator("[data-continue-console]")).toBeHidden();
 });
 

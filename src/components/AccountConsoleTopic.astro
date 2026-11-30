@@ -1,5 +1,15 @@
-<section id="console-topic" class="workspace-next" data-console-topic>
-  <h3>Entorno y entrada/salida</h3>
+---
+const { topic } = Astro.props;
+---
+
+<section
+  id={topic.id === "programming-console" ? "console-topic" : topic.id}
+  class="workspace-next"
+  data-console-topic
+  data-activity-id={topic.id}
+>
+  <h3>{topic.titles.es}</h3>
+  {topic.prepared && <p>Preparado para pruebas locales; importación remota pendiente.</p>}
   <p>Guía, ejemplos, prácticas y soluciones · Java y Scala. Material original en español.</p>
   <button type="button" data-console-open>
     Abrir materiales del tema
@@ -13,6 +23,8 @@
         <option value="guide">Guía</option>
         <option value="java">Java</option>
         <option value="scala">Scala</option>
+        <option value="javascript">JavaScript</option>
+        <option value="typescript">TypeScript</option>
       </select>
     </label>
     <label>
@@ -22,6 +34,7 @@
         <option value="ejemplos">Ejemplos</option>
         <option value="practicas">Prácticas</option>
         <option value="soluciones">Soluciones</option>
+        <option value="retos">Retos</option>
       </select>
     </label>
   </div>
