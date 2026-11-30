@@ -12,7 +12,8 @@ export const sourceTopics = [
     folder: "02-variables-constantes-y-tipos",
     materialCount: 13,
     titles: { es: "Variables, constantes y tipos", en: "Variables, constants and types" },
-    prepared: true,
+    prepared: false,
+    registerProgress: true,
   },
 ].map((topic) => ({
   ...topic,

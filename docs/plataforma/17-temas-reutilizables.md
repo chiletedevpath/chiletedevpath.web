@@ -1,5 +1,11 @@
 # Temas reutilizables
 
+## Verificación remota posterior
+
+El propietario confirmó la importación del segundo tema. Las comprobaciones `check-console-remote.mjs --topic=programming-types` y `check-console-progress-remote.mjs --topic=programming-types` verificaron 13 rutas, tamaños y hashes, denegación anónima y no-store, además del guardado y recuperación tras nueva autenticación con la cuenta ficticia A. No se modificó el avance personal del propietario ni se marcó una actividad como terminada.
+
+El catálogo ya no muestra importación pendiente para este tema. `registerProgress` conserva la composición del paquete original independientemente de ese estado visual: regenerar no autoriza repetir una importación ya aplicada. Los apartados siguientes describen la preparación original; el pendiente remoto del cierre queda actualizado por esta evidencia. Falta revisión visual del propietario e integración del segundo tema en continuación y enlaces locales.
+
 ## Alcance
 
 Refactorización local del importador y visor. No aplica migraciones ni importa materiales en Supabase remoto. El tema `programming-console` conserva su identidad, versión, enlace y registros. El segundo tema `programming-types` contiene 13 archivos revisados: guía, ejemplos, prácticas y soluciones Java/Scala, y un reto JavaScript en Markdown. Los textos son originales en español; traducir el título no implica traducir los materiales.

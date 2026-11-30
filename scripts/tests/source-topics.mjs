@@ -26,6 +26,10 @@ test("two reviewed topics reuse one bundle format and have distinct identities",
   assert.ok(
     sourceTopics.every((topic) => topic.format === "source-bundle-v1" && topic.version === 1),
   );
-  assert.equal(sourceTopics.find((topic) => topic.id === "programming-types").prepared, true);
+  assert.equal(sourceTopics.find((topic) => topic.id === "programming-types").prepared, false);
+  assert.equal(
+    sourceTopics.find((topic) => topic.id === "programming-types").registerProgress,
+    true,
+  );
   assert.throws(() => prepareTopic("../../arbitrary"));
 });

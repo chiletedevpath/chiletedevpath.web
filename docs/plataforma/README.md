@@ -2,7 +2,7 @@
 
 ## Estado vigente: 29/11/2026
 
-La estructura reutilizable y la preparación del segundo tema se documentan en [17 · Temas reutilizables](17-temas-reutilizables.md). El segundo tema todavía no se ha importado remotamente; no repetir las operaciones del primero.
+La estructura reutilizable y el segundo tema se documentan en [17 · Temas reutilizables](17-temas-reutilizables.md). Ambos temas ya se importaron y verificaron en pruebas. No repetir las importaciones; la revisión visual del segundo y su enlace desde continuación siguen pendientes.
 
 El expediente 01–12 conserva decisiones y evidencias de fases anteriores. Para contenido autenticado y progreso educativo prevalecen los registros [13](13-catalogo-y-progreso.md), [14](14-entrega-contenido.md), [15](15-migracion-contenido.md) y [16](16-primer-tema-privado.md). Las instrucciones marcadas como pendientes en documentos anteriores deben contrastarse con esos registros antes de ejecutar operaciones remotas. La web pública no incorpora todavía el acceso de estudiantes.
 

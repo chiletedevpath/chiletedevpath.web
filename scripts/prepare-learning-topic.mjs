@@ -57,7 +57,7 @@ export function prepareTopic(id, check = false, stem = id) {
 set local standard_conforming_strings = on;
 insert into public.learning_content(activity_id,version,language,module_id,body,enabled)
 values (${quote(id)},${topic.version},'es',${quote(topic.moduleId)},${quote(JSON.stringify(body))}::jsonb,true);
-${topic.prepared ? `insert into public.learning_activities values (${quote(id)},${topic.version},${quote(topic.titles.es)},${quote(topic.titles.en)},'/acceso/',array[${topic.progress.checkpoints.map(quote).join(",")}],true);` : ""}
+${topic.registerProgress ? `insert into public.learning_activities values (${quote(id)},${topic.version},${quote(topic.titles.es)},${quote(topic.titles.en)},'/acceso/',array[${topic.progress.checkpoints.map(quote).join(",")}],true);` : ""}
 commit;
 `;
   mkdirSync(output, { recursive: true });
