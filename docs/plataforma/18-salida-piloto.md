@@ -19,10 +19,17 @@ Verificación remota sin credenciales:
 - Chromium cargó el login en 1440 x 1000 y 390 x 844 sin errores JavaScript ni
   desbordamiento horizontal. No se enviaron credenciales ni formularios.
 
-Pendiente de aceptación alojada: iniciar sesión con una cuenta autorizada,
-recuperar el avance y materiales existentes, cerrar sesión y comprobar correo
-desde el nuevo dominio. No se ha validado eliminación real ni recuperación de
-MFA en esta publicación. El push de código no se ha realizado.
+Aceptación del propietario: el 30 de noviembre confirmó acceso correcto y mostró
+la sesión alojada con materiales y avance recuperados. Después confirmó «todo ok»
+para la comprobación solicitada de cierre y nuevo inicio de sesión, continuidad
+del avance y recuperación de contraseña desde el nuevo dominio. Estas últimas
+pruebas se registran como declaración del propietario, no como ejecución observada
+por el agente ni como revisión independiente.
+
+Entrega del piloto restringido aceptada dentro de este alcance. No se ha validado
+eliminación real ni recuperación de MFA en esta publicación. No se autoriza por
+esta aceptación el registro abierto, la migración a producción general ni cambiar
+la visibilidad de los materiales en GitHub. El push de código no se ha realizado.
 
 Las secciones siguientes conservan la preparación y sus criterios; los requisitos
 de DNS/TLS, hosting y CORS indicados como pendientes durante la preparación ya
