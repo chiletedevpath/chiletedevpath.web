@@ -22,26 +22,75 @@ export function initWorkspace(root) {
     );
     if (!heading) return;
     heading.tabIndex = -1;
-    heading.focus();
-    heading.scrollIntoView({ behavior: "instant", block: "start" });
+    heading.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
   };
+  const selectTopic = (id) => {
+    if (!root.querySelector(`[data-topic-select="${id}"]`)) return;
+    root.querySelectorAll("[data-topic-select]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.topicSelect === id));
+    });
+    root.querySelectorAll("[data-topic-panel]").forEach((panel) => {
+      panel.dataset.topicActive = String(panel.dataset.topicPanel === id);
+    });
+    root.querySelector("[data-topic-picker]").value = id;
+  };
+  root.querySelector("[data-topic-picker]").addEventListener("change", (event) => {
+    selectTopic(event.target.value);
+  });
+  const navigate = (id) => {
+    const target = root.querySelector(`#${id}`);
+    if (!target || target.hidden) return;
+    root.dataset.workspaceView = id;
+    root.querySelectorAll("[data-workspace-link]").forEach((link) => {
+      if (link.getAttribute("href") === `#${id}`) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+    focusSection(target);
+  };
+  root.addEventListener(
+    "click",
+    (event) => {
+      const button = event.target.closest("button");
+      if (!button || button.disabled) return;
+      if (button.matches("[data-topic-select]")) {
+        selectTopic(button.dataset.topicSelect);
+        return;
+      }
+      if (button.matches("[data-continue-open], [data-content-open]")) {
+        selectTopic("programming-variables");
+        navigate("workspace-materials");
+      }
+      if (button.matches("[data-continue-console-open], [data-console-open]")) {
+        const id =
+          button.closest("[data-continue-source]")?.dataset.continueSource ||
+          button.closest("[data-activity-id]")?.dataset.activityId;
+        selectTopic(id);
+        navigate("workspace-materials");
+      }
+    },
+    true,
+  );
+  if (requestedTopic) selectTopic(requestedTopic.id);
+  new MutationObserver(() => {
+    if (!root.querySelector("#access-verified").hidden) return;
+    selectTopic(requestedTopic?.id || "programming-variables");
+    root.querySelector(".account-danger").open = false;
+  }).observe(root.querySelector("#access-verified"), {
+    attributes: true,
+    attributeFilter: ["hidden"],
+  });
   root.querySelectorAll("[data-workspace-link]").forEach((link) => {
     link.addEventListener("click", (event) => {
       event.preventDefault();
       const target = root.querySelector(link.getAttribute("href"));
       if (target && !target.hidden) {
-        root.dataset.workspaceView = target.id;
-        root
-          .querySelectorAll("[data-workspace-link]")
-          .forEach((item) => item.removeAttribute("aria-current"));
-        link.setAttribute("aria-current", "location");
-        focusSection(target);
+        navigate(target.id);
       }
     });
   });
   root.querySelector("#workspace-back").addEventListener("click", () => {
-    root.dataset.workspaceView = "learning-personal";
     root.querySelector("#access-practice").hidden = true;
-    focusSection(root.querySelector("#learning-personal"));
+    navigate("learning-personal");
   });
 }

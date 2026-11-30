@@ -1,42 +1,50 @@
 ---
 import AccountLearningCatalog from "./AccountLearningCatalog.astro";
-import AccountProtectedPractice from "./AccountProtectedPractice.astro";
 import { getLearningActivity } from "../data/learning-catalog.js";
 import { sourceTopics } from "../data/source-topics.js";
 const activity = getLearningActivity("fundamentals-input-process-output");
 ---
 
 <div id="learning-personal" hidden class="workspace-section">
-  <section class="workspace-next" data-continue-practice hidden aria-labelledby="continue-title">
-    <h2 id="continue-title">Continuar aprendiendo</h2>
-    <p>Programación básica · Variables y cambios de estado</p>
-    <p data-continue-record></p>
-    <button type="button" data-continue-open>
-      Continuar práctica →
-    </button>
-  </section>
-  {sourceTopics
-    .filter((topic) => !topic.prepared)
-    .map((topic) => (
-      <section
-        class="workspace-next"
-        data-continue-console={topic.id === "programming-console" ? true : undefined}
-        data-continue-source={topic.id}
-        hidden
-        aria-labelledby={`continue-${topic.id}-title`}
-      >
-        <h2 id={`continue-${topic.id}-title`}>Retomar mi tema</h2>
-        <p>Programación básica · {topic.titles.es}</p>
-        <p data-continue-console-record></p>
-        <button type="button" data-continue-console-open>
-          Continuar tema →
-        </button>
-      </section>
-    ))}
+  <div class="workspace-resume">
+    <div class="workspace-section-heading">
+      <div>
+        <p class="account-eyebrow">MI RECORRIDO</p>
+        <h2>Donde lo dejaste</h2>
+      </div>
+      <span class="workspace-subject">Programación básica</span>
+    </div>
+    <section class="workspace-next" data-continue-practice hidden aria-labelledby="continue-title">
+      <h3 id="continue-title">Variables y cambios de estado</h3>
+      <p>Práctica</p>
+      <p data-continue-record></p>
+      <button type="button" data-continue-open>
+        Continuar práctica →
+      </button>
+    </section>
+    {sourceTopics
+      .filter((topic) => !topic.prepared)
+      .map((topic) => (
+        <section
+          class="workspace-next"
+          data-continue-console={topic.id === "programming-console" ? true : undefined}
+          data-continue-source={topic.id}
+          hidden
+          aria-labelledby={`continue-${topic.id}-title`}
+        >
+          <h3 id={`continue-${topic.id}-title`}>{topic.titles.es}</h3>
+          <p>Materiales del tema</p>
+          <p data-continue-console-record></p>
+          <button type="button" data-continue-console-open>
+            Continuar tema →
+          </button>
+        </section>
+      ))}
+  </div>
   <div class="workspace-section-heading">
     <div>
-      <p class="account-eyebrow">TU SIGUIENTE PASO</p>
-      <h2>Mi práctica de Fundamentos</h2>
+      <p class="account-eyebrow">FUNDAMENTOS</p>
+      <h2>Antes de escribir código</h2>
     </div>
     <span class="workspace-subject">Desarrollo de software</span>
   </div>
@@ -69,6 +77,8 @@ const activity = getLearningActivity("fundamentals-input-process-output");
       <p id="learning-save-status" role="status"></p>
     </div>
   </article>
-  <AccountLearningCatalog />
-  <AccountProtectedPractice />
+  <details class="workspace-route-directory">
+    <summary>Explorar las rutas de aprendizaje</summary>
+    <AccountLearningCatalog />
+  </details>
 </div>

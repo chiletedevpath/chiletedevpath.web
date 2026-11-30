@@ -7,7 +7,10 @@ const { topic } = Astro.props;
   class="workspace-next"
   data-console-topic
   data-activity-id={topic.id}
+  data-topic-panel={topic.id}
+  data-topic-active="false"
 >
+  <p class="account-eyebrow">MATERIALES · PROGRAMACIÓN BÁSICA</p>
   <h3>{topic.titles.es}</h3>
   {topic.prepared && <p>Preparado para pruebas locales; importación remota pendiente.</p>}
   <p>Guía, ejemplos, prácticas y soluciones · Java y Scala. Material original en español.</p>

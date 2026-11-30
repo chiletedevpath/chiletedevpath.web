@@ -12,6 +12,8 @@ import "../../styles/platform/workspace-integrated.css";
 import "../../styles/platform/access-connected.css";
 import "../../styles/platform/workspace-polish.css";
 import AccountLearningOverview from "../../components/AccountLearningOverview.astro";
+import AccountProtectedPractice from "../../components/AccountProtectedPractice.astro";
+import "../../styles/platform/workspace-layout.css";
 import { platformEnabled } from "../../data/platform-environment.js";
 export function getStaticPaths() {
   return platformEnabled(import.meta.env) ? [{ params: { path: undefined } }] : [];
@@ -214,15 +216,21 @@ const key = import.meta.env.PUBLIC_PLATFORM_PUBLISHABLE_KEY || "";
                   </span>{" "}
                   Aprendizaje
                 </a>
-                <a href="#profile-personal" data-workspace-link>
+                <a href="#workspace-materials" data-workspace-link>
                   <span class="workspace-nav-number" aria-hidden="true">
                     02
+                  </span>{" "}
+                  Materiales
+                </a>
+                <a href="#profile-personal" data-workspace-link>
+                  <span class="workspace-nav-number" aria-hidden="true">
+                    03
                   </span>{" "}
                   Mi perfil
                 </a>
                 <a href="#workspace-security" data-workspace-link>
                   <span class="workspace-nav-number" aria-hidden="true">
-                    03
+                    04
                   </span>{" "}
                   Seguridad
                 </a>
@@ -252,13 +260,20 @@ const key = import.meta.env.PUBLIC_PLATFORM_PUBLISHABLE_KEY || "";
                 </div>
               </header>
               <div class="workspace-status-bar" data-workspace-status></div>
-              <div data-workspace-notices></div>
               <AccountLearningOverview />
-              <details class="workspace-permissions">
-                <summary>Estado de acceso y permisos</summary>
-                <h2 id="access-level">Acceso personal</h2>
-                <p id="access-permission"></p>
-              </details>
+              <section
+                id="workspace-materials"
+                class="workspace-section"
+                aria-labelledby="materials-heading"
+              >
+                <div class="workspace-section-heading">
+                  <div>
+                    <p class="account-eyebrow">MIS MATERIALES</p>
+                    <h2 id="materials-heading">Estudiar y practicar</h2>
+                  </div>
+                </div>
+                <AccountProtectedPractice />
+              </section>
               <section id="profile-personal" hidden aria-labelledby="profile-heading">
                 <h2 id="profile-heading">Mi perfil</h2>
                 <p id="profile-greeting"></p>
@@ -291,11 +306,17 @@ const key = import.meta.env.PUBLIC_PLATFORM_PUBLISHABLE_KEY || "";
               >
                 <p class="workspace-kicker">CONTROL DE TU CUENTA</p>
                 <h2 id="workspace-security-heading">Seguridad</h2>
+                <div data-workspace-notices></div>
                 <p>
                   Tu contraseña y tu autenticador se gestionan con el servicio de acceso. No
                   compartas códigos ni el QR.
                 </p>
                 <a href="/acceso/recuperacion/solicitar/">Recuperar mi contraseña ↗</a>
+                <details class="workspace-permissions">
+                  <summary>Estado de acceso y permisos</summary>
+                  <h3 id="access-level">Acceso personal</h3>
+                  <p id="access-permission"></p>
+                </details>
                 <AccountDeletion />
               </section>
               <OwnerPanel />

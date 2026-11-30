@@ -176,6 +176,71 @@ async function login(page, email = "a@example.invalid") {
   await expect(page.locator("#learning-save-status")).not.toContainText("Consultando");
 }
 
+async function showMaterials(page, topic = "programming-variables") {
+  await page.locator('[data-workspace-link][href="#workspace-materials"]').click();
+  if (await page.locator("[data-topic-picker]").isVisible())
+    await page.locator("[data-topic-picker]").selectOption(topic);
+  else await page.locator(`[data-topic-select="${topic}"]`).click();
+}
+
+test("espacio reorganizado separa aprendizaje, materiales y seguridad", async ({ page }) => {
+  await mockBackend(page);
+  await page.route("https://*.supabase.co/functions/v1/learning-content?**", (route) =>
+    route.fulfill({ status: 503, contentType: "application/json", body: "{}" }),
+  );
+  await page.route("https://*.supabase.co/rest/v1/student_progress**", (route) => {
+    const id = new URL(route.request().url()).searchParams.get("activity_id")?.replace("eq.", "");
+    const record = row(a, { activity_id: id, checkpoint: id === activity ? "check" : "read" });
+    return route.fulfill({ contentType: "application/json", body: JSON.stringify([record]) });
+  });
+  await page.route("https://*.supabase.co/rest/v1/rpc/can_delete_own_account", (route) =>
+    route.fulfill({ contentType: "application/json", body: "true" }),
+  );
+  await page.goto("/acceso/");
+  await login(page);
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate((theme) => (document.documentElement.dataset.theme = theme), theme);
+    for (const [label, width, height] of [
+      ["desktop", 1440, 1000],
+      ["mobile", 390, 844],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.locator('[data-workspace-link][href="#learning-personal"]').click();
+      await expect(page.locator("#workspace-materials")).toBeHidden();
+      await expect(page.locator("#access-enroll")).toBeHidden();
+      await expect(page.locator("[data-continue-practice]")).toBeVisible();
+      await page.screenshot({
+        path: `test-results/workspace-design/${label}-${theme}-learning.png`,
+        fullPage: true,
+      });
+      await showMaterials(page, "programming-types");
+      await expect(page.locator('[data-topic-panel="programming-console"]')).toBeHidden();
+      await expect(page.locator('[data-topic-panel="programming-types"]')).toBeVisible();
+      await expect(page.locator("#learning-personal")).toBeHidden();
+      await page.screenshot({
+        path: `test-results/workspace-design/${label}-${theme}-materials.png`,
+        fullPage: true,
+      });
+      await page.locator('[data-workspace-link][href="#workspace-security"]').click();
+      await expect(page.locator("#workspace-materials")).toBeHidden();
+      await page.locator(".account-danger summary").click();
+      await expect(page.locator("#deletion-form")).toBeVisible();
+      await page.screenshot({
+        path: `test-results/workspace-design/${label}-${theme}-security.png`,
+        fullPage: true,
+      });
+      await page.locator(".account-danger summary").click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      );
+    }
+  }
+  await page.locator('[data-workspace-link][href="#learning-personal"]').click();
+  await page.locator("[data-continue-open]").click();
+  await expect(page.locator("#workspace-materials")).toBeVisible();
+  await expect(page.locator('[data-topic-panel="programming-variables"]')).toBeVisible();
+});
+
 test("valida la respuesta antes de confirmar un guardado", () => {
   expect(normalizeProgress([row(a)], a).revision).toBe(1);
   for (const bad of [
@@ -272,7 +337,10 @@ test("estudiante sin MFA usa solo su avance personal", async ({ page }) => {
   await expect(page.locator("#access-verify")).toBeHidden();
   await expect(page.locator("[data-workspace-status] #access-status")).toBeVisible();
   await expect(page.locator("[data-workspace-identity] #access-identity")).toBeVisible();
+  await expect(page.locator("[data-workspace-notices] #access-enroll")).toBeHidden();
+  await page.locator('[data-workspace-link][href="#workspace-security"]').click();
   await expect(page.locator("[data-workspace-notices] #access-enroll")).toBeVisible();
+  await page.locator('[data-workspace-link][href="#learning-personal"]').click();
   await expect(page.locator("[data-workspace-session] #access-logout")).toBeVisible();
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const width of [1440, 390, 320]) {
@@ -391,6 +459,7 @@ test("segundo tema reutiliza visor y conserva separado el primero", async ({ pag
   await page.goto("/acceso/");
   await login(page);
   const viewer = page.locator('[data-activity-id="programming-types"]');
+  await showMaterials(page, "programming-types");
   await viewer.locator("[data-console-open]").click();
   await expect(viewer.locator("[data-console-files] details")).toHaveCount(13);
   await viewer.locator("[data-console-language]").selectOption("javascript");
@@ -401,6 +470,7 @@ test("segundo tema reutiliza visor y conserva separado el primero", async ({ pag
   await expect(viewer.locator("[data-practice-status]")).toHaveText("Guardado confirmado.");
   expect(saved.state).toBe("in_progress");
   const continuation = page.locator('[data-continue-source="programming-types"]');
+  await page.locator('[data-workspace-link][href="#learning-personal"]').click();
   await expect(continuation).toBeVisible();
   await continuation.locator("button").click();
   await expect(viewer.locator("[data-console-files] details")).toHaveCount(13);
@@ -558,9 +628,11 @@ test("variables guarda y recupera avance propio sin enviar respuestas", async ({
   );
   await page.goto("/acceso/");
   await login(page);
+  await showMaterials(page);
   await page.locator("[data-content-open]").click();
   await page.locator("[data-practice-start]").first().click();
   await expect(page.locator("[data-practice-status]").first()).toHaveText("Guardado confirmado.");
+  await page.locator('[data-workspace-link][href="#learning-personal"]').click();
   await expect(page.locator("[data-continue-practice]")).toBeVisible();
   await expect(page.locator("[data-continue-open]")).toHaveText("Continuar práctica →");
   await page.reload();
@@ -606,6 +678,7 @@ test("la práctica de cuenta se carga bajo demanda y se retira al salir", async 
   await expect(page.locator("[data-protected-practice]")).toBeHidden();
   await login(page);
   expect(calls).toBe(0);
+  await showMaterials(page);
   await page.locator("[data-content-open]").click();
   await expect(page.locator("[data-content-body]")).toBeVisible();
   await expect(page.locator("[data-content-code]")).toHaveText("<img src=x onerror=alert(1)>");
@@ -632,6 +705,7 @@ test("una denegación de contenido no muestra un éxito ni respuestas anteriores
   );
   await page.goto("/acceso/");
   await login(page);
+  await showMaterials(page);
   await page.locator("[data-content-open]").click();
   await expect(page.locator("[data-content-status]")).toContainText("No se cargó contenido");
   await expect(page.locator("[data-content-body]")).toBeHidden();

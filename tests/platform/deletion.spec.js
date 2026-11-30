@@ -22,6 +22,7 @@ for (const success of [true, false])
       document.querySelector("#access-verified").hidden = false;
       document.querySelector("[data-platform-access]").dataset.workspaceView = "workspace-security";
     }, success);
+    await page.locator(".account-danger summary").click();
     await page.locator("#deletion-confirmation").fill("ELIMINAR");
     await page.locator("#deletion-form button").click();
     if (success) await expect(page.locator("#account-deletion")).toBeHidden();

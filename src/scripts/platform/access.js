@@ -85,7 +85,9 @@ export async function initAccess(root) {
   const authButtons = () =>
     [...root.querySelectorAll(".access button")].filter(
       (button) =>
-        !button.closest("#learning-personal, #profile-personal, #owner-panel, #account-deletion"),
+        !button.closest(
+          "#learning-personal, #workspace-materials, #profile-personal, #owner-panel, #account-deletion",
+        ),
     );
   const clearQr = () => {
     $("#access-qr").removeAttribute("src");

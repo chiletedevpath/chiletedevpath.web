@@ -37,6 +37,26 @@ cuentan con la evidencia remota anterior.
 
 ## Alcance congelado
 
+### Reorganización visual local posterior a la aceptación
+
+El propietario solicitó corregir la distribución antes de sincronizar el código.
+La nueva interfaz separa Aprendizaje, Materiales, Mi perfil y Seguridad. El resumen
+agrupa las continuaciones; el visor muestra un tema cada vez, con selector nativo
+en móvil. MFA y permisos quedan en Seguridad. La eliminación está cerrada por
+defecto y su confirmación conserva el flujo existente, con acción destructiva
+diferenciada. No cambian contratos, políticas RLS, registro ni datos remotos.
+
+Esta iteración se revisa localmente. La aceptación anterior corresponde al piloto
+funcional ya alojado y no equivale a aprobar este nuevo diseño. No se publica ni
+se hace push del rediseño antes de la revisión del propietario.
+
+Validación local: 30 pruebas de navegador de acceso, MFA, perfil, progreso,
+materiales y eliminación simulada; 31 unitarias; tipos, datos y build del piloto.
+La navegación y el cambio de sesión se repitieron tras ajustar el reinicio visual.
+Las capturas usan exclusivamente identidades ficticias y servicios simulados,
+con temas claro/oscuro y tamaños de escritorio/móvil. No prueban por sí mismas
+el flujo remoto de cuentas.
+
 La siguiente entrega prioriza publicar un piloto para invitados, no importar todo el currículo. Incluye acceso, recuperación, perfil, avance existente y dos temas de Programación básica. No incluye registro abierto, evaluación automática, aplicación móvil ni protección integral del repositorio de aprendizaje. La web pública existente no debe interrumpirse.
 
 ## Bloqueos de publicación

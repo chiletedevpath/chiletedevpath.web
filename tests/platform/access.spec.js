@@ -111,6 +111,7 @@ test("acceso, enrolamiento PNG, MFA, permiso remoto y salida sin persistencia", 
   await page.locator("#access-email").fill("test@example.invalid");
   await page.locator("#access-password").fill("test-only-password");
   await page.locator('#access-login button[type="submit"]').click();
+  await page.locator('[data-workspace-link][href="#workspace-security"]').click();
   await expect(page.locator("#access-start-enroll")).toBeVisible();
   await expect(page.locator("#access-password")).toHaveValue("");
   await page.locator("#access-start-enroll").click();
