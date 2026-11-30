@@ -9,6 +9,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "build:pilot": "node scripts/build-platform-pilot.mjs",
+    "pilot:check": "wrangler deploy --dry-run --config pilot/wrangler.jsonc",
+    "pilot:deploy": "wrangler deploy --config pilot/wrangler.jsonc",
     "modules:check": "node scripts/check-module-size.mjs",
     "data:check": "node scripts/validate-learning-data.mjs",
     "data:typecheck": "tsc --noEmit --project tsconfig.data.json",

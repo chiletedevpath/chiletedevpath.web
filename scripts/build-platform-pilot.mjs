@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { PILOT_ORIGIN } from "../src/data/platform-environment.js";
 
 const result = spawnSync(
@@ -30,6 +30,8 @@ for (const path of [
   if (existsSync(`dist-pilot/${path}`)) throw new Error(`Internal page leaked: ${path}`);
 if (readFileSync("dist-pilot/sitemap-0.xml", "utf8").includes("/acceso/"))
   throw new Error("Access pages must not be indexed");
+copyFileSync("pilot/_headers", "dist-pilot/_headers");
+writeFileSync("dist-pilot/robots.txt", "User-agent: *\nDisallow: /\n", "utf8");
 console.log(
   "Pilot artifact verified in dist-pilot. Not deployed; remote configuration still required.",
 );

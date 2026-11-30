@@ -1,0 +1,15 @@
+/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/acceso
+  Cache-Control: private, no-store, max-age=0
+
+/acceso/*
+  Cache-Control: private, no-store, max-age=0
+
+/sw.js
+  Cache-Control: no-cache

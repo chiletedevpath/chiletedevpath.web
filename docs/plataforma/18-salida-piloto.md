@@ -38,6 +38,31 @@ no prueban DNS, TLS, entrega de correo ni autorización desde el dominio alojado
 La prueba de exclusión del acceso en el build público también pasó en Chromium:
 las rutas reales e internas devuelven 404 y no aparecen en sitemap ni precaché.
 
+### Alojamiento independiente
+
+`pilot/wrangler.jsonc` define un Worker de archivos estáticos distinto del Worker
+de contacto. Solo enlaza `piloto.chiletedevpath.com`; no tiene rutas sobre el
+dominio principal ni URLs alternativas workers.dev. El comando `npm run build:pilot`
+incorpora `pilot/_headers` y un robots.txt que excluye todo el piloto. Estas reglas
+solo pertenecen a `dist-pilot/`, nunca al artefacto público `dist/`.
+
+Comprobación local: `npm run build:pilot` y después `npm run pilot:check`.
+Publicación, solo tras cerrar los requisitos remotos: `npm run pilot:deploy`.
+Wrangler necesita una sesión autorizada y la zona DNS del dominio en esa cuenta.
+No usar una cuenta temporal de vista previa para este despliegue.
+
+Estado del 30 de noviembre: build de 40 páginas, 30 pruebas unitarias, formato y
+`pilot:check` correctos. El dry-run reconoce 150 archivos y no publica recursos.
+`wrangler whoami` indica que no hay sesión activa; falta autorización interactiva
+mediante `npx wrangler login` desde la raíz de este repositorio. No se han cambiado
+DNS, funciones remotas ni retornos de Supabase. La siguiente comprobación será
+identificar la cuenta y zona autorizadas antes de enlazar el subdominio.
+
+La restricción a invitados depende de la lista de registro, Auth y RLS, no de
+robots.txt ni de ocultar el subdominio. Los formularios HTML son públicos; los
+datos y materiales requieren una sesión válida. No se añade Cloudflare Access
+como segundo login en este bloque.
+
 1. Seleccionar URL de preproducción y separación de datos. No anunciar como producción un frontend público que use cuentas y datos de pruebas sin una decisión explícita de aislamiento y operación.
 2. Sustituir la exclusión DEV de las páginas de acceso por configuración explícita de despliegue del piloto, manteniendo fuera las maquetas y herramientas internas.
 3. Separar configuración por entorno: host permitido en acceso, origen CORS, destino Supabase, confirmación y recuperación de correo. Evitar comodines de origen y retornos.
