@@ -15,6 +15,14 @@ el documento, sin errores JavaScript ni desbordamiento horizontal. Esta comproba
 no inició sesión; la aceptación funcional anterior y las pruebas locales simuladas
 del nuevo panel siguen registradas por separado. La web principal respondió 200.
 
+Aceptación del panel actualizado: el propietario confirmó «sí, todo conforme»
+tras revisar Aprendizaje, Materiales, Mi perfil y Seguridad, incluidos continuación
+del avance, apertura y descarga de archivos y retirada de materiales privados al
+cerrar sesión. Es una comprobación declarada por el propietario sobre el piloto
+alojado, no una prueba ejecutada por el agente. No se solicitó ni ejecutó borrado.
+Esta conformidad cierra la revisión del nuevo panel; no autoriza integrar en
+`main`, abrir el registro ni trasladar las cuentas a producción general.
+
 Piloto desplegado en `https://piloto.chiletedevpath.com/acceso/` mediante el Worker
 independiente `chiletedevpath-piloto`. La web principal responde HTTP 200 y no se
 ha modificado su despliegue. El piloto sigue usando Supabase de pruebas y la
