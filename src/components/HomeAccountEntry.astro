@@ -1,13 +1,14 @@
 ---
+import { platformEnabled } from "../data/platform-environment.js";
 const en = Astro.props.lang === "en";
 ---
 
-{import.meta.env.DEV && (
+{platformEnabled(import.meta.env) && (
   <section class="home-account-entry" aria-labelledby="home-account-heading" data-home-account>
     <div class="contenedor home-account-inner">
       <div class="home-account-copy">
         <p class="home-account-label">
-          {en ? "LOCAL PREVIEW · ACCOUNT PAGES IN SPANISH" : "VISTA LOCAL · ACCESO EN PREPARACIÓN"}
+          {en ? "INVITED PILOT · ACCOUNT PAGES IN SPANISH" : "PILOTO PARA INVITADOS"}
         </p>
         <h2 id="home-account-heading">
           {en ? "Your learning space" : "Tu espacio de aprendizaje"}

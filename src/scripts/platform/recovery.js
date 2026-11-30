@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { createRecoveryStorage } from "./recovery-storage.js";
+import { platformOriginAllowed } from "../../data/platform-environment.js";
 
 export async function initRecovery(root) {
   const $ = (selector) => root.querySelector(selector);
@@ -14,11 +15,11 @@ export async function initRecovery(root) {
   // Remove callback material before any request or interaction.
   history.replaceState(null, "", location.pathname);
   if (
-    !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) ||
+    !platformOriginAllowed(location.origin, import.meta.env) ||
     !root.dataset.key?.startsWith("sb_publishable_") ||
     !root.dataset.url
   ) {
-    status("La recuperación solo está disponible en el piloto local configurado.");
+    status("La recuperación no está habilitada en esta dirección.");
     return;
   }
   let vault;

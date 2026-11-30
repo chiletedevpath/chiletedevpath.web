@@ -1,9 +1,10 @@
 ---
+import { platformEnabled } from "../data/platform-environment.js";
 const { lang = "es" } = Astro.props;
 const en = lang === "en";
 ---
 
-{import.meta.env.DEV && (
+{platformEnabled(import.meta.env) && (
   <aside
     class="account-entry"
     aria-label={en ? "Personal progress pilot" : "Avance personal de pruebas"}

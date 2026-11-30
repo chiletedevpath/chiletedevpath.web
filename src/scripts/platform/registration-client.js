@@ -1,9 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
 import { createRecoveryStorage } from "./recovery-storage.js";
+import { platformOriginAllowed } from "../../data/platform-environment.js";
 
 export function createRegistrationClient(root) {
   if (
-    location.origin !== "http://127.0.0.1:4401" ||
+    !platformOriginAllowed(location.origin, import.meta.env, true) ||
     root.dataset.url !== "https://znsuiyxhsfiknzieevmy.supabase.co" ||
     !root.dataset.key?.startsWith("sb_publishable_")
   )

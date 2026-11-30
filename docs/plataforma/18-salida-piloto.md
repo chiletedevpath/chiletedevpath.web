@@ -6,6 +6,38 @@ La siguiente entrega prioriza publicar un piloto para invitados, no importar tod
 
 ## Bloqueos de publicación
 
+### Preparación local del 30 de noviembre de 2026
+
+Destino aprobado: `https://piloto.chiletedevpath.com`, separado de la web pública.
+`npm run build:pilot` genera `dist-pilot/` y comprueba las cuatro páginas reales,
+la exclusión de maquetas y la ausencia de acceso en el sitemap. Requiere la URL
+y clave publicable del proyecto de pruebas en la configuración local existente.
+El build normal sigue excluyendo todas las páginas de cuenta. No se modifica el
+workflow público de GitHub Pages ni se publica el artefacto automáticamente.
+
+El piloto queda vinculado explícitamente al proyecto de pruebas existente; no es
+un entorno de producción ni contiene una nueva base aislada. La autorización del
+subdominio no abre el registro: permanece la lista privada de correos en Supabase.
+La comprobación del origen en el cliente evita errores de configuración, pero no
+es una barrera de autorización: esta depende de Auth y RLS.
+
+Pendiente antes de subirlo: elegir alojamiento gratuito y configurar DNS/TLS;
+autorizar el origen HTTPS exacto en las funciones remotas; añadir los retornos
+exactos `/acceso/confirmacion/` y `/acceso/recuperacion/restablecer/` en Supabase;
+configurar cabeceras HTTP `Cache-Control: no-store` en `/acceso/*` y verificar
+los flujos alojados. Una etiqueta meta no sustituye esa cabecera. El servicio de
+contacto y la función de eliminación también conservan sus restricciones actuales;
+no se deben anunciar como operativos en el piloto sin validarlos.
+
+Reversión inicial: retirar el despliegue del subdominio y sus retornos/orígenes
+autorizados. No requiere borrar estudiantes ni modificar la web pública.
+
+Evidencia local: build público de 36 páginas, piloto de 40 páginas, 28 pruebas
+unitarias, cinco pruebas de caché PWA, tipos y formato correctos. Estos resultados
+no prueban DNS, TLS, entrega de correo ni autorización desde el dominio alojado.
+La prueba de exclusión del acceso en el build público también pasó en Chromium:
+las rutas reales e internas devuelven 404 y no aparecen en sitemap ni precaché.
+
 1. Seleccionar URL de preproducción y separación de datos. No anunciar como producción un frontend público que use cuentas y datos de pruebas sin una decisión explícita de aislamiento y operación.
 2. Sustituir la exclusión DEV de las páginas de acceso por configuración explícita de despliegue del piloto, manteniendo fuera las maquetas y herramientas internas.
 3. Separar configuración por entorno: host permitido en acceso, origen CORS, destino Supabase, confirmación y recuperación de correo. Evitar comodines de origen y retornos.

@@ -9,7 +9,8 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      filter: (page) => !page.endsWith("/sw.js") && !page.includes("/comunidad/"),
+      filter: (page) =>
+        !page.endsWith("/sw.js") && !page.includes("/comunidad/") && !page.includes("/acceso/"),
     }),
   ],
   vite: {

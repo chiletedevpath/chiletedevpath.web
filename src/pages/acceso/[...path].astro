@@ -12,8 +12,9 @@ import "../../styles/platform/workspace-integrated.css";
 import "../../styles/platform/access-connected.css";
 import "../../styles/platform/workspace-polish.css";
 import AccountLearningOverview from "../../components/AccountLearningOverview.astro";
+import { platformEnabled } from "../../data/platform-environment.js";
 export function getStaticPaths() {
-  return import.meta.env.DEV ? [{ params: { path: undefined } }] : [];
+  return platformEnabled(import.meta.env) ? [{ params: { path: undefined } }] : [];
 }
 const url = import.meta.env.PUBLIC_PLATFORM_URL || "";
 const key = import.meta.env.PUBLIC_PLATFORM_PUBLISHABLE_KEY || "";

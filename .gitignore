@@ -13,6 +13,7 @@ node_modules/
 .npm-cache/
 .astro/
 dist/
+dist-pilot/
 build/
 out/
 

@@ -7,16 +7,16 @@ import { checkSession } from "./session-check.js";
 import { initOwnerPanel } from "./owner-panel.js";
 import { initAccountDeletion } from "./account-deletion.js";
 import { createTabSession } from "./tab-session.js";
+import { platformOriginAllowed } from "../../data/platform-environment.js";
 
 export async function initAccess(root) {
   const $ = (selector) => root.querySelector(selector);
   const status = (message) => {
     $("#access-status").textContent = message;
   };
-  const host = location.hostname;
-  if (!["localhost", "127.0.0.1", "[::1]"].includes(host)) {
+  if (!platformOriginAllowed(location.origin, import.meta.env)) {
     $("#access-login").hidden = true;
-    status("Este acceso está disponible únicamente en el entorno local.");
+    status("Este acceso no está habilitado en esta dirección.");
     return;
   }
   const url = root.dataset.url;

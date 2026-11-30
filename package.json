@@ -8,6 +8,7 @@
     "format:check": "prettier --check src scripts tests worker astro.config.mjs playwright.config.js package.json .prettierrc.json .vscode",
     "dev": "astro dev",
     "build": "astro build",
+    "build:pilot": "node scripts/build-platform-pilot.mjs",
     "modules:check": "node scripts/check-module-size.mjs",
     "data:check": "node scripts/validate-learning-data.mjs",
     "data:typecheck": "tsc --noEmit --project tsconfig.data.json",

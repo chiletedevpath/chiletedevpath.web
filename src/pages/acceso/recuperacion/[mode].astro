@@ -2,8 +2,9 @@
 import "../../../styles/core/tokens.css";
 import "../../../styles/core/reset.css";
 import "../../../styles/platform/access.css";
+import { platformEnabled } from "../../../data/platform-environment.js";
 export function getStaticPaths() {
-  return import.meta.env.DEV
+  return platformEnabled(import.meta.env)
     ? ["solicitar", "restablecer"].map((mode) => ({ params: { mode } }))
     : [];
 }
