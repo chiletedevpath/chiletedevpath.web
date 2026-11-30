@@ -2,6 +2,7 @@
 import AccountLearningCatalog from "./AccountLearningCatalog.astro";
 import AccountProtectedPractice from "./AccountProtectedPractice.astro";
 import { getLearningActivity } from "../data/learning-catalog.js";
+import { sourceTopics } from "../data/source-topics.js";
 const activity = getLearningActivity("fundamentals-input-process-output");
 ---
 
@@ -14,19 +15,24 @@ const activity = getLearningActivity("fundamentals-input-process-output");
       Continuar práctica →
     </button>
   </section>
-  <section
-    class="workspace-next"
-    data-continue-console
-    hidden
-    aria-labelledby="continue-console-title"
-  >
-    <h2 id="continue-console-title">Retomar mi tema</h2>
-    <p>Programación básica · Entorno y entrada/salida</p>
-    <p data-continue-console-record></p>
-    <button type="button" data-continue-console-open>
-      Continuar tema →
-    </button>
-  </section>
+  {sourceTopics
+    .filter((topic) => !topic.prepared)
+    .map((topic) => (
+      <section
+        class="workspace-next"
+        data-continue-console={topic.id === "programming-console" ? true : undefined}
+        data-continue-source={topic.id}
+        hidden
+        aria-labelledby={`continue-${topic.id}-title`}
+      >
+        <h2 id={`continue-${topic.id}-title`}>Retomar mi tema</h2>
+        <p>Programación básica · {topic.titles.es}</p>
+        <p data-continue-console-record></p>
+        <button type="button" data-continue-console-open>
+          Continuar tema →
+        </button>
+      </section>
+    ))}
   <div class="workspace-section-heading">
     <div>
       <p class="account-eyebrow">TU SIGUIENTE PASO</p>

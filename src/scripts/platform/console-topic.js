@@ -14,8 +14,7 @@ export function initConsoleTopic(client, root, panel) {
 }
 function initSourceTopic(client, root, panel, area) {
   const definition = getLearningActivity(area.dataset.activityId);
-  const continuation =
-    definition.id === "programming-console" ? root.querySelector("[data-continue-console]") : null;
+  const continuation = root.querySelector(`[data-continue-source="${definition.id}"]`);
   const continueButton = continuation?.querySelector("[data-continue-console-open]");
   const progress = initContentProgress(
     client,

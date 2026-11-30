@@ -6,6 +6,7 @@ import {
 } from "../../data/programming-basics.js";
 import "../../styles/pages/aprendizaje-detalle.css";
 import "../../styles/learning/programming-module.css";
+import { sourceTopics } from "../../data/source-topics.js";
 const language = Astro.props.lang === "en" ? "en" : "es";
 const en = language === "en";
 const prefix = en ? "/en" : "";
@@ -102,7 +103,10 @@ const languageNames = { javascript: "JavaScript", typescript: "TypeScript" };
                   </summary>
                   <div class="topic-content">
                     <p>{topic.goal[language]}</p>
-                    {import.meta.env.DEV && topic.number === 1 ? (
+                    {import.meta.env.DEV &&
+                    sourceTopics.some(
+                      (source) => source.folder === topic.id && !source.prepared,
+                    ) ? (
                       <>
                         <p>
                           {t(
@@ -110,7 +114,9 @@ const languageNames = { javascript: "JavaScript", typescript: "TypeScript" };
                             "Open this topic from My learning in the test environment. Original materials are in Spanish.",
                           )}
                         </p>
-                        <a href="/acceso/?actividad=programming-console#console-topic">
+                        <a
+                          href={`/acceso/?actividad=${sourceTopics.find((source) => source.folder === topic.id).id}#${topic.number === 1 ? "console-topic" : sourceTopics.find((source) => source.folder === topic.id).id}`}
+                        >
                           {t(
                             "Abrir guía, ejemplos y prácticas con mi cuenta",
                             "Open guide, examples and practice with my account (ES)",

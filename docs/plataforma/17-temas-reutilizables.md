@@ -2,6 +2,8 @@
 
 ## Verificación remota posterior
 
+Continuación y enlaces locales del segundo tema incorporados después de la verificación. Se generan desde el registro de temas, sin duplicar el visor. La web de producción mantiene sus enlaces; falta la revisión visual del propietario. La siguiente prioridad es la [salida del piloto alojado](18-salida-piloto.md), no la importación masiva del currículo.
+
 El propietario confirmó la importación del segundo tema. Las comprobaciones `check-console-remote.mjs --topic=programming-types` y `check-console-progress-remote.mjs --topic=programming-types` verificaron 13 rutas, tamaños y hashes, denegación anónima y no-store, además del guardado y recuperación tras nueva autenticación con la cuenta ficticia A. No se modificó el avance personal del propietario ni se marcó una actividad como terminada.
 
 El catálogo ya no muestra importación pendiente para este tema. `registerProgress` conserva la composición del paquete original independientemente de ese estado visual: regenerar no autoriza repetir una importación ya aplicada. Los apartados siguientes describen la preparación original; el pendiente remoto del cierre queda actualizado por esta evidencia. Falta revisión visual del propietario e integración del segundo tema en continuación y enlaces locales.

@@ -400,6 +400,10 @@ test("segundo tema reutiliza visor y conserva separado el primero", async ({ pag
   await viewer.locator("[data-practice-start]").click();
   await expect(viewer.locator("[data-practice-status]")).toHaveText("Guardado confirmado.");
   expect(saved.state).toBe("in_progress");
+  const continuation = page.locator('[data-continue-source="programming-types"]');
+  await expect(continuation).toBeVisible();
+  await continuation.locator("button").click();
+  await expect(viewer.locator("[data-console-files] details")).toHaveCount(13);
   await expect(
     page.locator('[data-activity-id="programming-console"] [data-practice-record]'),
   ).toHaveText("Todavía no hay avance guardado.");
@@ -419,7 +423,7 @@ test("primer tema usa acceso privado solo en desarrollo, ES y EN", async ({ page
     );
     await expect(topic.locator('a[href*="github.com"]')).toHaveCount(0);
     await expect(
-      page.locator(".programming-topic").nth(1).locator('a[href*="github.com"]').first(),
+      page.locator(".programming-topic").nth(2).locator('a[href*="github.com"]').first(),
     ).toHaveCount(1);
   }
 });
@@ -457,7 +461,7 @@ test("el tema privado verifica archivos y los elimina al cerrar sesión", async 
   await page.goto("/acceso/");
   await login(page);
   await expect(page.locator("[data-continue-console]")).toBeVisible();
-  await page.locator("[data-continue-console-open]").click();
+  await page.locator("[data-continue-console] [data-continue-console-open]").click();
   await expect(
     page.locator("[data-activity-id='programming-console'] [data-console-files] details"),
   ).toHaveCount(10);

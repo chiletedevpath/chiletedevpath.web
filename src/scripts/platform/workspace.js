@@ -1,14 +1,15 @@
 import { initWorkspaceChrome } from "./workspace-chrome.js";
+import { sourceTopics } from "../../data/source-topics.js";
 
 export function initWorkspace(root) {
   initWorkspaceChrome(root);
   root.dataset.workspaceView = "learning-personal";
   const context = root.querySelector("#workspace-context");
   const params = new URLSearchParams(location.search);
-  if (params.get("actividad") === "programming-console") {
+  const requestedTopic = sourceTopics.find((topic) => topic.id === params.get("actividad"));
+  if (requestedTopic) {
     context.hidden = false;
-    context.textContent =
-      "Entorno y entrada/salida · Inicia sesión y abre los materiales del tema en Programación básica. El contenido original está en español.";
+    context.textContent = `${requestedTopic.titles.es} · Inicia sesión y abre los materiales del tema en Programación básica. El contenido original está en español.`;
   }
   if (params.get("actividad") === "fundamentos") {
     context.hidden = false;
