@@ -30,6 +30,8 @@ for (const path of [
   if (existsSync(`dist-pilot/${path}`)) throw new Error(`Internal page leaked: ${path}`);
 if (readFileSync("dist-pilot/sitemap-0.xml", "utf8").includes("/acceso/"))
   throw new Error("Access pages must not be indexed");
+if (readFileSync("dist-pilot/acceso/index.html", "utf8").includes("/acceso/vista/"))
+  throw new Error("Internal preview links must not be published");
 copyFileSync("pilot/_headers", "dist-pilot/_headers");
 writeFileSync("dist-pilot/robots.txt", "User-agent: *\nDisallow: /\n", "utf8");
 console.log(

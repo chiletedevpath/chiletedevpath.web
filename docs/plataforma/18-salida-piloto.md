@@ -1,5 +1,33 @@
 # Salida del piloto alojado
 
+## Estado del 30 de noviembre de 2026
+
+Piloto desplegado en `https://piloto.chiletedevpath.com/acceso/` mediante el Worker
+independiente `chiletedevpath-piloto`. La web principal responde HTTP 200 y no se
+ha modificado su despliegue. El piloto sigue usando Supabase de pruebas y la
+lista privada de registro; no se anuncia como producción general.
+
+Verificación remota sin credenciales:
+
+- Las cuatro páginas reales de acceso y correo responden HTTPS 200.
+- Las páginas de acceso incluyen `Cache-Control: private, no-store, max-age=0`
+  y `X-Robots-Tag: noindex, nofollow, noarchive`.
+- Las vistas internas de diseño y propietario responden 404.
+- Los preflight de `learning-content` y `delete-account` responden 204 con el
+  origen HTTPS exacto del piloto. Sin sesión ambas funciones responden 401.
+  En eliminación, el rechazo proviene del gateway; no prueba el handler autenticado.
+- Chromium cargó el login en 1440 x 1000 y 390 x 844 sin errores JavaScript ni
+  desbordamiento horizontal. No se enviaron credenciales ni formularios.
+
+Pendiente de aceptación alojada: iniciar sesión con una cuenta autorizada,
+recuperar el avance y materiales existentes, cerrar sesión y comprobar correo
+desde el nuevo dominio. No se ha validado eliminación real ni recuperación de
+MFA en esta publicación. El push de código no se ha realizado.
+
+Las secciones siguientes conservan la preparación y sus criterios; los requisitos
+de DNS/TLS, hosting y CORS indicados como pendientes durante la preparación ya
+cuentan con la evidencia remota anterior.
+
 ## Alcance congelado
 
 La siguiente entrega prioriza publicar un piloto para invitados, no importar todo el currículo. Incluye acceso, recuperación, perfil, avance existente y dos temas de Programación básica. No incluye registro abierto, evaluación automática, aplicación móvil ni protección integral del repositorio de aprendizaje. La web pública existente no debe interrumpirse.

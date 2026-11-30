@@ -152,11 +152,13 @@ const key = import.meta.env.PUBLIC_PLATFORM_PUBLISHABLE_KEY || "";
           <p class="access-intro">
             Acceso real al entorno de pruebas. El registro público permanece cerrado.
           </p>
-          <nav class="access-previews" aria-label="Vistas previas locales">
-            <span>Revisar interfaces</span>
-            <a href="/acceso/vista/estudiante/">Estudiante ↗</a>
-            <a href="/acceso/vista/propietario/">Administración ↗</a>
-          </nav>
+          {import.meta.env.DEV && (
+            <nav class="access-previews" aria-label="Vistas previas locales">
+              <span>Revisar interfaces</span>
+              <a href="/acceso/vista/estudiante/">Estudiante ↗</a>
+              <a href="/acceso/vista/propietario/">Administración ↗</a>
+            </nav>
+          )}
         </div>
         <section id="access-session" hidden aria-labelledby="session-title">
           <h2 id="session-title">Tu sesión</h2>
