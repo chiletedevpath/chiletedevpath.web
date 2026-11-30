@@ -1,7 +1,12 @@
 node_modules/
 dist/
+dist-pilot/
+.local-content/
+.npm-cache/
+.wrangler/
 .astro/
 test-results/
+test-results-auth/
 playwright-report/
 package-lock.json
 public/

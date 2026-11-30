@@ -21,9 +21,8 @@ out/
 *.log
 *.tmp
 *.bak
-.env
-.env.local
-.env.platform-test.local
+.env*
+!.env.example
 .local-content/
 .dev.vars
 .wrangler/

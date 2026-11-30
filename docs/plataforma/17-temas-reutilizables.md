@@ -2,11 +2,11 @@
 
 ## Verificación remota posterior
 
-Continuación y enlaces locales del segundo tema incorporados después de la verificación. Se generan desde el registro de temas, sin duplicar el visor. La web de producción mantiene sus enlaces; falta la revisión visual del propietario. La siguiente prioridad es la [salida del piloto alojado](18-salida-piloto.md), no la importación masiva del currículo.
+Continuación y enlaces del segundo tema incorporados después de la verificación. Se generan desde el registro de temas, sin duplicar el visor. El piloto está alojado y el propietario confirmó la revisión del panel y sus materiales. La web de producción mantiene sus enlaces. Consultar la [entrega vigente](18-salida-piloto.md) antes de ampliar el currículo o repetir pruebas remotas.
 
 El propietario confirmó la importación del segundo tema. Las comprobaciones `check-console-remote.mjs --topic=programming-types` y `check-console-progress-remote.mjs --topic=programming-types` verificaron 13 rutas, tamaños y hashes, denegación anónima y no-store, además del guardado y recuperación tras nueva autenticación con la cuenta ficticia A. No se modificó el avance personal del propietario ni se marcó una actividad como terminada.
 
-El catálogo ya no muestra importación pendiente para este tema. `registerProgress` conserva la composición del paquete original independientemente de ese estado visual: regenerar no autoriza repetir una importación ya aplicada. Los apartados siguientes describen la preparación original; el pendiente remoto del cierre queda actualizado por esta evidencia. Falta revisión visual del propietario e integración del segundo tema en continuación y enlaces locales.
+El catálogo ya no muestra importación pendiente para este tema. `registerProgress` conserva la composición del paquete original independientemente de ese estado visual: regenerar no autoriza repetir una importación ya aplicada. Los apartados de preparación siguientes son históricos; sus pendientes remotos quedaron cerrados por esta evidencia y la aceptación del panel alojado.
 
 ## Alcance
 
@@ -16,7 +16,7 @@ Refactorización local del importador y visor. No aplica migraciones ni importa 
 
 `src/data/source-topics.js` registra carpeta fuente, ID, versión, número de archivos, traducciones de título, formato y checkpoints. El catálogo lo incorpora sin duplicar datos. `prepared: true` identifica un tema pendiente de habilitación remota; no acredita despliegue ni constituye un permiso de seguridad.
 
-El componente de tema se instancia desde ese registro. El mismo script crea un visor y un gestor de progreso independientes por instancia. El primer tema conserva su continuación actual; el segundo no se añade automáticamente al resumen de continuación. Los eventos, filtros, solicitudes pendientes, descargas y estados no deben pasar de una instancia a otra.
+El componente de tema se instancia desde ese registro. El mismo script crea un visor y un gestor de progreso independientes por instancia. Ambos temas incorporan su continuación desde el registro compartido. Los eventos, filtros, solicitudes pendientes, descargas y estados no deben pasar de una instancia a otra.
 
 `material-contract.js` valida rutas relativas de materiales y vincula extensión a lenguaje. Admite guía README, Java, Scala, JavaScript y TypeScript, y separa ejemplos, prácticas, soluciones y retos. Rechaza rutas externas, traversal y extensiones no declaradas. Markdown se presenta como texto, nunca como HTML sin sanitizar.
 
@@ -38,4 +38,4 @@ Antes de importar en pruebas: revisar el SQL generado y confirmar proyecto de de
 
 ## Límites y siguiente entrega
 
-Se reutilizan el RPC y RLS existentes. El cierre del segundo tema exige importación y validación remotas, aún pendientes. No se han sustituido sus enlaces públicos, marcado como completado ningún avance real ni añadido evaluación automática. La prueba local del segundo visor usa un proveedor simulado para verificar formatos, filtros, aislamiento y guardado por ID.
+Se reutilizan el RPC y RLS existentes. La importación y validación remotas del segundo tema ya están registradas al inicio de este documento. No se han sustituido sus enlaces públicos de producción ni añadido evaluación automática. La prueba local del segundo visor usa un proveedor simulado para verificar formatos, filtros, aislamiento y guardado por ID.

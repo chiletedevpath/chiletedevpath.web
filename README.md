@@ -1,201 +1,158 @@
 # Chilete DevPath Web
 
-Web oficial de Chilete DevPath, proyecto de Adrian Pisco para documentar aprendizaje de tecnologias, proyectos y criterio tecnico.
+Sitio de aprendizaje de tecnologías de Adrian Pisco. Incluye rutas de software y
+productividad con datos, proyectos, recursos y un piloto de acceso personal.
 
-Sitio publicado:
+## Estado de la entrega
 
-https://chiletedevpath.com/
+Revisión: 30/11/2026.
 
-## Objetivo
+| Entorno     | Dirección                                 | Alcance                                                           |
+| ----------- | ----------------------------------------- | ----------------------------------------------------------------- |
+| Web pública | https://chiletedevpath.com/               | Publicación desde `main` con GitHub Pages                         |
+| Piloto      | https://piloto.chiletedevpath.com/acceso/ | Invitados autorizados, Supabase de pruebas y Worker independiente |
+| Desarrollo  | http://127.0.0.1:4401/acceso/             | Revisión local del mismo acceso real                              |
 
-Presentar rutas de aprendizaje de tecnologías, proyectos y recursos con evidencia verificable.
+El propietario aceptó el panel alojado de Aprendizaje, Materiales, Mi perfil y
+Seguridad. Hay dos temas importados de Programación básica: consola y tipos, con
+10 y 13 archivos respectivamente, además de la práctica de Variables. El avance
+es declarado por el estudiante; no evalúa ni ejecuta su código. Las fuentes
+originales en GitHub siguen públicas.
 
-## Estado de integración: 29/11/2026
+El registro permanece restringido y requiere confirmación por correo. El piloto
+no es producción general: no se han trasladado las cuentas a un entorno definitivo
+ni se ha abierto el registro. El estado, la evidencia y los límites están en
+[Salida del piloto](docs/plataforma/18-salida-piloto.md).
 
-El acceso de estudiantes permanece local, conectado a Supabase de pruebas. El registro de prueba está restringido a correos autorizados y requiere confirmación; no hay registro público en la web desplegada. Variables permite guardar y recuperar avance declarado. El primer tema de consola entrega diez archivos autenticados con hashes verificados, filtros y descarga; todavía no guarda progreso. Las fuentes originales de GitHub siguen públicas.
+El código de entrega se mantiene en `entrega/piloto-acceso`. Un push a esa rama no
+despliega la web principal. Un push a `main` sí activa el workflow de GitHub Pages;
+integrar y publicar requieren aprobación separada. El piloto se despliega con
+Wrangler y no con ese workflow.
 
-El estado vigente de esta etapa está en los registros [13](docs/plataforma/13-catalogo-y-progreso.md), [14](docs/plataforma/14-entrega-contenido.md), [15](docs/plataforma/15-migracion-contenido.md) y [16](docs/plataforma/16-primer-tema-privado.md). Un commit local no implica publicación. No repetir migraciones aplicadas ni cambiar la visibilidad de repositorios sin revisar sus consumidores.
+## Tecnologías y estructura
 
-## Antecedentes de integración
+Astro estático, HTML, CSS y JavaScript. TypeScript comprueba los contratos de
+datos. Supabase aporta Auth, PostgreSQL con RLS y funciones de entrega privada.
+Brevo envía el correo de autenticación. El contacto usa Turnstile, Cloudflare
+Workers y EmailJS. Playwright cubre navegación y flujos con respuestas simuladas.
 
-Las notas siguientes conservan el contexto de entregas previas; sus fechas y cantidades de pruebas no sustituyen el estado vigente anterior.
+| Directorio        | Responsabilidad                                          |
+| ----------------- | -------------------------------------------------------- |
+| `src/pages/`      | Rutas públicas ES/EN y páginas reales de acceso          |
+| `src/components/` | Interfaz pública, experiencias y espacio personal        |
+| `src/data/`       | Catálogos, módulos, contratos y configuración del piloto |
+| `src/scripts/`    | Interacciones, sesión, avance y entrega de materiales    |
+| `src/styles/`     | Estilos por núcleo, componentes y experiencias           |
+| `public/`         | Recursos estáticos publicados                            |
+| `supabase/`       | Migraciones, funciones y pruebas SQL                     |
+| `worker/`         | Servicio de contacto y sus pruebas                       |
+| `pilot/`          | Dominio y cabeceras del alojamiento del piloto           |
+| `scripts/`        | Validaciones, importación controlada y pruebas           |
+| `tests/`          | Pruebas de navegador públicas y de plataforma            |
+| `docs/`           | Decisiones y evidencias por etapa                        |
 
-La incorporación de cuentas y avance se documenta en el [expediente de plataforma](docs/plataforma/README.md), con alcance, controles, evidencia, riesgos y criterios de publicación. El modelo distingue visitante, estudiante y propietario único. El registro público sigue cerrado; la autenticación solo está habilitada en el piloto local. Las referencias ISO y OWASP no constituyen una certificación ni una declaración de conformidad.
+Las maquetas de `/acceso/diseno/` y `/acceso/vista/` se retiraron tras sustituirse
+por el panel real. Su antecedente permanece en Git y en el expediente histórico;
+no son rutas vigentes.
 
-El [piloto de autenticación](docs/plataforma/02-entorno-y-autenticacion.md) incorpora una migración inicial para Supabase y pruebas de permisos con PostgreSQL aislado (`npm run platform:db:test`). La migración ya está aplicada en `chiletedevpath-pruebas` y el propietario completó login y TOTP reales desde el acceso local. También pasaron guardado de avance, aislamiento con dos estudiantes reales y entrega del correo de recuperación. El registro sigue cerrado; la web publicada no cambia.
+## Desarrollo
 
-La [pantalla local de acceso y MFA](docs/plataforma/03-acceso-local.md) está en `/acceso/`, solo durante desarrollo. La [recuperación de contraseña](docs/plataforma/05-recuperacion-de-acceso.md) usa PKCE y comprobación MFA. SMTP de Brevo Free está configurado en pruebas: la entrega real se confirmó y se observó acceso posterior con MFA. El propietario confirmó rechazo de la contraseña anterior, acceso con la nueva y rechazo del enlace reutilizado. Una prueba remota confirmó que el cierre global impide renovar una sesión previa de A sin afectar a B. «Comprobar sesión» retira los datos ante revocación reconocida, probado con respuestas simuladas; no hay cierre visual remoto instantáneo ni medición de caducidad JWT. Estas pantallas no se generan en producción.
-
-El [guardado de avance de Fundamentos](docs/plataforma/04-avance-fundamentos.md) tiene una segunda migración probada localmente y aplicada en `chiletedevpath-pruebas`. El acceso local permite consultar y guardar el recorrido con confirmación y control de conflictos, y editar el nombre visible propio. Pasaron dieciséis pruebas de acceso, perfil, sesiones y avance con respuestas simuladas, guardado y recuperación del avance con el propietario e aislamiento por API con dos estudiantes reales. También se observó el nombre actualizado tras un nuevo acceso real. El estudiante sin autenticador puede usar su avance personal; administrar exige propietario y MFA. Registra recorridos declarados, no dominio del tema.
-
-Presentar rutas de aprendizaje independientes, proyectos con contexto, recursos y criterios de publicacion responsable. Software y productividad con datos son las areas publicadas actualmente.
-
-La web funciona como punto de entrada mas claro que un repositorio para personas que quieran aprender, revisar avance real o seguir el proyecto.
-
-## Version actual
-
-Mantenimiento local del 03/11/2026: política LF en `.gitattributes`, retirada de componentes y portadas sin consumidores, y módulo de Pseudocódigo ES/EN conectado a las rutas y a Recursos. Estos cambios requieren revisión y despliegue antes de considerarse publicados.
-
-Integración local del 04/11/2026: Fundamentos incorpora «Del dato a una conclusión» en `/ruta/software/fundamentos/entrada-proceso-salida/` y Pseudocódigo continúa con «Decisiones a la vista» en `/ruta/software/pseudocodigo/decisiones/`, ambas también en inglés. Conservan las composiciones aprobadas y usan el tema y la navegación de la web. El caso de notas declara reglas propias, no una política institucional. La decisión recorre un algoritmo fijo, no interpreta código libre ni sustituye PSeInt. Las reflexiones no se envían, no se califican ni se conservan al recargar. Ambas actividades entran en la precarga offline. La integración de Fundamentos está aprobada; Pseudocódigo requiere revisión. Ninguna está publicada todavía.
-
-Continuación local del 05/11/2026: Programación básica tiene página propia ES/EN en `/ruta/software/programacion-basica/`, con quince temas agrupados por nivel. Cada tema enlaza conceptos, ejemplos, prácticas y soluciones de Java y Scala; el material complementario de JavaScript y TypeScript solo aparece donde existe. Las soluciones se consultan después del intento. Los programas se ejecutan en el entorno del estudiante, no en el navegador. La página está conectada con Pseudocódigo y forma parte de la precarga offline; queda pendiente de revisión y publicación.
-
-`V4.13.3`
-
-- Fecha de revisión: 09/10/2026
-- Estado: publicada; GitHub Pages y contacto verificados el 09/10/2026
-- Sitio: https://chiletedevpath.com/
-
-La versión se obtiene de `package.json`, que actúa como fuente principal para el identificador mostrado por la web.
-
-## Tecnologias
-
-- Astro
-- HTML
-- CSS
-- JavaScript
-- SVG estático basado en Lucide
-- SVG propio
-- SEO y vista previa social
-- Google Fonts
-- GitHub Pages
-- GitHub Actions
-
-## Estructura
-
-```txt
-chiletedevpath-web/
-|-- public/
-|   `-- assets/
-|       `-- img/
-|-- src/
-|   |-- components/
-|   |-- data/
-|   |-- i18n/
-|   |-- layouts/
-|   |-- pages/
-|   |-- scripts/
-|   `-- styles/
-|       |-- components/
-|       |-- core/
-|       `-- pages/
-|-- worker/
-|   |-- src/
-|   |-- test/
-|   `-- wrangler.jsonc
-|-- .github/
-|   `-- workflows/
-|-- astro.config.mjs
-|-- package.json
-|-- README.md
-`-- CHANGELOG.md
-```
-
-## Alcance actual
-
-- Directorio de dos rutas: software (doce modulos) y productividad con datos (diez modulos), con estados y metricas derivados de los datos.
-- Catalogo de nueve proyectos con identidad estable, filtros derivados y portadas panoramicas. Los destinos de Academia se comprobaron localmente; eso no garantiza disponibilidad remota.
-- Páginas completas en español e inglés, con modo claro y oscuro y navegación adaptable.
-- CSS organizado por núcleo, componentes y páginas, con carga específica según el contenido utilizado.
-- Formularios semánticos protegidos con Turnstile y un Worker que valida, limita y entrega los mensajes a EmailJS.
-- Metadatos SEO por página, `hreflang`, Open Graph bilingüe y datos estructurados de `WebSite` y `Person`.
-- PWA controlada con caché versionada, fallback offline ES/EN y precarga tolerante de páginas y recursos locales.
-- Sitemap generado automáticamente desde las rutas de Astro.
-- Políticas editoriales, de seguridad, bienestar y uso responsable de IA.
-
-## Decisiones de diseno
-
-- Identidad visual inspirada en Chilete, Cajamarca, sin usar simbolos institucionales como marca propia.
-- Paleta de verde profundo, turquesa, superficies claras y acentos secundarios contenidos.
-- Paleta preparada para modo claro y modo oscuro.
-- Ruta presentada como avance progresivo, con practica y evidencia esperada.
-- Navegacion centrada en Inicio, Rutas, Recursos y Proyectos; Sobre y Criterios en el menu secundario. Redes y contacto permanecen en el footer, sin modulo de Comunidad.
-- Heroes compartidos en ritmo y tipografia, con imagenes tecnologicas propias por seccion. Las imagenes generadas son ilustraciones, no evidencia del funcionamiento de los proyectos.
-- Separacion entre aprendizaje, evidencia academica, portafolio futuro y criterios de publicacion segura.
-- La PWA prioriza consulta offline del contenido público; los formularios y servicios externos continúan requiriendo conexión.
-
-## Validacion realizada
-
-- Build educativo local: 28 paginas estaticas. Excel incorpora diez modulos y doce libros, con paginas ES/EN; publicacion remota por verificar.
-- Worker: once pruebas automatizadas; cliente de contacto: cinco. No sustituyen la prueba del servicio externo.
-- Heroes: ES/EN, ambos temas y 320/768/1440 px sin desbordamiento ni imagenes ausentes.
-- `npm audit`: sin vulnerabilidades reportadas en la revision local de dependencias; no es una auditoria exhaustiva de seguridad.
-- Once pruebas de navegador cubren tecnologias agrupadas, color de redes, Excel, filtros, teclado, tema, movil con movimiento reducido y offline ES/EN.
-- Movimiento reducido y contraste revisados segun el informe de cierre. Pendientes: instalacion en un dispositivo real y teclado dentro de un desafio interactivo exitoso de Turnstile. No se declara conformidad WCAG completa.
-
-## Desarrollo y comprobaciones
-
-Requiere Node.js 24 y npm, como el workflow de despliegue.
+Requiere Node.js 24 y npm. Ejecutar desde la raíz del repositorio:
 
 ```sh
 npm ci
-npm run dev
+npm run dev -- --host 127.0.0.1 --port 4401
+```
+
+Tomar `.env.example` como referencia para crear la configuración local. No guardar
+contraseñas ni claves privadas en variables `PUBLIC_*`: su contenido llega al
+navegador. El registro local exige el origen exacto `http://127.0.0.1:4401`.
+
+```sh
+npm run format:check
+npm run dependencies:check
 npm run modules:check
 npm run data:check
 npm run data:typecheck
+npm run platform:unit:test
 npm run worker:test
 npm run contact:test
+```
+
+Build y comprobaciones de la web pública:
+
+```sh
 npm run build
 npm run pwa:check
+npm run pwa:test
 npx playwright install chromium
 npm run ui:test
 ```
 
-`npm run preview` permite revisar el build. La rama de migracion no se publica
-automaticamente: el workflow despliega desde `main` o por ejecucion manual.
-No hacer push de cierre ni desplegar sin aprobacion del propietario.
+El build normal excluye las páginas de cuenta. `npm run preview` sirve ese build,
+no el panel de desarrollo. Las pruebas de plataforma usan un servidor de desarrollo
+separado en el puerto 4401 por defecto, el mismo origen autorizado para el registro.
 
-## Formularios protegidos
+```sh
+npm run platform:ui:test
+npm run platform:db:test
+npm run build:pilot
+npm run pilot:check
+```
 
-La configuracion utiliza Cloudflare y EmailJS sin contratar servicios de pago. El navegador conoce la clave publica de Turnstile y el endpoint; los secretos pertenecen al Worker. Los limites de los proveedores se consultan en sus paneles y no se prometen envios ilimitados.
+`platform:db:test` necesita Docker y la imagen local `postgres:17-alpine`; crea
+un contenedor desechable sin puertos ni montajes. No utiliza Supabase remoto.
+`dependencies:check` consulta los avisos de npm y falla ante alertas moderadas o
+superiores, incluidas las dependencias de compilación. Necesita acceso al registro.
+`platform:delivery:check` encadena las comprobaciones locales, genera ambos builds
+y hace un dry-run de Wrangler; no despliega. Un resultado correcto no sustituye
+la aceptación alojada ni una auditoría completa de seguridad.
 
-Configuración requerida antes de publicar:
+## Publicación y datos privados
 
-1. Verificar el widget existente para `chiletedevpath.com`; no crear otro innecesariamente.
-2. `PUBLIC_TURNSTILE_SITE_KEY` puede configurarse en GitHub Actions. `src/data/contact.js` contiene el fallback publico y el endpoint actual.
-3. Registrar `TURNSTILE_SECRET` y `EMAILJS_PRIVATE_KEY` como secretos en Cloudflare. `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID` y `EMAILJS_PUBLIC_KEY` son identificadores no secretos configurados en `worker/wrangler.jsonc`.
-4. `npm run worker:check` realiza un dry-run. `npm run worker:deploy` publica y solo se ejecuta con autorizacion.
-5. El Worker admite el origen de produccion, no localhost. La ausencia de envio en preview local no demuestra un fallo del servicio publicado; no ampliar permisos permanentemente para probarlo.
+- `npm run build:pilot` genera `dist-pilot/` para el subdominio aprobado, sin maquetas,
+  con acceso fuera del sitemap y cabeceras de caché privada.
+- `npm run pilot:deploy` actualiza solo el piloto. Requiere sesión de Wrangler y
+  aprobación de publicación; no abre el registro ni cambia Supabase.
+- No repetir migraciones o importaciones aplicadas. Revisar destino, versión y
+  evidencia antes de cualquier operación remota.
+- Los archivos `.env*` salvo `.env.example`, `.local-content/`, compilados y resultados de pruebas
+  no se versionan. Los paquetes privados de importación no pertenecen a `public/`.
+- No eliminar archivos de evidencia, bases de datos o material original como parte
+  de una limpieza de cachés. `node_modules/`, `.astro/` y los builds son regenerables,
+  pero pueden estar en uso por el servidor local.
 
-Una entrega controlada fue confirmada por el propietario. Antes del cierre se
-debe verificar el flujo con la compilacion que se publicara. El rate limiter
-local aplica tres intentos por minuto por IP, independientemente del correo.
-Usuarios de una red compartida comparten esa cuota. No es una cuota diaria
-global ni garantia de impedir todo abuso; Turnstile sigue siendo obligatorio.
+## Contacto y correo
 
-El cliente espera hasta 25 segundos para cubrir los tiempos del Worker y un
-margen de red. Si se pierde la conexion, muestra entrega no confirmada: no
-asegura que el mensaje haya fallado ni invita a reenviarlo inmediatamente.
+El navegador utiliza la clave pública de Turnstile y el endpoint de contacto.
+`TURNSTILE_SECRET` y `EMAILJS_PRIVATE_KEY` permanecen en Cloudflare; los ejemplos
+locales solo documentan nombres. Los identificadores públicos están en
+`worker/wrangler.jsonc` y `src/data/contact.js`.
 
-Las pruebas de navegador no envian correos y bloquean Turnstile. Comprueban
-filtros, teclado, tema persistente, movil con movimiento reducido y consulta
-offline en ES/EN. No sustituyen la prueba manual del widget ni la instalacion
-de la PWA en un dispositivo real.
+El Worker exige Turnstile y limita tres solicitudes por minuto por IP. No es una
+cuota diaria ni mensual. Se debe vigilar el consumo en EmailJS; no se contratan
+ampliaciones automáticamente. Ante una respuesta incierta, la interfaz no anuncia
+una entrega confirmada. Las pruebas automatizadas no envían correo real.
 
-### Control de la cuota de correo
+El correo de Auth usa Brevo en Supabase de pruebas, separado del formulario de
+contacto. La recuperación y confirmación del piloto utilizan retornos HTTPS
+exactos. La recuperación de MFA perdido y la eliminación real no están validadas
+en la última entrega alojada; consultar sus límites antes de ofrecerlas al público.
 
-Revisar el consumo en el panel de EmailJS durante el uso del formulario y
-despues de cambios de configuracion. Una respuesta automatica puede consumir
-otro envio ademas del mensaje principal. El limite por IP no controla el
-consumo mensual global. No se ha implementado un contador mensual distribuido.
-Si el consumo se aproxima a la cuota gratuita, desactivar temporalmente el
-servicio de contacto desde el proveedor y conservar el contacto por correo
-del footer; comprobar despues que el formulario informa el fallo sin exito
-falso. No contratar ampliaciones ni activar facturacion automaticamente.
+## Documentación
 
-Los valores locales se toman de `.env` y `worker/.dev.vars`; ambos están excluidos de Git. Los archivos `.env.example` y `worker/.dev.vars.example` solo documentan nombres y no contienen credenciales reales.
+- [Expediente de plataforma](docs/plataforma/README.md): estado y contratos vigentes.
+- [Salida del piloto](docs/plataforma/18-salida-piloto.md): publicación, aceptación y pendientes.
+- `docs/migracion/`: antecedentes de la web pública; sus cifras y pendientes son históricos.
+- [Historial de versiones](CHANGELOG.md): entregas publicadas de la web principal.
 
-## Documentacion de migracion
+La versión de la web se obtiene de `package.json` (`4.13.3`). No se cambia solo
+por sincronizar una rama o actualizar el piloto. No se declara certificación ISO,
+conformidad WCAG completa ni ausencia de vulnerabilidades.
 
-`docs/migracion/` conserva decisiones y evidencias por hito. Los informes
-anteriores son historicos: el estado de cierre vigente se consulta en
-`docs/migracion/12-auditoria-final.md`. No confundir un build correcto con
-autorizacion de despliegue ni con certificacion de accesibilidad.
-
-## Criterio editorial
-
-El contenido debe mantenerse alineado con las politicas de Chilete DevPath: autoria clara, uso responsable de IA, publicacion segura y bienestar en el aprendizaje tecnico.
+El contenido mantiene autoría identificada, instrucciones directas y límites
+explícitos. Los materiales educativos se distinguen de las evidencias de proyectos.
 
 ## Autor
 
-Adrian Pisco - Chilete DevPath.
+Adrian Pisco · Chilete DevPath.

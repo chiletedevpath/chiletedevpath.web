@@ -152,13 +152,6 @@ const key = import.meta.env.PUBLIC_PLATFORM_PUBLISHABLE_KEY || "";
             <a href="/ruta/">Continuar sin cuenta →</a>
           </div>
           <p class="access-intro">Piloto para invitados. El registro público permanece cerrado.</p>
-          {import.meta.env.DEV && (
-            <nav class="access-previews" aria-label="Vistas previas locales">
-              <span>Revisar interfaces</span>
-              <a href="/acceso/vista/estudiante/">Estudiante ↗</a>
-              <a href="/acceso/vista/propietario/">Administración ↗</a>
-            </nav>
-          )}
         </div>
         <section id="access-session" hidden aria-labelledby="session-title">
           <h2 id="session-title">Tu sesión</h2>

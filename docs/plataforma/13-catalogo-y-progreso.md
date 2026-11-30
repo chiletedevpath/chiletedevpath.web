@@ -4,7 +4,7 @@
 
 El catálogo deriva rutas, módulos y acceso de `src/data/ruta.js`. No reemplaza el currículo de aprendizaje ni convierte carpetas o enlaces de GitHub en actividades ejecutables.
 
-Cada actividad tiene ID estable, módulo, versión y destino. El catálogo incorpora entrada/proceso/salida, decisiones, Variables y los temas fuente de consola y tipos. Fundamentos, Variables y consola tienen persistencia habilitada en pruebas. Decisiones no guarda progreso. El tema de tipos declara contrato preparado, pero no importado remotamente. Las actividades autenticadas conservan el destino local /acceso/ sin fabricar una página inglesa inexistente. Los paquetes fuente declaran contenido original solo en español. Las traducciones de metadatos conservan la misma identidad.
+Cada actividad tiene ID estable, módulo, versión y destino. El catálogo incorpora entrada/proceso/salida, decisiones, Variables y los temas fuente de consola y tipos. Fundamentos, Variables, consola y tipos tienen persistencia habilitada en pruebas; ambos paquetes fuente están importados. Decisiones no guarda progreso. Las actividades autenticadas usan `/acceso/`, en desarrollo y en el piloto alojado, sin fabricar una página inglesa inexistente. Los paquetes fuente declaran contenido original solo en español. Las traducciones de metadatos conservan la misma identidad. La publicación y aceptación se registran en [18](18-salida-piloto.md).
 
 ## Acceso
 

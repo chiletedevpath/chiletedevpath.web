@@ -57,30 +57,15 @@ test("registro valida y solicita confirmación solo al proyecto de pruebas", asy
   await expect(page).toHaveURL(/\/ruta\/$/);
 });
 
-test("espacio local permite perfil, navegación y administración sin tocar cuentas", async ({
-  page,
-}) => {
-  const remote = [];
-  page.on("request", (request) => {
-    if (request.url().includes("supabase.co")) remote.push(request.url());
-  });
-  await page.goto("/acceso/vista/estudiante/");
-  await expect(page.locator('[data-view="admin"]')).toHaveCount(0);
-  await page.locator('[data-view="profile"]').click();
-  await page.locator("#preview-name").fill("Sam");
-  await page.locator("#preview-profile button").click();
-  await page.locator('[data-view="learning"]').click();
-  await expect(page.locator("[data-preview-name]")).toHaveText("Sam");
-  await page.goto("/acceso/vista/propietario/");
-  await page.locator('[data-view="admin"]').click();
-  await page.locator("#preview-student-search").fill("Lucía");
-  await expect(page.locator("[data-student]:visible")).toHaveCount(1);
-  await page.locator("[data-student]:visible button").click();
-  await expect(page.locator("#preview-admin-status")).toContainText(
-    "No se modificó ninguna cuenta real",
-  );
-  await expect(page.locator("#preview-action-log")).toContainText("Lucía");
-  expect(remote).toEqual([]);
+test("las maquetas retiradas no se sirven durante desarrollo", async ({ page }) => {
+  for (const path of [
+    "/acceso/diseno/",
+    "/acceso/vista/estudiante/",
+    "/acceso/vista/propietario/",
+  ]) {
+    const response = await page.goto(path);
+    expect(response.status()).toBe(404);
+  }
 });
 
 test("interfaces locales en móvil, escritorio y ambos temas", async ({ page }) => {
@@ -88,13 +73,10 @@ test("interfaces locales en móvil, escritorio y ambos temas", async ({ page }) 
   for (const [name, path] of [
     ["acceso", "/acceso/"],
     ["registro", "/acceso/?modo=registro"],
-    ["estudiante", "/acceso/vista/estudiante/"],
-    ["propietario", "/acceso/vista/propietario/"],
   ]) {
     for (const width of [1440, 390, 320]) {
       await page.setViewportSize({ width, height: 1000 });
       await page.goto(path);
-      if (name === "propietario") await page.locator('[data-view="admin"]').click();
       for (const theme of ["light", "dark"]) {
         await page.evaluate((theme) => {
           document.documentElement.dataset.theme = theme;

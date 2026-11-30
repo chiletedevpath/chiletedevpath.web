@@ -28,7 +28,7 @@ autenticación. EmailJS permanece como servicio de contacto, fuera de este flujo
 
 No incluye certificación, un SGSI completo, evaluación legal, publicación de
 cuentas, recuperación de MFA perdido, aplicaciones móviles ni administración
-general de estudiantes en producción. El piloto incorpora un panel local descrito
+general de estudiantes en producción. El piloto incorpora un panel descrito
 en CDP-PLAT-07, con migración aplicada y prueba confirmada por el propietario. El entorno alojado usa una rama llamada `main PRODUCTION`
 en el proveedor, pero el proyecto acordado es de pruebas; no es el despliegue web.
 

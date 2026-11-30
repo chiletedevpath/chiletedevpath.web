@@ -59,6 +59,45 @@ cuentan con la evidencia remota anterior.
 
 ## Alcance congelado
 
+### Mantenimiento de código y archivos
+
+La revisión del 30/11/2026 inventarió 331 archivos versionados y comprobó los
+destinos locales de enlaces en 38 documentos Markdown. Se retiraron doce archivos
+obsoletos: las dos rutas de maquetas, su componente, dos scripts, dos hojas de
+estilo y una prueba exclusiva de maqueta; además, tres componentes sin consumidores
+y la hoja de criterios sustituida por la composición editorial. El panel real,
+sus pruebas de permisos y la comprobación de 404 para las rutas retiradas permanecen.
+
+El README y los registros de catálogo y temas se actualizaron para no describir
+como local o pendiente lo que ya está importado, alojado y aceptado. Los documentos
+históricos se conservan identificados como tales. No se eliminaron imágenes con
+rutas dinámicas, migraciones, pruebas SQL, credenciales ni paquetes privados de
+importación. La caché npm local antigua y `debug.log` se retiraron como artefactos
+regenerables; no eran parte del repositorio remoto.
+
+Las pruebas de plataforma usan por defecto el puerto 4401, coherente con el alta
+restringida. La comprobación de entrega genera el build público antes de sus
+pruebas y también comprueba el artefacto del piloto sin desplegarlo. El formateador
+cubre ahora sus dos configuraciones omitidas y se excluyen los artefactos generados.
+Git ignora las variantes `.env*` salvo `.env.example`.
+
+Astro pasó de la versión resuelta 7.3.8 a 7.4.13 para retirar los avisos de
+dependencias reportados por npm. La web es estática y no usa el adaptador Node
+afectado por el aviso del endpoint de imágenes; no se afirma una explotación
+observada. La actualización conserva los mismos destinos y contratos. El control
+de dependencias se incorpora a CI y a las comprobaciones de entrega, con bloqueo
+de alertas moderadas o superiores. No se ejecutó un upgrade general de bibliotecas
+ni se publicó esta limpieza.
+
+Comprobaciones posteriores: 36 pruebas de navegador públicas y 57 de plataforma;
+31 unitarias de plataforma, 12 del Worker, cinco del cliente de contacto y cinco
+de PWA; suite SQL aislada con restauración; datos, tipos, tamaño de módulos y
+formato. El build público genera 36 páginas y el del piloto 40. El dry-run del
+piloto pasó. `npm audit` no reportó vulnerabilidades después de actualizar Astro.
+Se conservaron los archivos de configuración privados y los paquetes locales.
+Estas comprobaciones no son una prueba de penetración ni validan cambios remotos:
+el mantenimiento sigue sin desplegarse.
+
 ### Reorganización visual local posterior a la aceptación
 
 El propietario solicitó corregir la distribución antes de sincronizar el código.

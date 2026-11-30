@@ -17,6 +17,8 @@ test("acceso local no se publica ni se indexa", async ({ page }) => {
     false,
   );
   expect(sitemap).not.toContain("/acceso/confirmacion/");
+  expect(existsSync(new URL("../dist/acceso/diseno/index.html", import.meta.url))).toBe(false);
+  expect((await page.goto("/acceso/diseno/")).status()).toBe(404);
   expect((await page.goto("/acceso/confirmacion/")).status()).toBe(404);
   const response = await page.goto("/acceso/");
   expect(response.status()).toBe(404);

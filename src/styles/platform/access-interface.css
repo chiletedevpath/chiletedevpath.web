@@ -103,17 +103,9 @@
   margin-top: 24px;
   border-top: 1px solid var(--tema-borde);
 }
-.access-guest span,
-.access-previews {
+.access-guest span {
   font-size: 14px;
   color: var(--tema-texto-suave);
-}
-.access-previews {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 22px;
-  border-top: 1px solid var(--tema-borde);
-  padding-top: 20px;
 }
 .access .access-preview-button {
   display: block;

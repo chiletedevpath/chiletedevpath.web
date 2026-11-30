@@ -1,5 +1,14 @@
 # Interfaces locales de cuentas
 
+## Registro histórico
+
+Las maquetas descritas en este documento fueron sustituidas por el panel real y
+retiradas del código en la limpieza del 30/11/2026. `/acceso/diseno/` y
+`/acceso/vista/*` ya no son rutas vigentes, tampoco durante desarrollo. Se
+conservan estas decisiones como antecedente; para el estado actual consultar
+[Salida del piloto](18-salida-piloto.md). Las pruebas de sesión, perfil y
+administración del panel real permanecen en `tests/platform/`.
+
 Revisión: 28/11/2026. Diseño separado del acceso real. Sin publicación del registro.
 
 | Pantalla | Dirección local |
