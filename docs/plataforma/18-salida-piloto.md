@@ -2,6 +2,19 @@
 
 ## Estado del 30 de noviembre de 2026
 
+Actualización del diseño aprobada y desplegada. Código de referencia:
+`8775c2f9f5e1d61e5e17631826851fc7cd28f59c` en `entrega/piloto-acceso`.
+Versión de Cloudflare: `65d04d25-be20-4408-8997-d206d36e4f45`.
+El SHA remoto de `main` se mantuvo en `f30fbd40ee46e59932f816d66a70e240553c3eed`;
+no se integró la rama de entrega ni se ejecutó su publicación por GitHub Pages.
+
+Después de actualizar, el acceso respondió HTTPS 200 con las cabeceras privadas
+previstas y las vistas internas siguieron en 404. Chromium comprobó el acceso en
+1440, 390 y 320 píxeles: título corregido, navegación de Materiales presente en
+el documento, sin errores JavaScript ni desbordamiento horizontal. Esta comprobación
+no inició sesión; la aceptación funcional anterior y las pruebas locales simuladas
+del nuevo panel siguen registradas por separado. La web principal respondió 200.
+
 Piloto desplegado en `https://piloto.chiletedevpath.com/acceso/` mediante el Worker
 independiente `chiletedevpath-piloto`. La web principal responde HTTP 200 y no se
 ha modificado su despliegue. El piloto sigue usando Supabase de pruebas y la
