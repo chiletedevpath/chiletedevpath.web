@@ -29,7 +29,8 @@ por el agente ni como revisión independiente.
 Entrega del piloto restringido aceptada dentro de este alcance. No se ha validado
 eliminación real ni recuperación de MFA en esta publicación. No se autoriza por
 esta aceptación el registro abierto, la migración a producción general ni cambiar
-la visibilidad de los materiales en GitHub. El push de código no se ha realizado.
+la visibilidad de los materiales en GitHub. La sincronización del código se
+mantiene en una rama de entrega, separada de `main` y su despliegue de producción.
 
 Las secciones siguientes conservan la preparación y sus criterios; los requisitos
 de DNS/TLS, hosting y CORS indicados como pendientes durante la preparación ya
@@ -46,9 +47,26 @@ en móvil. MFA y permisos quedan en Seguridad. La eliminación está cerrada por
 defecto y su confirmación conserva el flujo existente, con acción destructiva
 diferenciada. No cambian contratos, políticas RLS, registro ni datos remotos.
 
-Esta iteración se revisa localmente. La aceptación anterior corresponde al piloto
-funcional ya alojado y no equivale a aprobar este nuevo diseño. No se publica ni
-se hace push del rediseño antes de la revisión del propietario.
+El propietario revisó la iteración local y confirmó la mejora del diseño. También
+se simplificó la redacción del acceso y del panel, manteniendo los avisos de
+seguridad y las restricciones del piloto.
+
+### Sincronización sin despliegue de producción
+
+La revisión encontró 27 commits locales respecto de `origin/main`, sin commits
+remotos adicionales, y cambios en 194 archivos. El lote incluye páginas públicas,
+no solo la plataforma. El workflow de GitHub Pages se ejecuta con cada push a
+`main`; por tanto, sincronizar directamente allí también publicaría esos cambios.
+
+La rama de entrega es `entrega/piloto-acceso`. Su push no coincide con el disparador
+del workflow actual. La integración a `main` y la publicación de la web principal
+requieren una revisión separada. La actualización del piloto se realiza con
+`npm run build:pilot` y `npm run pilot:deploy`, exclusivamente sobre el Worker y
+subdominio del piloto. No se abre el registro ni se migran datos a producción.
+
+La revisión básica de archivos versionados encontró solo `.env.example`, no los
+archivos de entorno locales, paquetes privados, compilados ni capturas de pruebas.
+Esto no sustituye una auditoría completa de secretos o del historial.
 
 Validación local: 30 pruebas de navegador de acceso, MFA, perfil, progreso,
 materiales y eliminación simulada; 31 unitarias; tipos, datos y build del piloto.
