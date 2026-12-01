@@ -1,5 +1,24 @@
 # Salida del piloto alojado
 
+## Mantenimiento publicado: 01/12/2026
+
+Los commits de mantenimiento `1e7296f` y `ec92c6d` se sincronizaron en
+`entrega/piloto-acceso`. El piloto se reconstruyó con Astro 7.4.13 y se desplegó
+en el Worker independiente. Versión de Cloudflare:
+`359e9bd3-c864-444e-8865-9e0c3e8450c3`.
+
+La comprobación posterior confirmó HTTP 200 en acceso y los tres retornos de
+correo, `no-store` y exclusión de indexación; las tres rutas de maquetas retiradas
+respondieron 404. Chromium cargó el login en 1440, 390 y 320 píxeles sin errores
+JavaScript, desbordamiento horizontal ni enlaces a las maquetas. Los preflight
+de las dos funciones de Supabase conservaron el origen HTTPS exacto del piloto.
+No se iniciaron sesiones ni se enviaron formularios durante esta comprobación.
+
+El control de dependencias reportó cero vulnerabilidades. `main` conserva el SHA
+`f30fbd40ee46e59932f816d66a70e240553c3eed` y la web principal respondió HTTP 200.
+No se modificaron Supabase, registro, cuentas ni el despliegue de producción.
+Las verificaciones y aceptaciones del 30/11 se conservan como antecedentes.
+
 ## Estado del 30 de noviembre de 2026
 
 Actualización del diseño aprobada y desplegada. Código de referencia:
@@ -87,7 +106,8 @@ afectado por el aviso del endpoint de imágenes; no se afirma una explotación
 observada. La actualización conserva los mismos destinos y contratos. El control
 de dependencias se incorpora a CI y a las comprobaciones de entrega, con bloqueo
 de alertas moderadas o superiores. No se ejecutó un upgrade general de bibliotecas
-ni se publicó esta limpieza.
+ni se publicó la limpieza durante la auditoría. Su despliegue posterior se registra
+en el estado del 01/12 al inicio de este documento.
 
 Comprobaciones posteriores: 36 pruebas de navegador públicas y 57 de plataforma;
 31 unitarias de plataforma, 12 del Worker, cinco del cliente de contacto y cinco
@@ -96,7 +116,8 @@ formato. El build público genera 36 páginas y el del piloto 40. El dry-run del
 piloto pasó. `npm audit` no reportó vulnerabilidades después de actualizar Astro.
 Se conservaron los archivos de configuración privados y los paquetes locales.
 Estas comprobaciones no son una prueba de penetración ni validan cambios remotos:
-el mantenimiento sigue sin desplegarse.
+durante la auditoría no se desplegó el mantenimiento. La comprobación alojada
+posterior está registrada por separado al inicio del documento.
 
 ### Reorganización visual local posterior a la aceptación
 
