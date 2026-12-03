@@ -1,5 +1,33 @@
 # Salida del piloto alojado
 
+## Acceso superpuesto: 03/12/2026
+
+En el piloto, los enlaces al acceso abren un diálogo nativo sobre la página actual.
+El formulario real se reutiliza en un iframe del mismo origen; no se duplica Auth,
+MFA ni registro. La URL principal, el módulo seleccionado y la posición de lectura
+se conservan. Sin JavaScript, los enlaces mantienen su destino `/acceso/`.
+
+El diálogo permite cerrar desde el botón, Escape dentro o fuera del formulario y
+«Continuar sin cuenta». Devuelve el foco al enlace original y descarga el documento
+del iframe al cerrar. Cerrar no invoca una revocación remota de sesión; el opt-in
+de sesión de pestaña conserva su política existente. Tras autenticarse, el espacio
+se muestra en el diálogo ampliado; una actividad solicitada se abre después de que
+el cliente personal esté listo. Los módulos sin contenido siguen indicándolo.
+
+Los mensajes entre ventanas contienen solo estado visual, cierre o retorno de foco,
+nunca credenciales ni tokens. El padre valida origen y ventana emisora. La protección
+de encuadre cambia de DENY a SAMEORIGIN junto con CSP `frame-ancestors 'self'`, para
+permitir esta presentación únicamente dentro del mismo sitio. RLS, validación de
+sesión y `no-store` no cambian. El diálogo no se renderiza en la compilación pública.
+La comprobación al volver a la pestaña se transmite desde la ventana principal;
+enfocar un campo del iframe no se confunde con regresar a la pestaña.
+
+Verificación previa: 32 pruebas unitarias, 39 de plataforma enfocadas y ocho de
+regresión pública aprobadas. Se probaron login y MFA simulados, restauración,
+cierre de sesión, revocación, avance, registro, foco, Escape y ambos temas en
+1440, 390 y 320 píxeles. Formato y tamaño de módulos conformes; las compilaciones
+pública y del piloto finalizaron correctamente. No se enviaron credenciales reales.
+
 ## Publicación de Mi camino: 03/12/2026
 
 Se publicó el commit `2a2e588` en el Worker `chiletedevpath-piloto`, exclusivamente

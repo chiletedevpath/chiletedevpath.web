@@ -4,7 +4,7 @@ test("el encabezado ofrece acceso y el hero conserva las rutas sin cuenta", asyn
   await page.goto("/");
   await expect(page.locator("[data-home-account]")).toHaveCount(0);
   await page.locator("header [data-account-entry]").click();
-  await expect(page.locator("#access-login")).toBeVisible();
+  await expect(page.frameLocator("[data-access-frame]").locator("#access-login")).toBeVisible();
   await page.goto("/");
   await page.locator(".home-hero .boton-principal").click();
   await expect(page).toHaveURL(/\/#rutas$/);
@@ -46,9 +46,14 @@ for (const lang of ["es", "en"]) {
         await expect(item.locator('a[href*="github.com"]')).toHaveCount(0);
       }
       await restricted.first().locator("..").locator('a[href^="/acceso/"]').click();
-      await expect(page.locator("#access-login")).toBeVisible();
-      await expect(page.locator("#workspace-context")).toBeVisible();
-      await expect(page).toHaveURL(/\/acceso\/\?modulo=/);
+      const frame = page.frameLocator("[data-access-frame]");
+      await expect(frame.locator("#access-login")).toBeVisible();
+      await expect(frame.locator("#workspace-context")).toBeVisible();
+      await expect(page).toHaveURL(new RegExp(`/ruta/${route}/$`));
+      await expect(page.locator("[data-access-frame]")).toHaveAttribute(
+        "src",
+        /\/acceso\/\?modulo=/,
+      );
     });
   }
 }

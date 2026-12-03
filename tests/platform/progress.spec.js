@@ -175,6 +175,7 @@ async function login(page, email = "a@example.invalid") {
   await page.locator("#access-verify button").click();
   await expect(page.locator("#learning-personal")).toBeVisible();
   await expect(page.locator("#learning-save-status")).not.toContainText("Consultando");
+  await expect(page.locator("#access-logout")).toBeEnabled();
 }
 
 async function showMaterials(page, topic = "programming-variables") {
@@ -317,6 +318,34 @@ test("recorrido de estudio conecta modulo, temas, practica y contrato de avance"
   ]);
   await expect(page.locator("[data-study-meter]")).toBeHidden();
   await expect(page.locator("[data-study-summary]")).toHaveText("Avance pendiente de consulta.");
+});
+
+test("login y MFA superpuestos abren el módulo sin cambiar la página del catálogo", async ({
+  page,
+}) => {
+  await mockBackend(page);
+  await page.goto("/ruta/software/");
+  await page.locator('a[href="/acceso/?modulo=programacion-basica"]').first().click();
+  const frame = page.frameLocator("[data-access-frame]");
+  await login(frame);
+  await expect(page.locator("[data-access-overlay]")).toHaveAttribute("data-connected", "true");
+  await expect(frame.locator("#study-module-heading")).toHaveText("Programación básica");
+  await expect(page).toHaveURL(/\/ruta\/software\/$/);
+  await page.locator("[data-access-close]").click();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
+});
+
+test("volver a la pestaña revoca también el acceso superpuesto", async ({ page }) => {
+  await mockBackend(page, { refreshError: { status: 400, code: "refresh_token_not_found" } });
+  await page.goto("/ruta/software/");
+  await page.locator('a[href="/acceso/?modulo=programacion-basica"]').first().click();
+  const account = page.frameLocator("[data-access-frame]");
+  await login(account);
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(account.locator("#access-status")).toContainText("ya no puede renovarse");
+  await expect(account.locator("#access-login")).toBeVisible();
+  await expect(account.locator("html")).toHaveAttribute("data-access-embedded", "true");
+  await expect(page).toHaveURL(/\/ruta\/software\/$/);
 });
 
 test("el modulo no inventa avance cuando falla la consulta", async ({ page }) => {
@@ -958,13 +987,11 @@ test("opt-in conserva sesión al navegar y salir la retira", async ({ page }) =>
   await expect(page.locator("#profile-name")).toHaveValue("Estudiante A");
   await page.goto("/ruta/");
   await page.locator("[data-account-entry]").click();
-  await expect(page.locator("#profile-name")).toHaveValue("Estudiante A");
-  await expect(page.locator("#access-login")).toBeHidden();
-  await Promise.all([
-    page.waitForEvent("domcontentloaded"),
-    page.locator("#access-logout").click(),
-  ]);
-  await expect(page.locator("#access-login")).toBeVisible();
+  const account = page.frameLocator("[data-access-frame]");
+  await expect(account.locator("#profile-name")).toHaveValue("Estudiante A");
+  await expect(account.locator("#access-login")).toBeHidden();
+  await account.locator("#access-logout").click();
+  await expect(account.locator("#access-login")).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem("cdp-pilot-tab-session"))).toBeNull();
 });
 
@@ -974,9 +1001,10 @@ test("práctica pública enlaza al espacio y volver conserva el trabajo en memor
   await mockBackend(page);
   await page.goto("/ruta/software/fundamentos/entrada-proceso-salida/");
   await page.getByRole("link", { name: "Entrar a mi aprendizaje" }).click();
-  await expect(page.locator("#workspace-context")).toContainText("Fundamentos");
-  await login(page);
-  await expect(page.locator("#workspace-owner-link")).toBeHidden();
+  const account = page.frameLocator("[data-access-frame]");
+  await expect(account.locator("#workspace-context")).toContainText("Fundamentos");
+  await login(account);
+  await expect(account.locator("#workspace-owner-link")).toBeHidden();
   for (const width of [1440, 320]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -984,17 +1012,17 @@ test("práctica pública enlaza al espacio y volver conserva el trabajo en memor
     );
     await page.screenshot({ path: `test-results-auth/workspace-${width}.png`, fullPage: true });
   }
-  await page.getByRole("link", { name: "Aprendizaje", exact: true }).click();
-  await expect(page.locator("#learning-personal h2:visible").first()).toBeFocused();
-  await page.locator("#learning-open").click();
-  await page.locator("#grade-1").fill("16");
-  await page.locator("#workspace-back").click();
-  await expect(page.locator("#access-practice")).toBeHidden();
-  await expect(page.locator("#learning-personal h2:visible").first()).toBeFocused();
-  await page.locator("#learning-open").click();
-  await expect(page.locator("#grade-1")).toHaveValue("16");
-  await page.locator("#learning-save").click();
-  await expect(page.locator("#learning-inline-status")).toContainText("Guardado confirmado");
+  await account.getByRole("link", { name: "Aprendizaje", exact: true }).click();
+  await expect(account.locator("#learning-personal h2:visible").first()).toBeFocused();
+  await account.locator("#learning-open").click();
+  await account.locator("#grade-1").fill("16");
+  await account.locator("#workspace-back").click();
+  await expect(account.locator("#access-practice")).toBeHidden();
+  await expect(account.locator("#learning-personal h2:visible").first()).toBeFocused();
+  await account.locator("#learning-open").click();
+  await expect(account.locator("#grade-1")).toHaveValue("16");
+  await account.locator("#learning-save").click();
+  await expect(account.locator("#learning-inline-status")).toContainText("Guardado confirmado");
 });
 
 test("volver al foco comprueba revocación sin pulsar el botón", async ({ page }) => {

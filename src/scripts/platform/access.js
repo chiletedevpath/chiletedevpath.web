@@ -7,6 +7,7 @@ import { checkSession } from "./session-check.js";
 import { initOwnerPanel } from "./owner-panel.js";
 import { initAccountDeletion } from "./account-deletion.js";
 import { createTabSession } from "./tab-session.js";
+import { accessResetPath } from "./access-embedded.js";
 import { platformOriginAllowed } from "../../data/platform-environment.js";
 
 export async function initAccess(root) {
@@ -61,11 +62,12 @@ export async function initAccess(root) {
   const deletion = initAccountDeletion(client, root, async () => {
     await client.auth.signOut({ scope: "local" });
     clearPrivate();
-    location.replace("/acceso/");
+    location.replace(accessResetPath());
   });
   const activatePersonal = async () => {
     await Promise.all([profile.activate(), learning.activate(), content.activate()]);
     await deletion.activate();
+    root.dispatchEvent(new CustomEvent("learning:personal-ready"));
   };
   let factorId = null;
   let pendingFactor = null;
@@ -79,7 +81,7 @@ export async function initAccess(root) {
         tabSession.clear();
         clearPrivate();
         client.auth.stopAutoRefresh();
-        location.replace("/acceso/?expired=1");
+        location.replace(accessResetPath(true));
       }, tabSession.remaining);
   };
   const authButtons = () =>
@@ -284,7 +286,7 @@ export async function initAccess(root) {
         tabSession.clear();
         clearTimeout(expiryTimer);
         clearPrivate();
-        location.replace("/acceso/");
+        location.replace(accessResetPath());
       }
     }),
   );
@@ -301,7 +303,7 @@ export async function initAccess(root) {
         clearPrivate();
         client.auth.stopAutoRefresh();
         // Reload destroys the in-memory client even if remote logout is unavailable.
-        location.replace("/acceso/?expired=1");
+        location.replace(accessResetPath(true));
         return;
       }
       status(
@@ -323,7 +325,10 @@ export async function initAccess(root) {
     run(verifySession(), false);
   };
   document.addEventListener("visibilitychange", checkOnReturn);
-  window.addEventListener("focus", checkOnReturn);
+  window.addEventListener("focus", () => {
+    if (window.parent === window) checkOnReturn();
+  });
+  root.addEventListener("learning:check-session", checkOnReturn);
   window.addEventListener("online", checkOnReturn);
   window.addEventListener("pagehide", () => {
     clearTimeout(expiryTimer);

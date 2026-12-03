@@ -21,4 +21,6 @@ test("pilot HTTP rules prohibit indexing and account-page caching", () => {
     assert.ok(rules.includes(`${path}\n  Cache-Control: private, no-store, max-age=0`));
   assert.match(rules, /X-Content-Type-Options: nosniff/);
   assert.match(rules, /Referrer-Policy: no-referrer/);
+  assert.match(rules, /X-Frame-Options: SAMEORIGIN/);
+  assert.match(rules, /Content-Security-Policy: frame-ancestors 'self'/);
 });

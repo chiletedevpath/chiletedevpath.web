@@ -1,0 +1,38 @@
+html[data-access-embedded] .connected-access,
+html[data-access-embedded] .connected-access:has(#access-login:not([hidden])) {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+html[data-access-embedded] .connected-access > .access-brand-row,
+html[data-access-embedded] .connected-access > .access-welcome {
+  display: none;
+}
+html[data-access-embedded] .connected-access > .access-entry {
+  width: 100%;
+  padding: 24px;
+  margin: 0;
+}
+html[data-access-embedded] #access-status,
+html[data-access-embedded] #workspace-context {
+  margin: 0;
+  padding: 12px 24px;
+  font-size: 14px;
+}
+html[data-access-embedded] #access-verified {
+  min-height: 100%;
+}
+html[data-access-embedded]:not([data-access-ready]) .access-entry {
+  visibility: hidden;
+}
+@media (max-width: 700px) {
+  html[data-access-embedded] .connected-access > .access-entry {
+    padding: 20px 16px;
+  }
+  html[data-access-embedded] #access-status,
+  html[data-access-embedded] #workspace-context {
+    padding: 10px 16px;
+  }
+}

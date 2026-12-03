@@ -4,8 +4,8 @@ test("navegación local permite entrar desde inicio ES y EN", async ({ page }) =
   for (const path of ["/", "/en/"]) {
     await page.goto(path);
     await page.locator("[data-account-entry]").click();
-    await expect(page).toHaveURL(/\/acceso\/$/);
-    await expect(page.locator("#access-login")).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await expect(page.frameLocator("[data-access-frame]").locator("#access-login")).toBeVisible();
   }
 });
 

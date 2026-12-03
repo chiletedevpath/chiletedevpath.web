@@ -14,6 +14,7 @@ import "../../styles/platform/workspace-polish.css";
 import AccountLearningOverview from "../../components/AccountLearningOverview.astro";
 import AccountProtectedPractice from "../../components/AccountProtectedPractice.astro";
 import "../../styles/platform/workspace-layout.css";
+import "../../styles/platform/access-embedded.css";
 import { platformEnabled } from "../../data/platform-environment.js";
 export function getStaticPaths() {
   return platformEnabled(import.meta.env) ? [{ params: { path: undefined } }] : [];
@@ -29,6 +30,16 @@ const key = import.meta.env.PUBLIC_PLATFORM_PUBLISHABLE_KEY || "";
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow, noarchive" />
     <meta name="referrer" content="no-referrer" />
+    <script is:inline>
+      if (
+        window.parent !== window &&
+        new URLSearchParams(location.search).get("interfaz") === "superpuesta"
+      ) {
+        document.documentElement.dataset.accessEmbedded = "true";
+        const theme = new URLSearchParams(location.search).get("tema");
+        if (["light", "dark"].includes(theme)) document.documentElement.dataset.theme = theme;
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -355,11 +366,14 @@ const key = import.meta.env.PUBLIC_PLATFORM_PUBLISHABLE_KEY || "";
       import { initAccess } from "../../scripts/platform/access.js";
       import { initWorkspace } from "../../scripts/platform/workspace.js";
       import { initAccessInterface } from "../../scripts/platform/access-interface.js";
+      import { initEmbeddedAccess } from "../../scripts/platform/access-embedded.js";
       const root = document.querySelector("[data-platform-access]");
       if (root) {
         initWorkspace(root);
         initAccessInterface(root);
+        initEmbeddedAccess(root);
         initAccess(root);
+        document.documentElement.dataset.accessReady = "true";
       }
     </script>
   </body>

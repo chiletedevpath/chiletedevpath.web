@@ -108,6 +108,15 @@ export function initWorkspace(root) {
     });
     focusSection(target);
   };
+  root.addEventListener("learning:open-requested", () => {
+    if (!requestedTopic) return;
+    selectTopic(requestedTopic.id);
+    navigate("workspace-materials");
+    const open = root.querySelector(
+      `[data-topic-panel="${requestedTopic.id}"] [data-console-open]`,
+    );
+    if (open && !open.disabled) open.click();
+  });
   root.addEventListener(
     "click",
     (event) => {
