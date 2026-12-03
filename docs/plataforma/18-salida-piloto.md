@@ -28,6 +28,15 @@ cierre de sesión, revocación, avance, registro, foco, Escape y ambos temas en
 1440, 390 y 320 píxeles. Formato y tamaño de módulos conformes; las compilaciones
 pública y del piloto finalizaron correctamente. No se enviaron credenciales reales.
 
+Publicado el commit `318d9f9` únicamente en el piloto. Versión de Cloudflare:
+`a99e1a2c-05d1-4867-8ec3-a1a01245d491`. La comprobación HTTPS y con Chromium
+confirmó el formulario real dentro del diálogo, URL principal conservada, cierre
+y ausencia de desbordamiento en 1440, 390 y 320 píxeles, sin errores JavaScript.
+Se revisó la captura móvil. Las cabeceras remotas devuelven SAMEORIGIN,
+`frame-ancestors 'self'` y `private, no-store`. No se iniciaron sesiones reales.
+La web principal respondió 200 y `main` mantuvo
+`f30fbd40ee46e59932f816d66a70e240553c3eed`; no hubo push ni integración.
+
 ## Publicación de Mi camino: 03/12/2026
 
 Se publicó el commit `2a2e588` en el Worker `chiletedevpath-piloto`, exclusivamente
