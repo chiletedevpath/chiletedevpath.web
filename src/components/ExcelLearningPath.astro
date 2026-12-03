@@ -1,6 +1,9 @@
 ---
 import ModuleAccessLabel from "./ModuleAccessLabel.astro";
 import AccessPolicyNote from "./AccessPolicyNote.astro";
+import { platformEnabled } from "../data/platform-environment.js";
+import { getModuleDestination } from "../data/module-pages.js";
+const accountEnabled = platformEnabled(import.meta.env);
 import { getLearningPaths } from "../data/ruta.js";
 import { excelPractices, getExcelPracticeUrl } from "../data/excel-practices.js";
 import "../styles/pages/aprendizaje-detalle.css";
@@ -97,15 +100,21 @@ const source = "https://github.com/chiletedevpath/aprendizaje/tree/main/excel-y-
                   <p>{module.description}</p>
                   <ModuleAccessLabel access={module.access} lang={lang} />
                   <div class="learning-practice-links">
-                    {excelPractices[module.id].map((file) => (
-                      <a
-                        href={getExcelPracticeUrl(module, file)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {file} ↗
+                    {accountEnabled && module.access === "account" ? (
+                      <a href={getModuleDestination(module, lang, true)}>
+                        {label("Acceder con mi cuenta", "Sign in to access")} →
                       </a>
-                    ))}
+                    ) : (
+                      excelPractices[module.id].map((file) => (
+                        <a
+                          href={getExcelPracticeUrl(module, file)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {file} ↗
+                        </a>
+                      ))
+                    )}
                   </div>
                 </li>
               ))}

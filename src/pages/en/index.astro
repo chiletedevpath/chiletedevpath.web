@@ -2,7 +2,6 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Hero from "../../components/Hero.astro";
 import HomeEditorial from "../../components/HomeEditorial.astro";
-import HomeAccountEntry from "../../components/HomeAccountEntry.astro";
 import "../../styles/pages/inicio.css";
 import "../../styles/pages/composiciones.css";
 import { getTechnologyRoutes } from "../../data/ruta.js";
@@ -23,6 +22,5 @@ const technologyRoutes = getTechnologyRoutes("en");
     secondaryLabel="View projects"
     technologyRoutes={technologyRoutes}
   />
-  <HomeAccountEntry lang="en" />
   <HomeEditorial lang="en" />
 </BaseLayout>

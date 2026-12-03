@@ -2,7 +2,9 @@
 import { getLearningPaths } from "../data/ruta.js";
 import ModuleAccessLabel from "./ModuleAccessLabel.astro";
 import AccessPolicyNote from "./AccessPolicyNote.astro";
-import { getModulePage } from "../data/module-pages.js";
+import { getModulePage, getModuleDestination } from "../data/module-pages.js";
+import { platformEnabled } from "../data/platform-environment.js";
+const accountEnabled = platformEnabled(import.meta.env);
 import {
   fundamentalBlocks,
   fundamentalExercises,
@@ -170,8 +172,13 @@ const label = (es, english) => (en ? english : es);
                 {stage.modules.map((module) => (
                   <li>
                     <a
-                      href={getModulePage(module.id, lang) || module.href}
-                      target={getModulePage(module.id, lang) ? undefined : "_blank"}
+                      href={getModuleDestination(module, lang, accountEnabled)}
+                      target={
+                        getModulePage(module.id, lang) ||
+                        (accountEnabled && module.access === "account")
+                          ? undefined
+                          : "_blank"
+                      }
                       rel={getModulePage(module.id, lang) ? undefined : "noopener noreferrer"}
                     >
                       <span>

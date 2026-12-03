@@ -1,4 +1,6 @@
 ---
+import { platformEnabled } from "../data/platform-environment.js";
+const accountEnabled = platformEnabled(import.meta.env);
 const { navItems = [], moreItems = [], languages = [], currentPath = "/" } = Astro.props;
 
 const normalizePath = (path) => (path === "/index.html" ? "/" : path);
@@ -50,6 +52,7 @@ const labels = isEnglish
   class="navegacion contenedor"
   aria-label={labels.navigation}
   data-header-nav
+  data-account-enabled={accountEnabled ? "true" : undefined}
   data-label-open-menu={labels.openMenu}
   data-label-close-menu={labels.closeMenu}
   data-label-open-more={labels.openMore}
@@ -83,13 +86,6 @@ const labels = isEnglish
       );
     })}
 
-    {import.meta.env.DEV && (
-      <li>
-        <a href="/acceso/" data-nav-link data-account-entry>
-          {isEnglish ? "My learning (ES pilot)" : "Mi aprendizaje"}
-        </a>
-      </li>
-    )}
     {moreItems.length > 0 && (
       <li class="menu-grupo" data-more-group>
         <button
@@ -127,6 +123,19 @@ const labels = isEnglish
       </li>
     )}
   </ul>
+
+  {accountEnabled && (
+    <a
+      class="nav-account"
+      href="/acceso/"
+      data-account-entry
+      data-nav-link
+      aria-label={isEnglish ? "My classroom: sign in (Spanish)" : "Mi aula: iniciar sesión"}
+    >
+      {isEnglish ? "My classroom" : "Mi aula"}
+      <span aria-hidden="true">→</span>
+    </a>
+  )}
 
   <div class="nav-acciones">
     <div class="idioma-control" aria-label={labels.language}>

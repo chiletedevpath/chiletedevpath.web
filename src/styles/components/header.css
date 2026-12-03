@@ -111,6 +111,65 @@
   order: 3;
 }
 
+.nav-account {
+  order: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--color-borde);
+  border-radius: 4px;
+  background: var(--color-superficie);
+  color: var(--color-principal);
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.nav-account:hover {
+  background: color-mix(in srgb, var(--color-acento) 12%, var(--color-superficie));
+  border-color: var(--color-acento);
+}
+
+.nav-account:focus-visible {
+  outline: 2px solid var(--color-principal);
+  outline-offset: 4px;
+}
+
+@media (min-width: 701px) and (max-width: 1100px) {
+  .navegacion[data-account-enabled] {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .navegacion[data-account-enabled] .menu {
+    order: 4;
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+  .navegacion[data-account-enabled] .marca {
+    margin-right: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .navegacion[data-account-enabled] .marca {
+    flex: 1 1 0;
+    gap: 8px;
+    font-size: 0.9rem;
+  }
+  .navegacion[data-account-enabled] .marca-logo {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+  }
+  .nav-account {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+}
+
 .idioma-control {
   min-height: 40px;
   padding: 6px;

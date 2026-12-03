@@ -1,5 +1,29 @@
 # Salida del piloto alojado
 
+## Acceso desde el catálogo en revisión local: 02/12/2026
+
+El encabezado ofrece «Mi aula» en desarrollo y en la compilación aislada del
+piloto, con acceso visible en móvil sin abrir el menú. Se retira la franja bajo
+el hero y su componente obsoleto. El registro sigue en la pantalla de acceso.
+
+El catálogo conserva todos los títulos: cinco módulos introductorios abiertos
+y diecisiete con cuenta. En el piloto, estos últimos llevan al acceso con un
+identificador de módulo validado contra el catálogo, no con una URL de retorno
+arbitraria. Excel deja de ofrecer descargas externas para los módulos con cuenta.
+El temario de Programación básica mantiene sus objetivos públicos; sus dos temas
+importados se abren en el aula y el resto indica publicación pendiente. El login
+no convierte contenido todavía no importado en material disponible.
+
+Las APIs autenticadas y sus permisos no cambian. Esta revisión organiza el acceso
+desde la web; no privatiza GitHub ni impide consultar copias públicas del material
+fuera de ella. La visibilidad del repositorio queda expresamente pendiente por
+decisión del usuario. No se modifica `main` ni se despliega esta revisión.
+
+Verificación: nueve pruebas enfocadas del piloto y once de regresión pública
+aprobadas; formato, tipos y tamaño de módulos conformes. Compilaciones pública
+y del piloto correctas. Capturas del encabezado en 1440, 390 y 320 píxeles, ambos
+temas, sin desbordamiento y con acceso visible junto a la marca en móvil.
+
 ## Recorrido de estudio en revisión local: 02/12/2026
 
 La siguiente iteración organiza Programación básica como un bloque inicial:

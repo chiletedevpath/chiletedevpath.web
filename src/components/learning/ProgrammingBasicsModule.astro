@@ -125,6 +125,13 @@ const languageNames = { javascript: "JavaScript", typescript: "TypeScript" };
                           →
                         </a>
                       </>
+                    ) : platformEnabled(import.meta.env) ? (
+                      <p>
+                        {t(
+                          "Material pendiente de publicación en Mi aula.",
+                          "Classroom material awaiting publication.",
+                        )}
+                      </p>
                     ) : (
                       <>
                         <a
@@ -205,27 +212,36 @@ const languageNames = { javascript: "JavaScript", typescript: "TypeScript" };
         )}
       </p>
       <div class="learning-practice-links">
-        <a
-          href={`${programmingSource}checklist-avance.md`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {t("Revisar el checklist de avance", "Review the progression checklist")} ↗
-        </a>
-        <a
-          href={`${programmingSource}15-integracion/README.md`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {t("Resolver la práctica integrada", "Solve the integrated practice")} ↗
-        </a>
-        <a
-          href="https://github.com/chiletedevpath/aprendizaje/tree/main/03-poo"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {t("Después: programación orientada a objetos", "Next: object-oriented programming")} ↗
-        </a>
+        {platformEnabled(import.meta.env) ? (
+          <a href="/acceso/?modulo=programacion-basica">
+            {t("Continuar en Mi aula", "Continue in My classroom")} →
+          </a>
+        ) : (
+          <>
+            <a
+              href={`${programmingSource}checklist-avance.md`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t("Revisar el checklist de avance", "Review the progression checklist")} ↗
+            </a>
+            <a
+              href={`${programmingSource}15-integracion/README.md`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t("Resolver la práctica integrada", "Solve the integrated practice")} ↗
+            </a>
+            <a
+              href="https://github.com/chiletedevpath/aprendizaje/tree/main/03-poo"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t("Después: programación orientada a objetos", "Next: object-oriented programming")}{" "}
+              ↗
+            </a>
+          </>
+        )}
       </div>
     </section>
   </div>

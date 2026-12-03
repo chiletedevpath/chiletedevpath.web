@@ -1,6 +1,7 @@
 import { initWorkspaceChrome } from "./workspace-chrome.js";
 import { sourceTopics } from "../../data/source-topics.js";
 import { getProgrammingStudyPlan } from "../../data/learning-catalog.js";
+import { getLearningPaths } from "../../data/ruta.js";
 
 export function initWorkspace(root) {
   initWorkspaceChrome(root);
@@ -55,6 +56,16 @@ export function initWorkspace(root) {
   });
   const context = root.querySelector("#workspace-context");
   const params = new URLSearchParams(location.search);
+  const requestedModule = getLearningPaths("es")
+    .flatMap((path) => path.modules)
+    .find((module) => module.id === params.get("modulo") && module.access === "account");
+  if (requestedModule) {
+    context.hidden = false;
+    context.textContent =
+      requestedModule.id === "programacion-basica"
+        ? `${requestedModule.title} · Inicia sesión para continuar con el bloque publicado en Mi aula.`
+        : `${requestedModule.title} · Requiere cuenta. Este módulo todavía no tiene materiales publicados en Mi aula.`;
+  }
   const requestedTopic = sourceTopics.find((topic) => topic.id === params.get("actividad"));
   if (requestedTopic) {
     context.hidden = false;
