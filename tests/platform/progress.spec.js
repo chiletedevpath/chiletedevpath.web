@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { createHash } from "node:crypto";
+import { sourceTopics } from "../../src/data/source-topics.js";
 import { normalizeProgress } from "../../src/scripts/platform/learning-progress.js";
 import { validateDisplayName } from "../../src/scripts/platform/profile.js";
 
@@ -222,19 +223,22 @@ test("recorrido de estudio conecta modulo, temas, practica y contrato de avance"
           reporting: "Avance declarado.",
         },
       });
-    const materials = Array.from({ length: id === "programming-console" ? 10 : 13 }, (_, i) => {
-      const path =
-        i === 0
-          ? "README.md"
-          : `java/${i === 2 ? "practicas" : i === 3 ? "soluciones" : "ejemplos"}/Caso${i}.java`;
-      const text = i === 0 ? "# Guía de prueba" : "class Caso {}";
-      return {
-        path,
-        text,
-        bytes: Buffer.byteLength(text),
-        sha256: createHash("sha256").update(text).digest("hex"),
-      };
-    });
+    const materials = Array.from(
+      { length: sourceTopics.find((topic) => topic.id === id).materialCount },
+      (_, i) => {
+        const path =
+          i === 0
+            ? "README.md"
+            : `java/${i === 2 ? "practicas" : i === 3 ? "soluciones" : "ejemplos"}/Caso${i}.java`;
+        const text = i === 0 ? "# Guía de prueba" : "class Caso {}";
+        return {
+          path,
+          text,
+          bytes: Buffer.byteLength(text),
+          sha256: createHash("sha256").update(text).digest("hex"),
+        };
+      },
+    );
     return reply(route, {
       activity_id: id,
       version: 1,
@@ -292,6 +296,16 @@ test("recorrido de estudio conecta modulo, temas, practica y contrato de avance"
   await practice.locator("[data-study-overview]").click();
   await expect(page.locator("[data-study-meter]")).toHaveAttribute("value", "3");
   await expect(page.locator("[data-study-open]")).toHaveText("Repasar módulo →");
+  await page.locator(".study-continuation > summary").click();
+  await page.locator('.study-continuation [data-study-go="programming-operators"]').click();
+  await expect(
+    page.locator('[data-topic-panel="programming-operators"] [data-console-count]'),
+  ).toHaveText("13 de 13 materiales");
+  await showMaterials(page, "programming-integration");
+  await page.locator('[data-topic-panel="programming-integration"] [data-console-open]').click();
+  await expect(
+    page.locator('[data-topic-panel="programming-integration"] [data-console-count]'),
+  ).toHaveText("11 de 11 materiales");
   await page.reload();
   await login(page);
   await expect(page.locator("[data-study-summary]")).toHaveText(
@@ -629,7 +643,7 @@ test("primer tema usa acceso privado solo en desarrollo, ES y EN", async ({ page
     );
     await expect(topic.locator('a[href*="github.com"]')).toHaveCount(0);
     await expect(
-      page.locator(".programming-topic").nth(2).locator('a[href*="github.com"]').first(),
+      page.locator(".programming-topic").nth(2).locator('a[href^="/acceso/"]').first(),
     ).toHaveCount(1);
   }
 });

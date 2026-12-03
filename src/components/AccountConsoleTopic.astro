@@ -1,7 +1,7 @@
 ---
-import { getProgrammingStudyPlan } from "../data/learning-catalog.js";
+import { getProgrammingSequence } from "../data/learning-catalog.js";
 const { topic } = Astro.props;
-const steps = getProgrammingStudyPlan();
+const steps = getProgrammingSequence();
 const position = steps.findIndex((step) => step.id === topic.id);
 const lesson = steps[position];
 ---
@@ -24,7 +24,7 @@ const lesson = steps[position];
       <dd>
         {position === 0
           ? "Distingue entrada, proceso y salida. Prepara un entorno de Java o Scala."
-          : "Ejecuta un programa y lee datos desde la consola."}
+          : `Revisa el tema anterior: ${steps[position - 1].title}.`}
       </dd>
     </div>
     <div>
@@ -32,7 +32,7 @@ const lesson = steps[position];
       <dd>
         {position === 0
           ? "Comprueba las entradas y la salida de un programa de consola."
-          : "Justifica el tipo de cada dato y distingue variables de constantes."}
+          : lesson.goal}
       </dd>
     </div>
   </dl>

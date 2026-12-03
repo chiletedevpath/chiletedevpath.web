@@ -1,5 +1,6 @@
 ---
 import { getProgrammingStudyPlan } from "../data/learning-catalog.js";
+import { sourceTopics } from "../data/source-topics.js";
 const steps = getProgrammingStudyPlan();
 ---
 
@@ -54,6 +55,20 @@ const steps = getProgrammingStudyPlan();
       </li>
     ))}
   </ol>
+  <details class="study-continuation">
+    <summary>Continuar Programación básica · {sourceTopics.length - 2} temas más</summary>
+    <ol class="study-syllabus">
+      {sourceTopics.slice(2).map((topic, index) => (
+        <li>
+          <span class="study-step-number">{String(index + 3).padStart(2, "0")}</span>
+          <h3>{topic.titles.es}</h3>
+          <button type="button" data-study-go={topic.id}>
+            Estudiar tema →
+          </button>
+        </li>
+      ))}
+    </ol>
+  </details>
   <div class="study-module-footer">
     <span>El avance lo marcas tú; no equivale a una calificación.</span>
     <a href="/ruta/software/programacion-basica/">Ver temario completo ↗</a>

@@ -417,6 +417,10 @@
   gap: 6px;
   border-right: 1px solid var(--workspace-line);
   padding-right: 20px;
+  max-height: 680px;
+  overflow-y: auto;
+  align-content: start;
+  scrollbar-gutter: stable;
 }
 #access-verified .material-topics > p {
   margin-bottom: 8px;

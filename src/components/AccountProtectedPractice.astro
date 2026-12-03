@@ -1,8 +1,8 @@
 ---
 import AccountConsoleTopic from "./AccountConsoleTopic.astro";
 import { sourceTopics } from "../data/source-topics.js";
-import { getProgrammingStudyPlan } from "../data/learning-catalog.js";
-const steps = getProgrammingStudyPlan();
+import { getProgrammingSequence } from "../data/learning-catalog.js";
+const steps = getProgrammingSequence();
 ---
 
 <section class="workspace-next" data-protected-practice hidden>
@@ -17,10 +17,16 @@ const steps = getProgrammingStudyPlan();
         </select>
       </label>
       <p class="workspace-kicker">PROGRAMACIÓN BÁSICA</p>
-      {steps.map((step, index) => (
-        <button type="button" data-topic-select={step.id} aria-pressed={String(index === 0)}>
+      {steps.map((step) => (
+        <button
+          type="button"
+          data-topic-select={step.id}
+          aria-pressed={String(step.id === steps[0].id)}
+        >
           <span>
-            {String(index + 1).padStart(2, "0")} · {step.kind === "practice" ? "Práctica" : "Tema"}
+            {step.kind === "practice"
+              ? "Práctica del bloque inicial"
+              : `${sourceTopics.find((topic) => topic.id === step.id).folder.slice(0, 2)} · Tema`}
           </span>
           {step.title}
         </button>

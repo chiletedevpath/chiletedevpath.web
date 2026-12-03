@@ -72,6 +72,21 @@ try {
     console.log(`${file}: OK`);
     if (output.includes("PASS:")) console.log(output.slice(output.lastIndexOf("PASS:")));
   }
+  if (process.argv.includes("--expansion")) {
+    const sql = readFileSync(
+      new URL("../.local-content/programming-expansion-import.sql", import.meta.url),
+      "utf8",
+    );
+    docker(["exec", "-i", name, "psql", "-X", "-v", "ON_ERROR_STOP=1", "-U", "postgres"], {
+      input: sql,
+    });
+    const result = docker(["exec", "-i", name, "psql", "-X", "-At", "-U", "postgres"], {
+      input:
+        "select count(*), sum(jsonb_array_length(body->'materials')) from public.learning_content where body->>'format'='source-bundle-v1';",
+    });
+    assert.equal(result.trim(), "13|189");
+    console.log("PASS: atomic expansion import, 13 topics and 189 materials");
+  }
   const topicArgument = process.argv.find((value) => value.startsWith("--topic="));
   if (topicArgument) {
     const topic = sourceTopics.find((topic) => topic.id === topicArgument.slice(8));

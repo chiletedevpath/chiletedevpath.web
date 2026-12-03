@@ -1,5 +1,7 @@
 export function parseMaterialPath(path) {
   if (path === "README.md") return { language: "guide", kind: "guide", filename: path };
+  if (path === "laboratorio-seguimiento-aprendices.md")
+    return { language: "guide", kind: "practicas", filename: path };
   if (typeof path !== "string") throw new Error("Invalid material path");
   const match =
     /^(java|scala|javascript|typescript)\/(ejemplos|practicas|soluciones|retos)\/([A-Za-z0-9_-][A-Za-z0-9_.-]*\.(java|scala|js|ts|md))$/.exec(

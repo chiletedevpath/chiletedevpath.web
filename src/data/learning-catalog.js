@@ -77,6 +77,7 @@ export function getLearningActivity(id, lang = "es") {
 
 export function getProgrammingStudyPlan() {
   const lessons = sourceTopics
+    .slice(0, 2)
     .filter((topic) => !topic.prepared)
     .map((topic) => ({
       id: topic.id,
@@ -94,5 +95,18 @@ export function getProgrammingStudyPlan() {
       kind: "practice",
       materialCount: 0,
     },
+  ];
+}
+
+export function getProgrammingSequence() {
+  return [
+    ...getProgrammingStudyPlan(),
+    ...sourceTopics.slice(2).map((topic) => ({
+      id: topic.id,
+      title: topic.titles.es,
+      kind: "material",
+      materialCount: topic.materialCount,
+      goal: programmingTopics.find((item) => item.id === topic.folder).goal.es,
+    })),
   ];
 }

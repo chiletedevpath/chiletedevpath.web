@@ -7,8 +7,8 @@ const enabled = platformEnabled(import.meta.env);
 <p class="access-policy-note">
   {enabled
     ? lang === "en"
-      ? "Introductory content is open. Sign in to access published classroom materials; other modules are still being prepared."
-      : "El contenido introductorio es de acceso libre. Inicia sesión para consultar los materiales publicados en Mi aula; los demás módulos siguen en preparación."
+      ? "Introductory content is open. Sign in to access materials published in My path; other modules are still being prepared."
+      : "El contenido introductorio es de acceso libre. Inicia sesión para consultar los materiales publicados en Mi camino; los demás módulos siguen en preparación."
     : lang === "en"
       ? "Planned access: introductory modules remain open; the rest will require an account. Access restrictions are not active yet."
       : "Acceso previsto: los módulos introductorios seguirán abiertos; el resto requerirá cuenta. Las restricciones todavía no están activas."}

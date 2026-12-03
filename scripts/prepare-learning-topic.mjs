@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { sourceTopics } from "../src/data/source-topics.js";
 import { parseMaterialPath } from "../src/data/material-contract.js";
 const root = fileURLToPath(new URL("../", import.meta.url));
-export function prepareTopic(id, check = false, stem = id) {
+export function prepareTopic(id, check = false, stem = id, transaction = true) {
   const topic = sourceTopics.find((topic) => topic.id === id);
   assert.ok(topic, "Unknown reviewed topic ID");
   assert.match(stem, /^[a-z][a-z0-9-]+$/);
@@ -53,17 +53,18 @@ export function prepareTopic(id, check = false, stem = id) {
     sourceLanguage: "es",
     materials: files,
   };
-  const sql = `begin;
+  const sql = `${transaction ? "begin;" : ""}
 set local standard_conforming_strings = on;
 insert into public.learning_content(activity_id,version,language,module_id,body,enabled)
 values (${quote(id)},${topic.version},'es',${quote(topic.moduleId)},${quote(JSON.stringify(body))}::jsonb,true);
 ${topic.registerProgress ? `insert into public.learning_activities values (${quote(id)},${topic.version},${quote(topic.titles.es)},${quote(topic.titles.en)},'/acceso/',array[${topic.progress.checkpoints.map(quote).join(",")}],true);` : ""}
-commit;
+${transaction ? "commit;" : ""}
 `;
   mkdirSync(output, { recursive: true });
   writeFileSync(join(output, `${stem}-manifest.json`), JSON.stringify(manifest, null, 2) + "\n");
   writeFileSync(join(output, `${stem}-import.sql`), sql);
   console.log(`Prepared ${id}: ${files.length} files. Nothing uploaded.`);
+  return sql;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href)
   prepareTopic(process.argv[2], process.argv.includes("--check"));

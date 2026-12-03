@@ -7,6 +7,7 @@ import { prepareTopic } from "../prepare-learning-topic.mjs";
 test("material paths explicitly bind language, extension and category", () => {
   assert.equal(parseMaterialPath("javascript/retos/ficha-recurso.md").kind, "retos");
   assert.equal(parseMaterialPath("README.md").language, "guide");
+  assert.equal(parseMaterialPath("laboratorio-seguimiento-aprendices.md").kind, "practicas");
   for (const path of [
     "../secret",
     "java/ejemplos/../../key.java",
@@ -14,13 +15,18 @@ test("material paths explicitly bind language, extension and category", () => {
     "java/ejemplos/test.exe",
     "java/ejemplos/a..java",
     "https://example.com/a.js",
+    "other-laboratory.md",
   ])
     assert.throws(() => parseMaterialPath(path));
 });
-test("two reviewed topics reuse one bundle format and have distinct identities", () => {
-  assert.equal(new Set(sourceTopics.map((topic) => topic.id)).size, 2);
+test("reviewed topics reuse one bundle format and have distinct identities", () => {
+  assert.equal(new Set(sourceTopics.map((topic) => topic.id)).size, 15);
+  assert.equal(
+    sourceTopics.reduce((total, topic) => total + topic.materialCount, 0),
+    212,
+  );
   assert.deepEqual(
-    sourceTopics.map((topic) => topic.materialCount),
+    sourceTopics.slice(0, 2).map((topic) => topic.materialCount),
     [10, 13],
   );
   assert.ok(

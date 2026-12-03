@@ -57,5 +57,5 @@ test("el temario privado no ofrece descargas externas en el piloto", async ({ pa
   await page.goto("/ruta/software/programacion-basica/");
   await expect(page.locator(".programming-topic")).toHaveCount(15);
   await expect(page.locator('.programming-module a[href*="github.com"]')).toHaveCount(0);
-  await expect(page.locator('.programming-module a[href^="/acceso/"]')).toHaveCount(3);
+  await expect(page.locator('.programming-module a[href^="/acceso/"]')).toHaveCount(16);
 });

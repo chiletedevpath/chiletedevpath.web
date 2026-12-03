@@ -1,5 +1,34 @@
 # Salida del piloto alojado
 
+## Mi camino y Programación básica: 02/12/2026
+
+El acceso del encabezado se denomina «Mi camino» (My path en inglés). Se mantiene
+el bloque inicial de dos temas y una práctica; los otros trece temas aparecen
+en una continuación desplegable y en el selector de materiales. El resumen de
+tres actividades sigue correspondiendo solo al bloque inicial, no a todo el curso.
+
+Se importaron trece temas adicionales en `chiletedevpath-pruebas`, sin actualizar
+filas existentes ni modificar cuentas, RLS, permisos o funciones. Una transacción
+insertó el contenido y sus actividades de avance. La consulta posterior confirmó
+quince temas, 212 archivos, todos los hashes SHA-256 válidos y RLS habilitado.
+Los trece nuevos registros de actividades están habilitados. El laboratorio raíz
+de Integración se admite por nombre explícito, no mediante rutas arbitrarias.
+
+Preparación reproducible: `node scripts/prepare-programming-expansion.mjs` genera
+SQL y manifiestos ignorados en `.local-content`; no publica nada. La importación
+se valida con `npm run platform:db:test -- --expansion` en PostgreSQL desechable.
+El SQL falla ante duplicados y no debe repetirse sobre esta carga ya aplicada.
+
+Esta ampliación completa los materiales de Programación básica, no todos los
+módulos del catálogo. Excel y los demás módulos con cuenta siguen pendientes de
+una incorporación específica. GitHub permanece sin cambios por indicación del usuario.
+
+Antes de publicar: 32 pruebas unitarias y 33 de interfaz enfocadas aprobadas,
+además de la suite SQL con importación atómica, restauración aislada y concurrencia.
+Formato, tipos, datos y tamaño de módulos conformes; compilación del piloto y
+simulación del despliegue correctas. Estas pruebas no vuelven a solicitar al usuario
+el recorrido de aceptación ya realizado ni equivalen a ejecutar todos los programas.
+
 ## Acceso desde el catálogo en revisión local: 02/12/2026
 
 El encabezado ofrece «Mi aula» en desarrollo y en la compilación aislada del

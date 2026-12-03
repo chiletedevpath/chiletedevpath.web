@@ -63,8 +63,8 @@ export function initWorkspace(root) {
     context.hidden = false;
     context.textContent =
       requestedModule.id === "programacion-basica"
-        ? `${requestedModule.title} · Inicia sesión para continuar con el bloque publicado en Mi aula.`
-        : `${requestedModule.title} · Requiere cuenta. Este módulo todavía no tiene materiales publicados en Mi aula.`;
+        ? `${requestedModule.title} · Inicia sesión para continuar con el bloque publicado en Mi camino.`
+        : `${requestedModule.title} · Requiere cuenta. Este módulo todavía no tiene materiales publicados en Mi camino.`;
   }
   const requestedTopic = sourceTopics.find((topic) => topic.id === params.get("actividad"));
   if (requestedTopic) {
@@ -119,7 +119,8 @@ export function initWorkspace(root) {
       }
       if (button.matches("[data-study-go]")) {
         const id = button.dataset.studyGo;
-        if (!steps.some((step) => step.id === id)) return;
+        if (!steps.some((step) => step.id === id) && !sourceTopics.some((topic) => topic.id === id))
+          return;
         selectTopic(id);
         navigate("workspace-materials");
         const panel = root.querySelector(`[data-topic-panel="${id}"]`);

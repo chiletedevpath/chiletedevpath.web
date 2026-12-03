@@ -1,4 +1,5 @@
 // Reviewed source metadata only. Never import curriculum text into the web bundle.
+import { programmingTopics } from "./programming-basics.js";
 export const sourceTopics = [
   {
     id: "programming-console",
@@ -15,6 +16,31 @@ export const sourceTopics = [
     prepared: false,
     registerProgress: true,
   },
+  ...[
+    [3, "operators", 13],
+    [4, "conditionals", 21],
+    [5, "loops", 15],
+    [6, "functions", 16],
+    [7, "strings", 17],
+    [8, "arrays", 35],
+    [9, "collections", 17],
+    [10, "validation", 14],
+    [11, "files", 7],
+    [12, "library", 8],
+    [13, "modules", 8],
+    [14, "debugging", 7],
+    [15, "integration", 11],
+  ].map(([number, slug, materialCount]) => {
+    const topic = programmingTopics.find((topic) => topic.number === number);
+    return {
+      id: `programming-${slug}`,
+      folder: topic.id,
+      materialCount,
+      titles: topic.title,
+      prepared: false,
+      registerProgress: true,
+    };
+  }),
 ].map((topic) => ({
   ...topic,
   moduleId: "programacion-basica",
