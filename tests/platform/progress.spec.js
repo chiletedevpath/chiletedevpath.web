@@ -183,6 +183,140 @@ async function showMaterials(page, topic = "programming-variables") {
   else await page.locator(`[data-topic-select="${topic}"]`).click();
 }
 
+test("recorrido de estudio conecta modulo, temas, practica y contrato de avance", async ({
+  page,
+}) => {
+  await mockBackend(page);
+  const records = new Map();
+  const reply = (route, data, status = 200) =>
+    route.fulfill({ status, contentType: "application/json", body: JSON.stringify(data) });
+  await page.route("https://*.supabase.co/rest/v1/student_progress?**", (route) => {
+    const id = new URL(route.request().url()).searchParams.get("activity_id").replace("eq.", "");
+    return reply(route, records.get(id) || null);
+  });
+  await page.route("https://*.supabase.co/rest/v1/rpc/save_activity_progress", (route) => {
+    const payload = route.request().postDataJSON();
+    const saved = row(a, {
+      activity_id: payload.p_activity_id,
+      state: payload.p_state,
+      checkpoint: payload.p_checkpoint,
+      revision: payload.p_expected_revision + 1,
+    });
+    records.set(payload.p_activity_id, saved);
+    return reply(route, saved);
+  });
+  await page.route("https://*.supabase.co/functions/v1/learning-content?**", (route) => {
+    const id = new URL(route.request().url()).searchParams.get("activity");
+    if (id === "programming-variables")
+      return reply(route, {
+        activity_id: id,
+        version: 1,
+        language: "es",
+        module_id: "programacion-basica",
+        body: {
+          title: "Variables",
+          objective: "Sigue una asignación.",
+          code: "int disponibles = 8;",
+          questions: ["¿Cuál es el valor inicial?"],
+          explanation: "El valor inicial es ocho.",
+          reporting: "Avance declarado.",
+        },
+      });
+    const materials = Array.from({ length: id === "programming-console" ? 10 : 13 }, (_, i) => {
+      const path =
+        i === 0
+          ? "README.md"
+          : `java/${i === 2 ? "practicas" : i === 3 ? "soluciones" : "ejemplos"}/Caso${i}.java`;
+      const text = i === 0 ? "# Guía de prueba" : "class Caso {}";
+      return {
+        path,
+        text,
+        bytes: Buffer.byteLength(text),
+        sha256: createHash("sha256").update(text).digest("hex"),
+      };
+    });
+    return reply(route, {
+      activity_id: id,
+      version: 1,
+      language: "es",
+      body: { format: "source-bundle-v1", materials },
+    });
+  });
+  await page.goto("/acceso/");
+  await login(page);
+  await expect(page.locator("[data-study-summary]")).toHaveText(
+    "0 de 3 actividades marcadas como terminadas.",
+  );
+  await page.locator("[data-study-open]").click();
+  const consoleTopic = page.locator('[data-topic-panel="programming-console"]');
+  await expect(consoleTopic.locator("[data-console-count]")).toHaveText("10 de 10 materiales");
+  await consoleTopic.locator('[data-study-stage="guide"]').click();
+  await expect(consoleTopic.locator("[data-console-count]")).toHaveText("1 de 10 materiales");
+  await consoleTopic.locator('[data-study-stage="practicas"]').click();
+  await expect(consoleTopic.locator("[data-console-count]")).toHaveText("1 de 10 materiales");
+  await consoleTopic.locator('[data-study-stage="soluciones"]').click();
+  await expect(consoleTopic.locator('[data-study-stage="soluciones"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await consoleTopic.locator("[data-practice-complete]").click();
+  await consoleTopic.locator("[data-study-overview]").click();
+  await expect(page.locator("[data-study-summary]")).toHaveText(
+    "1 de 3 actividades marcadas como terminadas.",
+  );
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate((theme) => (document.documentElement.dataset.theme = theme), theme);
+    for (const width of [1440, 390, 320]) {
+      await page.setViewportSize({ width, height: 1000 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      );
+      await page.screenshot({
+        path: `test-results/study-journey/module-${width}-${theme}.png`,
+        fullPage: true,
+      });
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.locator('[data-study-row="programming-console"] [data-study-go]').click();
+  await expect(consoleTopic.locator("[data-console-files] details")).toHaveCount(10);
+  await consoleTopic.locator('[data-study-go="programming-types"]').click();
+  const types = page.locator('[data-topic-panel="programming-types"]');
+  await expect(types.locator("[data-console-count]")).toHaveText("13 de 13 materiales");
+  await page.screenshot({ path: "test-results/study-journey/lesson-desktop.png", fullPage: true });
+  await types.locator("[data-practice-complete]").click();
+  await types.locator('[data-study-go="programming-variables"]').click();
+  const practice = page.locator('[data-topic-panel="programming-variables"]');
+  await expect(practice.locator("[data-content-body]")).toBeVisible();
+  await practice.locator("[data-practice-complete]").click();
+  await practice.locator("[data-study-overview]").click();
+  await expect(page.locator("[data-study-meter]")).toHaveAttribute("value", "3");
+  await expect(page.locator("[data-study-open]")).toHaveText("Repasar módulo →");
+  await page.reload();
+  await login(page);
+  await expect(page.locator("[data-study-summary]")).toHaveText(
+    "3 de 3 actividades marcadas como terminadas.",
+  );
+  await Promise.all([
+    page.waitForEvent("domcontentloaded"),
+    page.locator("#access-logout").click(),
+  ]);
+  await expect(page.locator("[data-study-meter]")).toBeHidden();
+  await expect(page.locator("[data-study-summary]")).toHaveText("Avance pendiente de consulta.");
+});
+
+test("el modulo no inventa avance cuando falla la consulta", async ({ page }) => {
+  await mockBackend(page);
+  await page.route("https://*.supabase.co/rest/v1/student_progress?**", (route) =>
+    route.fulfill({ status: 403, contentType: "application/json", body: "{}" }),
+  );
+  await page.goto("/acceso/");
+  await login(page);
+  await expect(page.locator("[data-study-summary]")).toHaveText("Avance pendiente de consulta.");
+  await expect(page.locator("[data-study-meter]")).toBeHidden();
+  await expect(page.locator("[data-study-open]")).toHaveText("Abrir módulo →");
+});
+
 test("espacio reorganizado separa aprendizaje, materiales y seguridad", async ({ page }) => {
   await mockBackend(page);
   await page.route("https://*.supabase.co/functions/v1/learning-content?**", (route) =>
@@ -208,7 +342,9 @@ test("espacio reorganizado separa aprendizaje, materiales y seguridad", async ({
       await page.locator('[data-workspace-link][href="#learning-personal"]').click();
       await expect(page.locator("#workspace-materials")).toBeHidden();
       await expect(page.locator("#access-enroll")).toBeHidden();
-      await expect(page.locator("[data-continue-practice]")).toBeVisible();
+      await expect(page.locator('[data-study-state="programming-variables"]')).toHaveText(
+        "En curso",
+      );
       await page.screenshot({
         path: `test-results/workspace-design/${label}-${theme}-learning.png`,
         fullPage: true,
@@ -236,7 +372,7 @@ test("espacio reorganizado separa aprendizaje, materiales y seguridad", async ({
     }
   }
   await page.locator('[data-workspace-link][href="#learning-personal"]').click();
-  await page.locator("[data-continue-open]").click();
+  await page.locator('[data-study-row="programming-variables"] [data-study-go]').click();
   await expect(page.locator("#workspace-materials")).toBeVisible();
   await expect(page.locator('[data-topic-panel="programming-variables"]')).toBeVisible();
 });
@@ -469,7 +605,7 @@ test("segundo tema reutiliza visor y conserva separado el primero", async ({ pag
   await viewer.locator("[data-practice-start]").click();
   await expect(viewer.locator("[data-practice-status]")).toHaveText("Guardado confirmado.");
   expect(saved.state).toBe("in_progress");
-  const continuation = page.locator('[data-continue-source="programming-types"]');
+  const continuation = page.locator('[data-study-row="programming-types"]');
   await page.locator('[data-workspace-link][href="#learning-personal"]').click();
   await expect(continuation).toBeVisible();
   await continuation.locator("button").click();
@@ -530,8 +666,8 @@ test("el tema privado verifica archivos y los elimina al cerrar sesión", async 
   );
   await page.goto("/acceso/");
   await login(page);
-  await expect(page.locator("[data-continue-console]")).toBeVisible();
-  await page.locator("[data-continue-console] [data-continue-console-open]").click();
+  await expect(page.locator('[data-study-state="programming-console"]')).toHaveText("En curso");
+  await page.locator('[data-study-row="programming-console"] [data-study-go]').click();
   await expect(
     page.locator("[data-activity-id='programming-console'] [data-console-files] details"),
   ).toHaveCount(10);
@@ -579,7 +715,7 @@ test("el tema privado verifica archivos y los elimina al cerrar sesión", async 
   await expect(
     page.locator("[data-activity-id='programming-console'] [data-console-files]"),
   ).toBeEmpty();
-  await expect(page.locator("[data-continue-console]")).toBeHidden();
+  await expect(page.locator("[data-study-meter]")).toBeHidden();
 });
 
 test("variables guarda y recupera avance propio sin enviar respuestas", async ({ page }) => {
@@ -633,15 +769,14 @@ test("variables guarda y recupera avance propio sin enviar respuestas", async ({
   await page.locator("[data-practice-start]").first().click();
   await expect(page.locator("[data-practice-status]").first()).toHaveText("Guardado confirmado.");
   await page.locator('[data-workspace-link][href="#learning-personal"]').click();
-  await expect(page.locator("[data-continue-practice]")).toBeVisible();
-  await expect(page.locator("[data-continue-open]")).toHaveText("Continuar práctica →");
+  await expect(page.locator('[data-study-state="programming-variables"]')).toHaveText("En curso");
   await page.reload();
   await login(page);
-  await page.locator("[data-continue-open]").click();
+  await page.locator('[data-study-row="programming-variables"] [data-study-go]').click();
   await expect(page.locator("[data-content-body]")).toBeVisible();
   await page.locator("[data-practice-complete]").first().click();
   await expect(page.locator("[data-practice-record]").first()).toContainText("terminada");
-  await expect(page.locator("[data-continue-open]")).toHaveText("Repasar práctica →");
+  await expect(page.locator('[data-study-state="programming-variables"]')).toHaveText("Terminada");
   await page.reload();
   await login(page);
   await expect(page.locator("[data-practice-record]").first()).toContainText("terminada");

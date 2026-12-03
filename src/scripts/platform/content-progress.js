@@ -1,12 +1,7 @@
 import { getLearningActivity } from "../../data/learning-catalog.js";
 import { normalizeActivityProgress } from "./progress-contract.js";
 // Uses the existing account-owned RPC, revision checks and idempotent retries.
-export function initContentProgress(
-  client,
-  panel,
-  onChange = () => {},
-  activityId = "programming-variables",
-) {
+export function initContentProgress(client, panel, activityId = "programming-variables") {
   const definition = getLearningActivity(activityId);
   if (!definition?.progress) throw new Error("Activity has no progress contract");
   const $ = (name) => panel.querySelector(`[data-practice-${name}]`);
@@ -20,9 +15,6 @@ export function initContentProgress(
     return normalizeActivityProgress(value, subject, definition.id);
   };
   const render = () => {
-    onChange(
-      ready && subject && current ? { state: current.state, checkpoint: current.checkpoint } : null,
-    );
     $("record").textContent = !ready
       ? "Avance sin consultar."
       : !current
@@ -33,6 +25,15 @@ export function initContentProgress(
     $("start").disabled = !ready || busy || !!current;
     $("complete").disabled = !ready || busy || current?.state === "completed";
     $("reload").disabled = !subject || busy;
+    panel.dispatchEvent(
+      new CustomEvent("learning:progress-state", {
+        bubbles: true,
+        detail: {
+          activityId: definition.id,
+          state: ready && subject ? current?.state || "not_started" : "unknown",
+        },
+      }),
+    );
   };
   const reset = () => {
     epoch++;

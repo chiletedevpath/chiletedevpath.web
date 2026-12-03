@@ -3,7 +3,7 @@ import { initContentProgress } from "./content-progress.js";
 import { parseMaterialPath } from "../../data/material-contract.js";
 export function initConsoleTopic(client, root, panel) {
   const topics = [...panel.querySelectorAll("[data-console-topic]")].map((area) =>
-    initSourceTopic(client, root, panel, area),
+    initSourceTopic(client, root, area),
   );
   return {
     reset: () => topics.forEach((topic) => topic.reset()),
@@ -12,34 +12,11 @@ export function initConsoleTopic(client, root, panel) {
     },
   };
 }
-function initSourceTopic(client, root, panel, area) {
+function initSourceTopic(client, root, area) {
   const definition = getLearningActivity(area.dataset.activityId);
-  const continuation = root.querySelector(`[data-continue-source="${definition.id}"]`);
-  const continueButton = continuation?.querySelector("[data-continue-console-open]");
-  const progress = initContentProgress(
-    client,
-    area,
-    (record) => {
-      if (!continuation) return;
-      continuation.hidden = !record;
-      continueButton.disabled = !record;
-      continueButton.textContent =
-        record?.state === "completed" ? "Repasar tema →" : "Continuar tema →";
-      continuation.querySelector("[data-continue-console-record]").textContent = !record
-        ? ""
-        : record.state === "completed"
-          ? "Tema terminado, declarado por ti."
-          : "En curso · Lectura de materiales.";
-    },
-    definition.id,
-  );
+  const progress = initContentProgress(client, area, definition.id);
   const progressPanel = area.querySelector("[data-console-progress]");
   const button = area.querySelector("[data-console-open]");
-  continueButton?.addEventListener("click", () => {
-    if (continueButton.disabled || panel.hidden) return;
-    area.scrollIntoView({ behavior: "instant", block: "start" });
-    button.click();
-  });
   const status = area.querySelector("[data-console-status]");
   const files = area.querySelector("[data-console-files]");
   const filters = area.querySelector("[data-console-filters]");
@@ -57,9 +34,19 @@ function initSourceTopic(client, root, panel, area) {
       if (!item.hidden) visible++;
     }
     count.textContent = `${visible} de ${files.children.length} materiales`;
+    area.querySelectorAll("[data-study-stage]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.studyStage === kind.value));
+    });
   };
   language.addEventListener("change", filter);
   kind.addEventListener("change", filter);
+  area.querySelectorAll("[data-study-stage]").forEach((button) => {
+    button.addEventListener("click", () => {
+      kind.value = button.dataset.studyStage;
+      if (kind.value === "guide") language.value = "all";
+      filter();
+    });
+  });
   let epoch = 0,
     controller;
   const reset = () => {
@@ -71,6 +58,7 @@ function initSourceTopic(client, root, panel, area) {
     for (const url of objectUrls) URL.revokeObjectURL(url);
     objectUrls.clear();
     filters.hidden = true;
+    area.querySelector("[data-study-stages]").hidden = true;
     language.value = "all";
     kind.value = "all";
     count.textContent = "";
@@ -154,8 +142,9 @@ function initSourceTopic(client, root, panel, area) {
       files.replaceChildren(fragment);
       const heading = area.querySelector("h3");
       heading.tabIndex = -1;
-      heading.focus({ preventScroll: true });
+      if (heading.getClientRects().length) heading.focus({ preventScroll: true });
       filters.hidden = false;
+      area.querySelector("[data-study-stages]").hidden = false;
       filter();
       status.textContent = `${definition.materialCount} materiales cargados y verificados. Ejecuta el código en tu entorno.`;
       await progress.activate(data.session.user.id);

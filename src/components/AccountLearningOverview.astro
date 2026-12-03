@@ -1,46 +1,12 @@
 ---
 import AccountLearningCatalog from "./AccountLearningCatalog.astro";
+import AccountStudyPlan from "./AccountStudyPlan.astro";
 import { getLearningActivity } from "../data/learning-catalog.js";
-import { sourceTopics } from "../data/source-topics.js";
 const activity = getLearningActivity("fundamentals-input-process-output");
 ---
 
 <div id="learning-personal" hidden class="workspace-section">
-  <div class="workspace-resume">
-    <div class="workspace-section-heading">
-      <div>
-        <p class="account-eyebrow">MI RECORRIDO</p>
-        <h2>Mis actividades</h2>
-      </div>
-      <span class="workspace-subject">Programación básica</span>
-    </div>
-    <section class="workspace-next" data-continue-practice hidden aria-labelledby="continue-title">
-      <h3 id="continue-title">Variables y cambios de estado</h3>
-      <p>Práctica</p>
-      <p data-continue-record></p>
-      <button type="button" data-continue-open>
-        Continuar práctica →
-      </button>
-    </section>
-    {sourceTopics
-      .filter((topic) => !topic.prepared)
-      .map((topic) => (
-        <section
-          class="workspace-next"
-          data-continue-console={topic.id === "programming-console" ? true : undefined}
-          data-continue-source={topic.id}
-          hidden
-          aria-labelledby={`continue-${topic.id}-title`}
-        >
-          <h3 id={`continue-${topic.id}-title`}>{topic.titles.es}</h3>
-          <p>Materiales del tema</p>
-          <p data-continue-console-record></p>
-          <button type="button" data-continue-console-open>
-            Continuar tema →
-          </button>
-        </section>
-      ))}
-  </div>
+  <AccountStudyPlan />
   <div class="workspace-section-heading">
     <div>
       <p class="account-eyebrow">FUNDAMENTOS</p>
@@ -48,13 +14,7 @@ const activity = getLearningActivity("fundamentals-input-process-output");
     </div>
     <span class="workspace-subject">Desarrollo de software</span>
   </div>
-  <article class="workspace-current">
-    <img
-      src="/assets/img/projects/aprendizaje-cover.webp"
-      alt="Material de programación y aprendizaje"
-      width="900"
-      height="450"
-    />
+  <article class="workspace-current study-foundation">
     <div>
       <p class="account-eyebrow">DESARROLLO DE SOFTWARE · 00</p>
       <h3>{activity.title}.</h3>

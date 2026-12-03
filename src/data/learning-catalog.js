@@ -1,6 +1,7 @@
 import { getLearningPaths } from "./ruta.js";
 import { getModulePage } from "./module-pages.js";
 import { sourceTopics } from "./source-topics.js";
+import { programmingTopics } from "./programming-basics.js";
 
 // Metadata only: private exercise bodies must never be bundled here.
 const activities = [
@@ -72,4 +73,26 @@ export function getLearningActivity(id, lang = "es") {
     .flatMap((path) => path.modules)
     .flatMap((module) => module.activities)
     .find((activity) => activity.id === id);
+}
+
+export function getProgrammingStudyPlan() {
+  const lessons = sourceTopics
+    .filter((topic) => !topic.prepared)
+    .map((topic) => ({
+      id: topic.id,
+      title: topic.titles.es,
+      goal: programmingTopics.find((item) => item.id === topic.folder).goal.es,
+      kind: "material",
+      materialCount: topic.materialCount,
+    }));
+  return [
+    ...lessons,
+    {
+      id: "programming-variables",
+      title: getLearningActivity("programming-variables").titles.es,
+      goal: "Sigue el valor de una variable antes y después de una asignación.",
+      kind: "practice",
+      materialCount: 0,
+    },
+  ];
 }

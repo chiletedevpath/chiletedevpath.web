@@ -4,24 +4,7 @@ export function initProtectedContent(client, root) {
   const panel = root.querySelector("[data-protected-practice]");
   const consoleTopic = initConsoleTopic(client, root, panel);
   const $ = (name) => panel.querySelector(`[data-content-${name}]`);
-  const continuation = root.querySelector("[data-continue-practice]");
-  const continueButton = continuation.querySelector("[data-continue-open]");
-  const progress = initContentProgress(client, panel, (record) => {
-    continuation.hidden = !record;
-    continuation.querySelector("[data-continue-record]").textContent = !record
-      ? ""
-      : record.state === "completed"
-        ? "Práctica terminada, declarada por ti."
-        : "En curso · Lectura del ejemplo.";
-    continueButton.textContent =
-      record?.state === "completed" ? "Repasar práctica →" : "Continuar práctica →";
-    continueButton.disabled = !record;
-  });
-  continueButton.addEventListener("click", () => {
-    if (!active || continueButton.disabled) return;
-    panel.scrollIntoView({ behavior: "instant", block: "start" });
-    $("open").click();
-  });
+  const progress = initContentProgress(client, panel);
   let epoch = 0;
   let active = false;
   let subject = null;
@@ -108,7 +91,7 @@ export function initProtectedContent(client, root) {
       }
       $("body").hidden = false;
       $("title").tabIndex = -1;
-      $("title").focus({ preventScroll: true });
+      if ($("title").getClientRects().length) $("title").focus({ preventScroll: true });
       $("status").textContent =
         "Práctica cargada para tu sesión. El avance solo se registra cuando lo guardas.";
     } catch {

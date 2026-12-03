@@ -1,0 +1,61 @@
+---
+import { getProgrammingStudyPlan } from "../data/learning-catalog.js";
+const steps = getProgrammingStudyPlan();
+---
+
+<section class="study-module" aria-labelledby="study-module-heading">
+  <div class="study-module-heading">
+    <div>
+      <p class="account-eyebrow">DESARROLLO DE SOFTWARE · BLOQUE 01</p>
+      <h2 id="study-module-heading">Programación básica</h2>
+      <p>Primeros programas: consola, datos y variables.</p>
+      <ul class="study-facts" aria-label="Contenido del bloque">
+        <li>Nivel básico</li>
+        <li>{steps.filter((step) => step.kind === "material").length} temas</li>
+        <li>{steps.filter((step) => step.kind === "practice").length} práctica</li>
+        <li>Java y Scala</li>
+      </ul>
+    </div>
+    <img src="/assets/img/projects/aprendizaje-cover.webp" alt="" width="320" height="240" />
+  </div>
+  <div class="study-module-progress">
+    <div>
+      <p data-study-summary role="status">
+        Avance pendiente de consulta.
+      </p>
+      <progress
+        data-study-meter
+        max={steps.length}
+        value="0"
+        aria-label="Actividades marcadas como terminadas"
+        hidden
+      ></progress>
+    </div>
+    <button type="button" data-study-open data-study-go={steps[0].id}>
+      Abrir módulo →
+    </button>
+  </div>
+  <ol class="study-syllabus" aria-label="Orden de estudio">
+    {steps.map((step, index) => (
+      <li data-study-row={step.id}>
+        <span class="study-step-number" aria-hidden="true">
+          {String(index + 1).padStart(2, "0")}
+        </span>
+        <div>
+          <h3>{step.title}</h3>
+          <p>{step.goal}</p>
+          <span class="study-step-state" data-study-state={step.id}>
+            Sin consultar
+          </span>
+        </div>
+        <button type="button" data-study-go={step.id}>
+          {step.kind === "practice" ? "Resolver práctica" : "Estudiar tema"} →
+        </button>
+      </li>
+    ))}
+  </ol>
+  <div class="study-module-footer">
+    <span>El avance lo marcas tú; no equivale a una calificación.</span>
+    <a href="/ruta/software/programacion-basica/">Ver temario completo ↗</a>
+  </div>
+</section>

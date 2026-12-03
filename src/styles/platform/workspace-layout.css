@@ -1,6 +1,9 @@
 /* Workspace views: overview, focused materials, profile and account security. */
+.access {
+  font-family: var(--fuente-base);
+}
 #access-verified {
-  --workspace-base: #f6f8fa;
+  --workspace-base: var(--tema-fondo);
   --workspace-surface: #fff;
   --workspace-muted: #edf1f4;
   --workspace-ink: #202b30;
@@ -8,10 +11,11 @@
   --workspace-line: #dce3e7;
   color: var(--workspace-ink);
   background: var(--workspace-base);
+  font-family: var(--fuente-base);
 }
 [data-theme="dark"] #access-verified {
-  --workspace-base: #14191c;
-  --workspace-surface: #1b2226;
+  --workspace-base: var(--tema-fondo);
+  --workspace-surface: var(--tema-superficie);
   --workspace-muted: #252f35;
   --workspace-ink: #edf1f3;
   --workspace-secondary: #acbac2;
@@ -33,6 +37,243 @@
 #access-verified .workspace-brand {
   color: var(--workspace-ink);
   font-size: 16px;
+  font-family: var(--fuente-base);
+}
+.study-module {
+  border-top: 3px solid var(--tema-dorado);
+  padding-top: 24px;
+  margin-bottom: 40px;
+}
+#access-verified .study-module-heading {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+  justify-content: space-between;
+}
+#access-verified .study-module-heading h2 {
+  font: 700 30px/1.2 var(--fuente-titulos);
+  margin: 8px 0 14px;
+}
+#access-verified .study-module-heading p {
+  color: var(--workspace-secondary);
+  font-size: 15px;
+  margin: 8px 0;
+}
+#access-verified .study-module-heading .account-eyebrow {
+  font-size: 10px;
+  color: var(--tema-acento);
+}
+#access-verified .study-module-heading img {
+  width: 180px;
+  height: 132px;
+  object-fit: cover;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+#access-verified .study-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  padding: 0;
+  margin: 18px 0 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--workspace-secondary);
+}
+#access-verified .study-module-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px 0;
+  margin-top: 24px;
+  border-block: 1px solid var(--workspace-line);
+}
+#access-verified .study-module-progress > div {
+  flex: 1;
+  max-width: 460px;
+}
+#access-verified .study-module-progress p {
+  font-size: 13px;
+  margin: 0 0 10px;
+}
+#access-verified [data-study-meter] {
+  display: block;
+  width: 100%;
+  height: 6px;
+  accent-color: var(--tema-acento);
+  border: none;
+  border-radius: 0;
+}
+#access-verified [data-study-meter][hidden] {
+  display: none;
+}
+#access-verified [data-study-meter]::-webkit-progress-bar {
+  background: var(--workspace-line);
+}
+#access-verified [data-study-meter]::-webkit-progress-value {
+  background: var(--tema-acento);
+}
+#access-verified [data-study-meter]::-moz-progress-bar {
+  background: var(--tema-acento);
+}
+#access-verified .study-syllabus {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+#access-verified .study-syllabus li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: start;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--workspace-line);
+}
+#access-verified .study-step-number {
+  color: var(--tema-acento);
+  font: 600 12px/1.5 var(--fuente-mono);
+  padding-top: 3px;
+}
+#access-verified .study-syllabus h3 {
+  font-size: 17px;
+  line-height: 1.4;
+  margin: 0 0 6px;
+}
+#access-verified .study-syllabus p {
+  font-size: 13px;
+  color: var(--workspace-secondary);
+  margin: 0 0 8px;
+}
+#access-verified .study-step-state {
+  font-size: 11px;
+  color: var(--workspace-secondary);
+}
+#access-verified [data-study-progress="completed"] .study-step-state {
+  color: var(--tema-acento);
+  font-weight: 600;
+}
+#access-verified .study-syllabus button {
+  background: transparent;
+  color: var(--tema-acento);
+  border-color: var(--workspace-line);
+  align-self: center;
+}
+#access-verified .study-module-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: start;
+  justify-content: space-between;
+  margin-top: 18px;
+  font-size: 12px;
+  color: var(--workspace-secondary);
+}
+#access-verified .study-module-footer span {
+  max-width: 48ch;
+}
+#access-verified .study-lesson-brief {
+  padding: 0;
+  margin: 20px 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+#access-verified .study-lesson-brief > div {
+  border-left: 2px solid var(--tema-dorado);
+  padding-left: 14px;
+}
+#access-verified .study-lesson-brief dt {
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+#access-verified .study-lesson-brief dd {
+  font-size: 13px;
+  color: var(--workspace-secondary);
+  line-height: 1.6;
+  margin: 0;
+}
+#access-verified .study-stages:not([hidden]) {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 16px 0 8px;
+  border-bottom: 1px solid var(--workspace-line);
+}
+#access-verified .study-stages button {
+  padding: 8px 12px;
+  background: transparent;
+  color: var(--workspace-secondary);
+  border: 0;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+}
+#access-verified .study-stages button[aria-pressed="true"] {
+  border-bottom-color: var(--tema-acento);
+  color: var(--tema-acento);
+}
+#access-verified .study-lesson-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  padding-top: 24px;
+  margin-top: 24px;
+  border-top: 1px solid var(--workspace-line);
+}
+#access-verified .study-lesson-navigation button {
+  background: transparent;
+  color: var(--tema-acento);
+  border-color: var(--workspace-line);
+  max-width: 100%;
+  text-align: left;
+}
+@media (max-width: 800px) {
+  #access-verified .study-module-heading img {
+    width: 120px;
+    height: 110px;
+  }
+  #access-verified .study-syllabus li {
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 12px;
+  }
+  #access-verified .study-syllabus button {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+@media (max-width: 500px) {
+  #access-verified .study-module-heading {
+    align-items: start;
+    gap: 16px;
+  }
+  #access-verified .study-module-heading img {
+    width: 72px;
+    height: 96px;
+  }
+  #access-verified .study-module-heading h2 {
+    font-size: 25px;
+    overflow-wrap: anywhere;
+  }
+  #access-verified .study-module-heading p {
+    font-size: 13px;
+  }
+  #access-verified .study-module-progress {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 16px;
+  }
+  #access-verified .study-module-progress button {
+    align-self: start;
+  }
+  #access-verified .study-lesson-brief {
+    grid-template-columns: 1fr;
+  }
+  #access-verified .study-stages button {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
 }
 #access-verified .workspace-nav {
   display: grid;
@@ -114,39 +355,8 @@
   outline: 2px solid var(--tema-acento);
   outline-offset: 4px;
 }
-#access-verified .workspace-resume {
-  margin-bottom: 32px;
-}
-#access-verified .workspace-resume:not(:has(.workspace-next:not([hidden]))) {
-  display: none;
-}
-#access-verified .workspace-resume > .workspace-next:not([hidden]) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 3px 24px;
-  margin: 0;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--workspace-line);
-}
-#access-verified .workspace-resume h3 {
-  grid-column: 1;
-  font-size: 16px;
-  line-height: 1.45;
-  margin: 0;
-}
-#access-verified .workspace-resume p {
-  grid-column: 1;
-  font-size: 12px;
-  color: var(--workspace-secondary);
-  margin: 0;
-}
-#access-verified .workspace-resume button {
-  grid-column: 2;
-  grid-row: 1 / span 3;
-  align-self: center;
-  background: transparent;
-  border-color: var(--workspace-line);
-  color: var(--tema-acento);
+#access-verified .workspace-current.study-foundation {
+  display: block;
 }
 #access-verified .workspace-current {
   margin-top: 0;
@@ -477,16 +687,6 @@
   }
   #access-verified .workspace-heading {
     gap: 16px;
-  }
-  #access-verified .workspace-resume > .workspace-next:not([hidden]) {
-    grid-template-columns: 1fr;
-    gap: 6px;
-  }
-  #access-verified .workspace-resume button {
-    grid-column: 1;
-    grid-row: auto;
-    justify-self: start;
-    margin-top: 8px;
   }
   #access-verified .workspace-current {
     grid-template-columns: 1fr;

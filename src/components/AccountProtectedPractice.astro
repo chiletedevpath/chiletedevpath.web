@@ -1,6 +1,8 @@
 ---
 import AccountConsoleTopic from "./AccountConsoleTopic.astro";
 import { sourceTopics } from "../data/source-topics.js";
+import { getProgrammingStudyPlan } from "../data/learning-catalog.js";
+const steps = getProgrammingStudyPlan();
 ---
 
 <section class="workspace-next" data-protected-practice hidden>
@@ -9,27 +11,26 @@ import { sourceTopics } from "../data/source-topics.js";
       <label class="material-mobile-picker">
         Tema
         <select data-topic-picker>
-          <option value="programming-variables">Variables y cambios de estado</option>
-          {sourceTopics.map((topic) => (
-            <option value={topic.id}>{topic.titles.es}</option>
+          {steps.map((step) => (
+            <option value={step.id}>{step.title}</option>
           ))}
         </select>
       </label>
       <p class="workspace-kicker">PROGRAMACIÓN BÁSICA</p>
-      <button type="button" data-topic-select="programming-variables" aria-pressed="true">
-        <span>01 · Práctica</span>Variables y cambios de estado
-      </button>
-      {sourceTopics.map((topic, index) => (
-        <button type="button" data-topic-select={topic.id} aria-pressed="false">
-          <span>{String(index + 2).padStart(2, "0")} · Materiales</span>
-          {topic.titles.es}
+      {steps.map((step, index) => (
+        <button type="button" data-topic-select={step.id} aria-pressed={String(index === 0)}>
+          <span>
+            {String(index + 1).padStart(2, "0")} · {step.kind === "practice" ? "Práctica" : "Tema"}
+          </span>
+          {step.title}
         </button>
       ))}
     </nav>
     <div class="material-panels">
-      <div data-topic-panel="programming-variables" data-topic-active="true">
+      <div data-topic-panel="programming-variables" data-topic-active="false">
         <p class="account-eyebrow">PRÁCTICA · PROGRAMACIÓN BÁSICA</p>
         <h3>Variables y cambios de estado</h3>
+        <p>{steps.find((step) => step.id === "programming-variables").goal}</p>
         <button type="button" data-content-open>
           Abrir práctica
         </button>
@@ -58,6 +59,14 @@ import { sourceTopics } from "../data/source-topics.js";
             </button>
           </div>
         </article>
+        <nav class="study-lesson-navigation" aria-label="Continuar el bloque">
+          <button type="button" data-study-go="programming-types">
+            ← Volver a tipos
+          </button>
+          <button type="button" data-study-overview>
+            Volver al módulo →
+          </button>
+        </nav>
       </div>
       {sourceTopics.map((topic) => (
         <AccountConsoleTopic topic={topic} />

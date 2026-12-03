@@ -1,9 +1,58 @@
 import { initWorkspaceChrome } from "./workspace-chrome.js";
 import { sourceTopics } from "../../data/source-topics.js";
+import { getProgrammingStudyPlan } from "../../data/learning-catalog.js";
 
 export function initWorkspace(root) {
   initWorkspaceChrome(root);
   root.dataset.workspaceView = "learning-personal";
+  const steps = getProgrammingStudyPlan();
+  const records = new Map(steps.map((step) => [step.id, "unknown"]));
+  const renderStudyPlan = () => {
+    const labels = {
+      unknown: "Sin consultar",
+      not_started: "Sin empezar",
+      in_progress: "En curso",
+      completed: "Terminada",
+    };
+    const known = [...records.values()].every((state) => state !== "unknown");
+    const completed = [...records.values()].filter((state) => state === "completed").length;
+    for (const step of steps) {
+      const state = records.get(step.id);
+      root.querySelector(`[data-study-state="${step.id}"]`).textContent = labels[state];
+      root.querySelector(`[data-study-row="${step.id}"]`).dataset.studyProgress = state;
+      root.querySelector(`[data-study-row="${step.id}"] button`).textContent =
+        `${state === "completed" ? "Repasar" : state === "in_progress" ? "Continuar" : step.kind === "practice" ? "Resolver" : "Estudiar"} ${step.kind === "practice" ? "práctica" : "tema"} →`;
+    }
+    root.querySelector("[data-study-summary]").textContent = known
+      ? `${completed} de ${steps.length} actividades marcadas como terminadas.`
+      : "Avance pendiente de consulta.";
+    const meter = root.querySelector("[data-study-meter]");
+    meter.hidden = !known;
+    meter.value = completed;
+    const next =
+      steps.find((step) => records.get(step.id) === "in_progress") ||
+      steps.find((step) => records.get(step.id) !== "completed") ||
+      steps[0];
+    const button = root.querySelector("[data-study-open]");
+    button.dataset.studyGo = next.id;
+    button.textContent = !known
+      ? "Abrir módulo →"
+      : completed === steps.length
+        ? "Repasar módulo →"
+        : completed > 0 || [...records.values()].includes("in_progress")
+          ? "Continuar módulo →"
+          : "Empezar módulo →";
+  };
+  root.addEventListener("learning:progress-state", (event) => {
+    const { activityId, state } = event.detail || {};
+    if (
+      !records.has(activityId) ||
+      !["unknown", "not_started", "in_progress", "completed"].includes(state)
+    )
+      return;
+    records.set(activityId, state);
+    renderStudyPlan();
+  });
   const context = root.querySelector("#workspace-context");
   const params = new URLSearchParams(location.search);
   const requestedTopic = sourceTopics.find((topic) => topic.id === params.get("actividad"));
@@ -53,18 +102,29 @@ export function initWorkspace(root) {
     (event) => {
       const button = event.target.closest("button");
       if (!button || button.disabled) return;
+      if (button.matches("[data-study-overview]")) {
+        navigate("learning-personal");
+        return;
+      }
+      if (button.matches("[data-study-go]")) {
+        const id = button.dataset.studyGo;
+        if (!steps.some((step) => step.id === id)) return;
+        selectTopic(id);
+        navigate("workspace-materials");
+        const panel = root.querySelector(`[data-topic-panel="${id}"]`);
+        panel.querySelector("[data-console-open], [data-content-open]").click();
+        return;
+      }
       if (button.matches("[data-topic-select]")) {
         selectTopic(button.dataset.topicSelect);
         return;
       }
-      if (button.matches("[data-continue-open], [data-content-open]")) {
+      if (button.matches("[data-content-open]")) {
         selectTopic("programming-variables");
         navigate("workspace-materials");
       }
-      if (button.matches("[data-continue-console-open], [data-console-open]")) {
-        const id =
-          button.closest("[data-continue-source]")?.dataset.continueSource ||
-          button.closest("[data-activity-id]")?.dataset.activityId;
+      if (button.matches("[data-console-open]")) {
+        const id = button.closest("[data-activity-id]")?.dataset.activityId;
         selectTopic(id);
         navigate("workspace-materials");
       }
@@ -74,7 +134,9 @@ export function initWorkspace(root) {
   if (requestedTopic) selectTopic(requestedTopic.id);
   new MutationObserver(() => {
     if (!root.querySelector("#access-verified").hidden) return;
-    selectTopic(requestedTopic?.id || "programming-variables");
+    selectTopic(requestedTopic?.id || steps[0].id);
+    records.forEach((_, id) => records.set(id, "unknown"));
+    renderStudyPlan();
     root.querySelector(".account-danger").open = false;
   }).observe(root.querySelector("#access-verified"), {
     attributes: true,

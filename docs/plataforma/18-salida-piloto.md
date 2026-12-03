@@ -1,5 +1,42 @@
 # Salida del piloto alojado
 
+## Recorrido de estudio en revisión local: 02/12/2026
+
+La siguiente iteración organiza Programación básica como un bloque inicial:
+consola, tipos y práctica de cambios de estado. Reutiliza las tres actividades
+existentes, sus versiones y sus permisos; no presenta los quince temas del
+currículo como migrados. El temario completo conserva su destino público.
+
+La vista del módulo muestra objetivos y el estado consultado de cada actividad.
+El resumen cuenta únicamente registros marcados como terminados; no califica
+aprendizaje. Si una consulta falla, el indicador permanece sin confirmar y no
+se representa como cero. El siguiente paso permite estudiar, continuar o repasar.
+
+Cada tema conserva la carga autenticada, verificación de hashes y descarga. La
+secuencia de guía, ejemplos, prácticas y contraste utiliza los filtros de los
+materiales existentes. La práctica de Variables sigue siendo el ejercicio ya
+almacenado en Supabase, no un intérprete de código. Los cambios de pantalla no
+guardan ni completan actividades automáticamente.
+
+Los cambios de avance actualizan el resumen en memoria desde el cliente de
+progreso existente. Este estado de presentación no concede acceso ni sustituye
+Auth o RLS; se reinicia al salir. No se añaden migraciones, seguimiento de visitas,
+notas privadas ni credenciales al frontend. Los cuerpos de los materiales siguen
+fuera del bundle público.
+
+Se reutilizan fuentes y colores de la web pública; se retira el resumen duplicado
+de continuación. Esta iteración se prueba con proveedores simulados antes de una
+revisión alojada con cuentas dedicadas. No está publicada y no autoriza integración
+en `main`, apertura de registro ni migración de cuentas a producción.
+
+Verificación local del 02/12: 32 pruebas unitarias, 59 de interfaz de plataforma
+con proveedores simulados y 36 de la web pública aprobadas. Revisión visual del
+módulo en 1440, 390 y 320 píxeles, ambos temas, y del visor de materiales en
+escritorio. Formato, datos, tipos y tamaño de módulos conformes. Las compilaciones
+pública (36 páginas) y del piloto (40 páginas) finalizaron correctamente; el
+artefacto del piloto no se desplegó. Esto no sustituye una aceptación alojada con
+cuentas reales.
+
 ## Mantenimiento publicado: 01/12/2026
 
 Los commits de mantenimiento `1e7296f` y `ec92c6d` se sincronizaron en
