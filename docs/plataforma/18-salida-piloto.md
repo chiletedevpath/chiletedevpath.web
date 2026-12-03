@@ -1,5 +1,29 @@
 # Salida del piloto alojado
 
+## Publicación de Mi camino: 03/12/2026
+
+Se publicó el commit `2a2e588` en el Worker `chiletedevpath-piloto`, exclusivamente
+en `piloto.chiletedevpath.com`. Versión:
+`87f9b5bf-1cc8-4399-a7dc-8845168cd77a`.
+
+La comprobación alojada confirmó HTTP 200, el acceso «Mi camino» y la retirada de
+la franja bajo el hero. Chromium verificó 1440, 390 y 320 píxeles sin desbordamiento
+horizontal ni errores JavaScript, los quince títulos de Programación básica sin
+enlaces externos a sus materiales y el formulario de acceso disponible. Se revisó
+la captura móvil. No se inició sesión ni se enviaron formularios; se conserva el
+recorrido de aceptación realizado anteriormente por el usuario.
+
+El acceso devuelve `Cache-Control: no-store, max-age=0, private` y
+`X-Robots-Tag: noindex, nofollow, noarchive`. La web principal respondió HTTP 200
+y `main` conservó `f30fbd40ee46e59932f816d66a70e240553c3eed` antes y después.
+No se ejecutó push ni integración a `main`. Los 15 temas y 212 archivos ya se habían
+verificado en Supabase durante la importación registrada abajo; esta publicación
+no repite la importación ni constituye una nueva prueba autenticada de cada archivo.
+
+Los puntos de nombre y publicación quedan completados. La conexión del resto del
+currículo está avanzada con Programación básica, pero siguen pendientes Excel y
+los otros módulos. GitHub no cambió de visibilidad.
+
 ## Mi camino y Programación básica: 02/12/2026
 
 El acceso del encabezado se denomina «Mi camino» (My path en inglés). Se mantiene
