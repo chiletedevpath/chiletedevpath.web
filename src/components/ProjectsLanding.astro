@@ -5,6 +5,7 @@ import "../styles/pages/proyectos.css";
 const { projects, lang = "es" } = Astro.props;
 const en = lang === "en";
 const technologies = new Set(projects.flatMap((project) => project.technologies));
+const pendingCount = projects.filter((project) => project.pendingLabel).length;
 ---
 
 <header class="projects-editorial section-image-hero">
@@ -35,6 +36,10 @@ const technologies = new Set(projects.flatMap((project) => project.technologies)
     <div>
       <span>{technologies.size}</span> {en ? "technologies applied" : "tecnologías aplicadas"}
     </div>
+    <small>
+      {pendingCount} {en ? "in development" : "en desarrollo"} · {projects.length - pendingCount}{" "}
+      {en ? "functional academic deliveries" : "entregas académicas funcionales"}.
+    </small>
     <small>
       {en
         ? "The evidence lives in Academia. Here I share its context."

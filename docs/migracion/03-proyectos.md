@@ -1,5 +1,32 @@
 # Hito 4: Proyectos
 
+## Actualización del catálogo · 4 de diciembre de 2026
+
+El catálogo incluye 14 proyectos en español e inglés: 11 entregas funcionales
+dentro de su alcance académico y 3 en desarrollo (SIGECAP, Ruta Go
+y Panadería Ashuquito). JequeTech está terminado, confirmado por su autor.
+Sistema de Finanzas Personales se incorpora como segunda evidencia de Excel.
+Los totales de portada y del explorador se calculan desde el catálogo.
+
+La etiqueta discreta `En desarrollo` aparece en la lista y el detalle explica
+la validación o implementación pendiente. `pendingLabel` es una decisión
+editorial explícita: las mejoras futuras de una entrega funcional no significan
+que esté sin terminar. No se deducen porcentajes de avance de estas etiquetas.
+ComidaPerucha BD Backend refleja la validación integral con Docker documentada
+en Academia.
+
+JequeTech se clasifica como aplicación Full stack y aparece también en Backend
+y Frontend. Su ficha resume el problema, solución y aprendizaje del informe final.
+La portada `jequetech-cover-v2.webp` es una ilustración generada de un taller
+de reparación de equipos y seguimiento de órdenes, en formato horizontal 16:9.
+Se identifica como ilustración y no representa una captura de la aplicación.
+Sustituye la captura documental que no funcionaba visualmente como portada.
+
+Los demás proyectos conservan sus ilustraciones. Finanzas usa una ilustración de hojas de
+cálculo ya disponible, identificada como ilustración y no como captura real.
+La sustitución por capturas requiere revisar datos personales y credenciales.
+
+
 Estado: implementado y aprobado para cierre local.
 
 ## Alcance

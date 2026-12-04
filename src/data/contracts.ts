@@ -49,6 +49,7 @@ export type AcademicProject = {
   type: string;
   featured: boolean;
   status: string;
+  pendingLabel?: string;
   title: string;
   visual: string;
   progress: number;
@@ -58,6 +59,7 @@ export type AcademicProject = {
   technologies: string[];
   imageSrc: string;
   imageAlt: string;
+  imageKind?: "screenshot" | "illustration";
   description: string;
   details: string[];
   problem: string;

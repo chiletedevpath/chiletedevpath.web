@@ -45,7 +45,9 @@ for (const prefix of ["", "/en"]) {
   test(`maestro-detalle, teclado y filtros ${prefix || "es"}`, async ({ page }) => {
     await page.goto(`${prefix}/proyectos/`);
     const tabs = page.locator("[data-project-option]");
-    await expect(tabs).toHaveCount(9);
+    await expect(tabs).toHaveCount(14);
+    await expect(page.locator(".explorador-opcion .project-pending")).toHaveCount(3);
+    await expect(page.locator(".project-pending-note:visible")).toContainText("MySQL");
     await tabs.first().focus();
     await page.keyboard.press("ArrowDown");
     await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
@@ -53,8 +55,26 @@ for (const prefix of ["", "/en"]) {
     await page.locator("[data-project-search]").fill("zz-no-coincide");
     await expect(page.locator("[data-project-empty]")).toBeVisible();
     await page.locator("[data-project-search]").fill("");
+    await page.locator("[data-project-search]").fill("JequeTech");
+    for (const filter of ["fullstack", "backend", "frontend"]) {
+      await page.locator(`[data-project-filter="${filter}"]`).click();
+      await expect(page.locator("[data-project-option]:visible")).toHaveCount(1);
+      await expect(page.locator("[data-project-panel]:visible h3")).toHaveText("JequeTech");
+    }
+    await expect(
+      page.locator("[data-project-panel]:visible .explorador-media img"),
+    ).toHaveAttribute("src", "/assets/img/projects/jequetech-cover-v2.webp");
+    const coverRatio = await page
+      .locator("[data-project-panel]:visible .explorador-media")
+      .evaluate((element) => element.clientWidth / element.clientHeight);
+    expect(coverRatio).toBeCloseTo(16 / 9, 1);
+    await page.locator("[data-project-search]").fill("");
     await page.locator('[data-project-filter="productividad"]').click();
-    await expect(page.locator("[data-project-option]:visible")).toHaveCount(1);
+    await expect(page.locator("[data-project-option]:visible")).toHaveCount(2);
+    await page.setViewportSize({ width: 320, height: 740 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
   });
 
   test(`movil, tema y contenido sin animacion ${prefix || "es"}`, async ({ page }) => {

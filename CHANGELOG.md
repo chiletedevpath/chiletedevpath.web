@@ -2,6 +2,34 @@
 
 Registro de versiones publicadas de la web oficial de Chilete DevPath.
 
+## V4.13.8
+
+- 04/12/2026: captura documental sustituida por una ilustración horizontal de servicio técnico y seguimiento de órdenes, coherente con las portadas del catálogo y etiquetada como ilustración.
+
+## V4.13.7
+
+- 04/12/2026: portada de JequeTech ajustada a un marco 16:9, conservando la captura completa sin deformación.
+
+## V4.13.6
+
+- 04/12/2026: ficha de JequeTech ampliada con el problema, solución, aprendizaje y tecnologías del informe final.
+- Clasificación Full stack, visible también en Backend y Frontend.
+- Imagen genérica sustituida por la captura del panel principal incluida en la figura 11 del informe, con su proporción original y pie de captura.
+
+## V4.13.5
+
+- 04/12/2026: JequeTech marcado como terminado por confirmación de su autor.
+- Retirada su etiqueta de pendiente en español e inglés; métricas actualizadas a 11 entregas funcionales y 3 proyectos en desarrollo.
+- Versión de caché renovada para distribuir la corrección.
+
+## V4.13.4
+
+- 04/12/2026: catálogo de 14 proyectos académicos en español e inglés.
+- Etiquetas discretas y pendientes documentados para los cuatro proyectos del ciclo 06.
+- Ruta Go y Sistema de Finanzas Personales incorporados; métricas calculadas desde el catálogo.
+- Estado de ComidaPerucha Backend actualizado según la validación integral documentada en Academia.
+- Ilustraciones existentes conservadas y versión de caché renovada.
+
 ## V4.13.3
 
 - 10/10/2026: iconos sociales heredan el color claro del footer.
