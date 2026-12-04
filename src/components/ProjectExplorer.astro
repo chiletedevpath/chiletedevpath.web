@@ -143,6 +143,9 @@ const repositoryLabel = (repository, index, total) => {
                 <span class="explorador-opcion-texto">
                   <strong>{project.title}</strong>
                   <small>{project.type}</small>
+                  {project.pendingLabel && (
+                    <span class="project-pending">{project.pendingLabel}</span>
+                  )}
                 </span>
               </button>
             );
@@ -226,6 +229,12 @@ const repositoryLabel = (repository, index, total) => {
                 </div>
 
                 <div class="explorador-acciones">
+                  {project.pendingLabel && (
+                    <aside class="project-pending-note">
+                      <strong>{isEn ? "Pending work" : "Pendiente por completar"}</strong>
+                      <p>{project.improve}</p>
+                    </aside>
+                  )}
                   {project.demoHref && (
                     <a
                       class="boton boton-secundario boton-externo"

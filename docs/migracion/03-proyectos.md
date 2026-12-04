@@ -1,5 +1,26 @@
 # Hito 4: Proyectos
 
+## Actualización del catálogo · 4 de diciembre de 2026
+
+El catálogo incluye 14 proyectos en español e inglés: 10 entregas funcionales
+dentro de su alcance académico y 4 en desarrollo (SIGECAP, Ruta Go,
+Panadería Ashuquito y JequeTech), según los README actuales de Academia.
+Sistema de Finanzas Personales se incorpora como segunda evidencia de Excel.
+Los totales de portada y del explorador se calculan desde el catálogo.
+
+La etiqueta discreta `En desarrollo` aparece en la lista y el detalle explica
+la validación o implementación pendiente. `pendingLabel` es una decisión
+editorial explícita: las mejoras futuras de una entrega funcional no significan
+que esté sin terminar. No se deducen porcentajes de avance de estas etiquetas.
+ComidaPerucha BD Backend refleja la validación integral con Docker documentada
+en Academia.
+
+Se conservan las ilustraciones existentes: Academia no contiene capturas
+verificadas de los nuevos flujos. Finanzas usa una ilustración de hojas de
+cálculo ya disponible, identificada como ilustración y no como captura real.
+La sustitución por capturas requiere revisar datos personales y credenciales.
+
+
 Estado: implementado y aprobado para cierre local.
 
 ## Alcance

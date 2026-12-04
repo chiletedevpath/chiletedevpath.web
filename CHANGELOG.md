@@ -2,6 +2,14 @@
 
 Registro de versiones publicadas de la web oficial de Chilete DevPath.
 
+## V4.13.4
+
+- 04/12/2026: catálogo de 14 proyectos académicos en español e inglés.
+- Etiquetas discretas y pendientes documentados para los cuatro proyectos del ciclo 06.
+- Ruta Go y Sistema de Finanzas Personales incorporados; métricas calculadas desde el catálogo.
+- Estado de ComidaPerucha Backend actualizado según la validación integral documentada en Academia.
+- Ilustraciones existentes conservadas y versión de caché renovada.
+
 ## V4.13.3
 
 - 10/10/2026: iconos sociales heredan el color claro del footer.
