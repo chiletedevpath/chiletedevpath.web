@@ -46,7 +46,7 @@ for (const prefix of ["", "/en"]) {
     await page.goto(`${prefix}/proyectos/`);
     const tabs = page.locator("[data-project-option]");
     await expect(tabs).toHaveCount(14);
-    await expect(page.locator(".explorador-opcion .project-pending")).toHaveCount(4);
+    await expect(page.locator(".explorador-opcion .project-pending")).toHaveCount(3);
     await expect(page.locator(".project-pending-note:visible")).toContainText("MySQL");
     await tabs.first().focus();
     await page.keyboard.press("ArrowDown");

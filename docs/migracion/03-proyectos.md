@@ -2,9 +2,9 @@
 
 ## Actualización del catálogo · 4 de diciembre de 2026
 
-El catálogo incluye 14 proyectos en español e inglés: 10 entregas funcionales
-dentro de su alcance académico y 4 en desarrollo (SIGECAP, Ruta Go,
-Panadería Ashuquito y JequeTech), según los README actuales de Academia.
+El catálogo incluye 14 proyectos en español e inglés: 11 entregas funcionales
+dentro de su alcance académico y 3 en desarrollo (SIGECAP, Ruta Go
+y Panadería Ashuquito). JequeTech está terminado, confirmado por su autor.
 Sistema de Finanzas Personales se incorpora como segunda evidencia de Excel.
 Los totales de portada y del explorador se calculan desde el catálogo.
 

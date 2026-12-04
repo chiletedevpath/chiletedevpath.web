@@ -2,6 +2,12 @@
 
 Registro de versiones publicadas de la web oficial de Chilete DevPath.
 
+## V4.13.5
+
+- 04/12/2026: JequeTech marcado como terminado por confirmación de su autor.
+- Retirada su etiqueta de pendiente en español e inglés; métricas actualizadas a 11 entregas funcionales y 3 proyectos en desarrollo.
+- Versión de caché renovada para distribuir la corrección.
+
 ## V4.13.4
 
 - 04/12/2026: catálogo de 14 proyectos académicos en español e inglés.
