@@ -2,6 +2,10 @@
 
 Registro de versiones publicadas de la web oficial de Chilete DevPath.
 
+## V4.13.8
+
+- 04/12/2026: captura documental sustituida por una ilustración horizontal de servicio técnico y seguimiento de órdenes, coherente con las portadas del catálogo y etiquetada como ilustración.
+
 ## V4.13.7
 
 - 04/12/2026: portada de JequeTech ajustada a un marco 16:9, conservando la captura completa sin deformación.

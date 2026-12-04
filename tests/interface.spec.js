@@ -63,7 +63,7 @@ for (const prefix of ["", "/en"]) {
     }
     await expect(
       page.locator("[data-project-panel]:visible .explorador-media img"),
-    ).toHaveAttribute("src", "/assets/img/projects/jequetech-dashboard.webp");
+    ).toHaveAttribute("src", "/assets/img/projects/jequetech-cover-v2.webp");
     const coverRatio = await page
       .locator("[data-project-panel]:visible .explorador-media")
       .evaluate((element) => element.clientWidth / element.clientHeight);

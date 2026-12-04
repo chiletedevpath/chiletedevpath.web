@@ -155,9 +155,9 @@ export const academicProjects = [
       "JPA / Hibernate",
       "Jakarta Validation",
     ],
-    imageSrc: "/assets/img/projects/jequetech-dashboard.webp",
+    imageSrc: "/assets/img/projects/jequetech-cover-v2.webp",
     imageAlt:
-      "Panel principal de JequeTech reproducido del informe final, con datos de demostración.",
+      "Ilustración de un taller de reparación de equipos y el seguimiento de órdenes de servicio de JequeTech.",
     description:
       "Aplicación web que centraliza clientes, equipos y órdenes de servicio, desde la recepción hasta el diagnóstico, la reparación y la entrega.",
     details: [
@@ -175,7 +175,7 @@ export const academicProjects = [
     href: "https://github.com/chiletedevpath/academia/tree/main/utp/ciclo-06/marcos-de-desarrollo-web/jequetech",
     action: "Ver documentación",
     filterTags: ["fullstack", "backend", "frontend"],
-    imageKind: "screenshot",
+    imageKind: "illustration",
   },
   {
     id: "control-obras-construccion-excel",
@@ -626,8 +626,8 @@ export const academicProjectsEn = [
       "JPA / Hibernate",
       "Jakarta Validation",
     ],
-    imageSrc: "/assets/img/projects/jequetech-dashboard.webp",
-    imageAlt: "JequeTech dashboard reproduced from the final report, with demonstration data.",
+    imageSrc: "/assets/img/projects/jequetech-cover-v2.webp",
+    imageAlt: "Illustration of a computer repair workshop and JequeTech service-order tracking.",
     description:
       "Web application that centralizes customers, equipment and service orders, from reception through diagnosis, repair and delivery.",
     details: [
@@ -645,7 +645,7 @@ export const academicProjectsEn = [
     href: "https://github.com/chiletedevpath/academia/tree/main/utp/ciclo-06/marcos-de-desarrollo-web/jequetech",
     action: "View documentation",
     filterTags: ["fullstack", "backend", "frontend"],
-    imageKind: "screenshot",
+    imageKind: "illustration",
   },
   {
     id: "control-obras-construccion-excel",

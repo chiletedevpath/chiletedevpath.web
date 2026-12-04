@@ -176,7 +176,7 @@ const repositoryLabel = (repository, index, total) => {
                 <figure
                   class:list={[
                     "explorador-media",
-                    { "explorador-media-captura": project.imageKind === "screenshot" },
+                    { "explorador-media-horizontal": Boolean(project.imageKind) },
                   ]}
                 >
                   <img
