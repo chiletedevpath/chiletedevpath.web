@@ -2,6 +2,12 @@
 
 Registro de versiones publicadas de la web oficial de Chilete DevPath.
 
+## V4.13.6
+
+- 04/12/2026: ficha de JequeTech ampliada con el problema, solución, aprendizaje y tecnologías del informe final.
+- Clasificación Full stack, visible también en Backend y Frontend.
+- Imagen genérica sustituida por la captura del panel principal incluida en la figura 11 del informe, con su proporción original y pie de captura.
+
 ## V4.13.5
 
 - 04/12/2026: JequeTech marcado como terminado por confirmación de su autor.

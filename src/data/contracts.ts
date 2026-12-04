@@ -58,6 +58,7 @@ export type AcademicProject = {
   technologies: string[];
   imageSrc: string;
   imageAlt: string;
+  imageKind?: "screenshot";
   description: string;
   details: string[];
   problem: string;

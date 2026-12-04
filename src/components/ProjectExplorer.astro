@@ -173,7 +173,12 @@ const repositoryLabel = (repository, index, total) => {
               hidden={index !== 0}
             >
               <div class="explorador-presentacion">
-                <figure class="explorador-media">
+                <figure
+                  class:list={[
+                    "explorador-media",
+                    { "explorador-media-captura": project.imageKind === "screenshot" },
+                  ]}
+                >
                   <img
                     src={project.imageSrc}
                     alt={project.imageAlt}
@@ -182,7 +187,14 @@ const repositoryLabel = (repository, index, total) => {
                     height="628"
                   />
                   <figcaption>
-                    {project.visual} · {isEn ? "Illustration" : "Ilustración"}
+                    {project.visual} ·{" "}
+                    {project.imageKind === "screenshot"
+                      ? isEn
+                        ? "Report screenshot"
+                        : "Captura del informe"
+                      : isEn
+                        ? "Illustration"
+                        : "Ilustración"}
                   </figcaption>
                 </figure>
 

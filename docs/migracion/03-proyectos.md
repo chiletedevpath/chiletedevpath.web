@@ -15,8 +15,14 @@ que esté sin terminar. No se deducen porcentajes de avance de estas etiquetas.
 ComidaPerucha BD Backend refleja la validación integral con Docker documentada
 en Academia.
 
-Se conservan las ilustraciones existentes: Academia no contiene capturas
-verificadas de los nuevos flujos. Finanzas usa una ilustración de hojas de
+JequeTech se clasifica como aplicación Full stack y aparece también en Backend
+y Frontend. Su ficha resume el problema, solución y aprendizaje del informe final.
+La imagen `jequetech-dashboard.webp` reproduce la figura 11 del informe entregado
+por el autor (página PDF 53): panel principal con datos de demostración. Se conserva
+la proporción original y se identifica como captura del informe; no se presenta
+como una captura nueva de la versión final.
+
+Los demás proyectos conservan sus ilustraciones. Finanzas usa una ilustración de hojas de
 cálculo ya disponible, identificada como ilustración y no como captura real.
 La sustitución por capturas requiere revisar datos personales y credenciales.
 

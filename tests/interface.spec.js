@@ -55,6 +55,16 @@ for (const prefix of ["", "/en"]) {
     await page.locator("[data-project-search]").fill("zz-no-coincide");
     await expect(page.locator("[data-project-empty]")).toBeVisible();
     await page.locator("[data-project-search]").fill("");
+    await page.locator("[data-project-search]").fill("JequeTech");
+    for (const filter of ["fullstack", "backend", "frontend"]) {
+      await page.locator(`[data-project-filter="${filter}"]`).click();
+      await expect(page.locator("[data-project-option]:visible")).toHaveCount(1);
+      await expect(page.locator("[data-project-panel]:visible h3")).toHaveText("JequeTech");
+    }
+    await expect(
+      page.locator("[data-project-panel]:visible .explorador-media img"),
+    ).toHaveAttribute("src", "/assets/img/projects/jequetech-dashboard.webp");
+    await page.locator("[data-project-search]").fill("");
     await page.locator('[data-project-filter="productividad"]').click();
     await expect(page.locator("[data-project-option]:visible")).toHaveCount(2);
     await page.setViewportSize({ width: 320, height: 740 });

@@ -410,6 +410,9 @@
     font-size: 1.1rem;
   }
 }
+.explorador-media.explorador-media-captura {
+  aspect-ratio: 1063 / 865;
+}
 .project-pending {
   display: inline-block;
   width: fit-content;
