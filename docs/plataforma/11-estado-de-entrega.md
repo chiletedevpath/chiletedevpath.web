@@ -1,9 +1,22 @@
 # Estado de entrega de la plataforma
 
 ID: CDP-PLAT-11. Revisión 1.0. Fecha: 2026-11-06.
-Responsable: propietario de Chilete DevPath. Estado: pendiente de publicación.
+Responsable: propietario de Chilete DevPath. Estado del expediente original:
+pendiente de publicación en noviembre de 2026.
 
-## Resultado consolidado
+## Lectura vigente: 04/12/2026
+
+El piloto restringido ya está alojado y el acceso superpuesto está publicado.
+Programación básica incorpora quince temas y 212 archivos. Las versiones y las
+pruebas vigentes están en [18 · Salida del piloto](18-salida-piloto.md).
+
+Las tablas y decisiones siguientes son antecedentes de la fase local: no describen
+la publicación actual ni autorizan repetir migraciones. Las pruebas aisladas de
+restauración posteriores no sustituyen el ensayo operativo del entorno remoto.
+Siguen pendientes Excel, otros módulos, progreso global y las evidencias operativas
+para abrir cuentas al público. Consultar el índice vigente antes de ejecutar cambios.
+
+## Resultado consolidado de la fase local
 
 | Bloque | Resultado | Límite |
 | --- | --- | --- |
@@ -59,15 +72,16 @@ Comprueba permisos y rechazo de confirmación incorrecta; no solicita eliminaci�
 No imprimir archivos de credenciales. No usar el informe como evidencia de un
 borrado real o de autorización administrativa con MFA.
 
-## Pendientes que realmente bloquean publicar cuentas
+## Pendientes históricos para publicar cuentas
 
 1. Borrado integral con cuenta desechable, sin usar ninguna cuenta existente.
 2. Ensayo de recuperación de MFA y respaldo/restauración del entorno real con
    custodia y tiempos de recuperación definidos.
 3. Verificación de límites contra abuso, remitente autenticado y conservación de
    datos, registros y copias; aprobación de la política de privacidad de cuentas.
-4. Entorno alojado de pruebas con URLs y orígenes exactos, validación integral y
-   aprobación de despliegue. El código de eliminación sigue limitado al origen local.
+4. El alojamiento y los orígenes del piloto se completaron después de esta fase.
+   El registro 18 documenta la publicación y sus límites; no repetir este requisito
+   como si el piloto todavía estuviera limitado al origen local.
 
 Estos pendientes se cierran por bloque, no repitiendo pruebas ya aprobadas sin
 un cambio concreto. La prueba de borrado queda aplazada para no exigir nuevas

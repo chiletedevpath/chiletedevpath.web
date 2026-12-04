@@ -1,5 +1,42 @@
 # Salida del piloto alojado
 
+## Mantenimiento y reconciliación: 04/12/2026
+
+Se corrige GHSA-37g9-w4hg-h9qr en las herramientas de desarrollo mediante la
+actualización de Wrangler 4.157.0 a 4.171.0. Miniflare queda en
+5.20261201.0-beta y la única copia de `ws` pasa de 8.21.0 a 8.23.1. No se añaden
+overrides ni se desactiva la auditoría. `npm ci` y `npm run dependencies:check`
+confirman una instalación reproducible y cero vulnerabilidades notificadas.
+No se afirma haber reproducido un ataque ni que este cambio sea una auditoría
+de seguridad completa del sitio publicado.
+
+Referencia del lockfile reconciliado, SHA-256:
+`5c0a04bfbbd9505046a4108731e059458a673d272d2abe3ff6f5b8128f0bc833`.
+La corrección está en `030012d`; la integración de los seis commits ya publicados
+de proyectos está en `99527b8`, dentro de `entrega/piloto-acceso`, no en `main`.
+
+Los siete archivos locales de proyectos y sus dos imágenes se respaldaron antes
+de integrar. El resultado se comparó con el respaldo: archivos idénticos e imágenes
+con el mismo hash. No se descartó trabajo. Se conserva el stash local
+`4c44f14215348800f2d9a7916a1873fa81de5936`; no debe reaplicarse sin comparación,
+porque sus cambios ya están incluidos en los commits integrados.
+
+El índice de plataforma y el expediente 11 distinguen ahora estado vigente y
+antecedentes. Las importaciones existentes no deben repetirse. El siguiente bloque
+funcional es Excel y el progreso global; la apertura de registro, recuperación de
+MFA, restauración remota y privacidad de GitHub siguen pendientes según el índice.
+
+No se ejecuta un nuevo despliegue en este mantenimiento. El piloto alojado conserva
+la versión publicada el 03/12; la sincronización autorizada afecta solo a la rama
+remota del piloto. `main` permanece en `5871633d1d7ae138898a5d2185acf6d426260f9a`.
+
+Verificación del conjunto reconciliado: 36 pruebas de la web pública, 68 de interfaz
+de plataforma con servicios simulados, 32 unitarias de plataforma, 12 del Worker,
+cinco de contacto y cinco de PWA aprobadas. Instalación limpia, auditoría, datos,
+tipos, formato, tamaño de módulos, PWA, ambas compilaciones y simulaciones de los
+dos Workers conformes. No se abrieron cuentas, no se modificó Supabase y no se
+ensayó una restauración remota durante este mantenimiento.
+
 ## Login compacto: 03/12/2026
 
 Se reduce el diálogo a marca, curso, modos de acceso y campos. Se retiran de la

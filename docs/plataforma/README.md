@@ -1,18 +1,18 @@
 # Plataforma de estudiantes
 
-## Estado vigente: 30/11/2026
+## Estado vigente: 04/12/2026
 
-El [piloto alojado](18-salida-piloto.md) está publicado en `https://piloto.chiletedevpath.com/acceso/` y aceptado por el propietario dentro de su alcance restringido. La estructura reutilizable y los dos temas se documentan en [17 · Temas reutilizables](17-temas-reutilizables.md). No repetir las importaciones.
+El [piloto alojado](18-salida-piloto.md) está publicado en `https://piloto.chiletedevpath.com/`. «Mi camino» y los módulos con cuenta abren el login sobre la página, sin cambiar la URL principal. Programación básica tiene quince temas y 212 archivos importados. El bloque inicial conserva su resumen de dos temas y una práctica; no representa el avance global del curso. No repetir las importaciones.
 
-El expediente 01–12 conserva decisiones y evidencias de fases anteriores. Para contenido autenticado y progreso educativo prevalecen los registros [13](13-catalogo-y-progreso.md), [14](14-entrega-contenido.md), [15](15-migracion-contenido.md) y [16](16-primer-tema-privado.md). Las instrucciones marcadas como pendientes en documentos anteriores deben contrastarse con esos registros antes de ejecutar operaciones remotas. La web pública no incorpora todavía el acceso de estudiantes.
+El expediente 01–12 conserva decisiones y evidencias de fases anteriores. El estado alojado vigente y las versiones publicadas se registran en [18 · Salida del piloto](18-salida-piloto.md). Los documentos 13–17 describen los contratos y la evolución de contenido y avance. Una instrucción histórica no autoriza repetir una migración o importación. La web pública sigue separada del piloto y no incorpora todavía el acceso de estudiantes.
 
-El registro sigue restringido a correos autorizados en Supabase de pruebas. El propietario confirmó acceso, materiales, continuidad del avance y recuperación de contraseña en el dominio del piloto; el registro de aceptación distingue las pruebas declaradas de las observadas. La migración del currículo y la apertura general no forman parte de esta entrega. No existe certificación ISO ni garantía de ausencia de vulnerabilidades.
+El registro sigue restringido a correos autorizados en Supabase de pruebas. Las aceptaciones previas de acceso, avance y recuperación se conservan en el registro de publicación; no equivalen a probar cada versión con cuentas reales. Faltan Excel, los otros módulos restringidos y el progreso global. La privacidad de GitHub está aplazada por decisión del propietario. No se autoriza registro público ni se declara certificación o ausencia de vulnerabilidades.
 
 | Control documental      | Valor                                                                              |
 | ----------------------- | ---------------------------------------------------------------------------------- |
 | Identificador           | CDP-PLAT-00                                                                        |
-| Revisión documental     | 1.1                                                                                |
-| Fecha de revisión       | 2026-11-30                                                                         |
+| Revisión documental     | 1.2                                                                                |
+| Fecha de revisión       | 2026-12-04                                                                         |
 | Responsable y aprobador | Propietario de Chilete DevPath                                                     |
 | Estado documental       | Actualizado con aceptación del piloto restringido                                  |
 | Estado del producto     | Piloto alojado con servicios de pruebas; no autorizado para registro público        |
@@ -20,8 +20,9 @@ El registro sigue restringido a correos autorizados en Supabase de pruebas. El p
 
 ## Objetivo y alcance
 
-Definir y verificar acceso, perfil propio, autorización, avance de Fundamentos y
-recuperación de contraseña. La web pública sigue siendo independiente del piloto.
+Definir y verificar acceso, perfil propio, autorización, avance de Fundamentos,
+materiales y avance por actividad de Programación básica y recuperación de
+contraseña. La web pública sigue siendo independiente del piloto.
 Incluye Astro, alojamiento independiente del piloto en Cloudflare, Supabase
 `chiletedevpath-pruebas` y Brevo para correo de
 autenticación. EmailJS permanece como servicio de contacto, fuera de este flujo.
@@ -52,6 +53,12 @@ pantalla no equivale a autorizar registro público o aceptar todos los riesgos.
 | CDP-PLAT-10 | [Integración local](10-integracion-local.md)             | Navegación y práctica conectadas; sin publicación de cuentas                             |
 | CDP-PLAT-11 | [Estado de entrega](11-estado-de-entrega.md)             | Estado consolidado, continuidad optativa y bloqueos reales de publicación                |
 | CDP-PLAT-12 | [Interfaces locales](12-interfaces-locales.md)           | Registro, espacio de estudiante y administración para revisión visual, sin altas remotas |
+| CDP-PLAT-13 | [Catálogo y progreso](13-catalogo-y-progreso.md) | Contratos de actividades y permisos |
+| CDP-PLAT-14 | [Entrega de contenido](14-entrega-contenido.md) | Acceso autenticado a materiales |
+| CDP-PLAT-15 | [Migración de contenido](15-migracion-contenido.md) | Preparación de contenido privado |
+| CDP-PLAT-16 | [Primer tema privado](16-primer-tema-privado.md) | Antecedente de la primera importación |
+| CDP-PLAT-17 | [Temas reutilizables](17-temas-reutilizables.md) | Formato de materiales y evolución del visor |
+| CDP-PLAT-18 | [Salida del piloto](18-salida-piloto.md) | Estado alojado vigente, versiones, pruebas y pendientes |
 
 Esta matriz registra el estado global. Los documentos especializados describen
 contratos y procedimientos; sus secciones históricas no sustituyen el estado
