@@ -42,7 +42,12 @@ test("catalog has stable bilingual IDs and the five agreed public modules", () =
       .flatMap((module) => module.activities)) {
       if (activity.delivery === "authenticated") {
         assert.equal(activity.href, "/acceso/");
-        assert.equal(activity.access, "account");
+        assert.equal(
+          activity.access,
+          activity.id.startsWith("excel-")
+            ? modules.find((module) => module.id === activity.moduleId).access
+            : "account",
+        );
         continue;
       }
       assert.ok(existsSync(new URL(`../../src/pages${activity.href}index.astro`, import.meta.url)));

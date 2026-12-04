@@ -1,8 +1,10 @@
 import { initContentProgress } from "./content-progress.js";
 import { initConsoleTopic } from "./console-topic.js";
+import { initExcelContent } from "./excel-content.js";
 export function initProtectedContent(client, root) {
   const panel = root.querySelector("[data-protected-practice]");
   const consoleTopic = initConsoleTopic(client, root, panel);
+  const excel = initExcelContent(client, root, panel);
   const $ = (name) => panel.querySelector(`[data-content-${name}]`);
   const progress = initContentProgress(client, panel);
   let epoch = 0;
@@ -17,6 +19,7 @@ export function initProtectedContent(client, root) {
   };
   const reset = () => {
     consoleTopic.reset();
+    excel.reset();
     progress.reset();
     epoch++;
     controller?.abort();
@@ -39,6 +42,8 @@ export function initProtectedContent(client, root) {
     await progress.activate(subject);
     if (generation !== epoch) return;
     await consoleTopic.activate(subject);
+    if (generation !== epoch) return;
+    await excel.activate(subject);
   };
   $("open").addEventListener("click", async () => {
     if (!active) return;

@@ -1,5 +1,38 @@
 # Salida del piloto alojado
 
+## Conexión local de Excel y avance global: 04/12/2026
+
+El cliente incorpora los diez temas de Excel en Materiales y en Mi camino, con
+selector por curso en escritorio y selector de temas en móvil. El acceso a un
+módulo restringido de Excel conserva el diálogo de login y la URL del catálogo;
+tras autenticarse abre el tema solicitado. Los tres módulos básicos mantienen
+su acceso público anterior.
+
+Los libros se solicitan al handler existente con el JWT del estudiante. El cliente
+valida actividad, módulo, versión, idioma, formato, nombres autorizados, duplicados,
+longitud, cabecera ZIP y SHA-256 antes de ofrecer cualquier descarga. No interpreta
+ni ejecuta el libro en el navegador. El cierre de sesión aborta solicitudes, retira
+archivos y revoca URLs temporales; una respuesta atrasada no restaura contenido.
+
+El avance usa la RPC existente, revisión esperada e identificador de reintento.
+Descargar no guarda avance. La consulta fallida mantiene el estado desconocido y
+bloquea el guardado. El resumen reúne las 27 actividades configuradas con progreso:
+Fundamentos, dieciséis de Programación básica y diez de Excel. No cuenta módulos
+planeados, no guarda respuestas y no representa calificaciones. Solo muestra un
+total cuando todas las consultas han terminado correctamente.
+
+Verificación: 75 pruebas de interfaz con servicios simulados, 36 de la web pública, 35 unitarias,
+importación PostgreSQL aislada con doce hashes exactos, datos, tipos, formato,
+tamaño de módulos y compilaciones pública (36 páginas) y piloto (40) correctas.
+Revisión visual en 1440 y 390 píxeles, temas claro y oscuro. Las pruebas de transporte
+usan bytes sintéticos; las de PostgreSQL contrastan los doce libros originales.
+
+Pendiente remoto: la sesión del editor SQL de `chiletedevpath-pruebas` venció.
+No se ha aplicado `excel-import.sql` ni desplegado este cliente. No publicar este
+artefacto antes de cargar y verificar los diez módulos, las doce descargas y su
+avance en el proyecto de pruebas. El piloto alojado conserva la versión anterior.
+No se cambia `main`, el registro, Auth, RLS ni las credenciales.
+
 ## Preparación de Excel: 04/12/2026
 
 `node scripts/prepare-excel-content.mjs` prepara diez módulos y doce libros XLSX

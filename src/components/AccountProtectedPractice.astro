@@ -1,5 +1,7 @@
 ---
 import AccountConsoleTopic from "./AccountConsoleTopic.astro";
+import AccountExcelTopic from "./AccountExcelTopic.astro";
+import { excelTopics } from "../data/excel-topics.js";
 import { sourceTopics } from "../data/source-topics.js";
 import { getProgrammingSequence } from "../data/learning-catalog.js";
 const steps = getProgrammingSequence();
@@ -7,16 +9,32 @@ const steps = getProgrammingSequence();
 
 <section class="workspace-next" data-protected-practice hidden>
   <div class="material-workspace">
-    <nav class="material-topics" aria-label="Temas de Programación básica">
+    <nav class="material-topics" aria-label="Temas de estudio">
+      <label class="material-course-picker">
+        Curso
+        <select data-course-picker>
+          <option value="programming">Programación básica</option>
+          <option value="excel">Excel y productividad</option>
+        </select>
+      </label>
       <label class="material-mobile-picker">
         Tema
         <select data-topic-picker>
-          {steps.map((step) => (
-            <option value={step.id}>{step.title}</option>
-          ))}
+          <optgroup label="Programación básica">
+            {steps.map((step) => (
+              <option value={step.id}>{step.title}</option>
+            ))}
+          </optgroup>
+          <optgroup label="Excel y productividad">
+            {excelTopics.map((topic) => (
+              <option value={topic.id}>{topic.titles.es}</option>
+            ))}
+          </optgroup>
         </select>
       </label>
-      <p class="workspace-kicker">PROGRAMACIÓN BÁSICA</p>
+      <p class="workspace-kicker" data-material-course-title>
+        PROGRAMACIÓN BÁSICA
+      </p>
       {steps.map((step) => (
         <button
           type="button"
@@ -29,6 +47,12 @@ const steps = getProgrammingSequence();
               : `${sourceTopics.find((topic) => topic.id === step.id).folder.slice(0, 2)} · Tema`}
           </span>
           {step.title}
+        </button>
+      ))}
+      {excelTopics.map((topic, index) => (
+        <button type="button" data-topic-select={topic.id} aria-pressed="false" hidden>
+          <span>{String(index).padStart(2, "0")} · Tema</span>
+          {topic.titles.es}
         </button>
       ))}
     </nav>
@@ -76,6 +100,9 @@ const steps = getProgrammingSequence();
       </div>
       {sourceTopics.map((topic) => (
         <AccountConsoleTopic topic={topic} />
+      ))}
+      {excelTopics.map((topic) => (
+        <AccountExcelTopic topic={topic} />
       ))}
     </div>
   </div>

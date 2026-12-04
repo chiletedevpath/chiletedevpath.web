@@ -1,0 +1,28 @@
+---
+import { excelTopics } from "../data/excel-topics.js";
+---
+
+<section class="study-module" aria-labelledby="excel-module-heading">
+  <p class="account-eyebrow">PRODUCTIVIDAD Y DATOS</p>
+  <h2 id="excel-module-heading">Excel y productividad</h2>
+  <p>Libros de práctica y seguimiento por tema.</p>
+  <details class="study-continuation">
+    <summary>Ver los {excelTopics.length} temas de Excel</summary>
+    <ol class="study-syllabus">
+      {excelTopics.map((topic, index) => (
+        <li>
+          <span class="study-step-number">{String(index).padStart(2, "0")}</span>
+          <div>
+            <h3>{topic.titles.es}</h3>
+            <span class="study-step-state" data-global-state={topic.id}>
+              Sin consultar
+            </span>
+          </div>
+          <button type="button" data-study-go={topic.id}>
+            Abrir tema →
+          </button>
+        </li>
+      ))}
+    </ol>
+  </details>
+</section>

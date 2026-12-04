@@ -1,4 +1,63 @@
 /* Workspace views: overview, focused materials, profile and account security. */
+.learning-global {
+  padding-bottom: 24px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--workspace-line);
+}
+.learning-global h2 {
+  font-size: 20px;
+}
+.learning-global p {
+  font-size: 14px;
+}
+.learning-global .learning-global-note {
+  font-size: 12px;
+  color: var(--workspace-secondary);
+}
+.learning-global progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--tema-acento);
+}
+.workbook-files {
+  list-style: none;
+  padding: 0;
+}
+.workbook-files li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--workspace-line);
+}
+.workbook-files li span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.material-course-picker {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+}
+.material-course-picker select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px;
+  font: inherit;
+  color: var(--workspace-ink);
+  background: var(--workspace-surface);
+  border: 1px solid var(--workspace-line);
+  border-radius: 4px;
+}
+@media (max-width: 700px) {
+  #access-verified .material-course-picker {
+    display: none;
+  }
+}
 .access {
   font-family: var(--fuente-base);
 }

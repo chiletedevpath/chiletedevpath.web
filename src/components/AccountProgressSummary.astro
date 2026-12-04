@@ -1,0 +1,22 @@
+---
+import { sourceTopics } from "../data/source-topics.js";
+import { excelTopics } from "../data/excel-topics.js";
+const total = 2 + sourceTopics.length + excelTopics.length;
+---
+
+<section class="learning-global" aria-labelledby="global-progress-heading">
+  <h2 id="global-progress-heading">Mi avance</h2>
+  <p data-global-summary role="status">
+    Avance pendiente de consulta.
+  </p>
+  <progress
+    data-global-meter
+    max={total}
+    value="0"
+    aria-label="Actividades terminadas"
+    hidden
+  ></progress>
+  <p class="learning-global-note">
+    Actividades que has marcado como terminadas. No es una calificación.
+  </p>
+</section>

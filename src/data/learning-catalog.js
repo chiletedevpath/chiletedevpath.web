@@ -2,6 +2,7 @@ import { getLearningPaths } from "./ruta.js";
 import { getModulePage } from "./module-pages.js";
 import { sourceTopics } from "./source-topics.js";
 import { programmingTopics } from "./programming-basics.js";
+import { excelTopics } from "./excel-topics.js";
 
 // Metadata only: private exercise bodies must never be bundled here.
 const activities = [
@@ -35,6 +36,7 @@ const activities = [
     progress: { checkpoints: ["read", "compare"], reporting: "self_reported" },
   },
   ...sourceTopics,
+  ...excelTopics,
 ];
 
 export function getLearningCatalog(lang = "es") {

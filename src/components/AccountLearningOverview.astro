@@ -1,12 +1,16 @@
 ---
 import AccountLearningCatalog from "./AccountLearningCatalog.astro";
 import AccountStudyPlan from "./AccountStudyPlan.astro";
+import AccountExcelOverview from "./AccountExcelOverview.astro";
+import AccountProgressSummary from "./AccountProgressSummary.astro";
 import { getLearningActivity } from "../data/learning-catalog.js";
 const activity = getLearningActivity("fundamentals-input-process-output");
 ---
 
 <div id="learning-personal" hidden class="workspace-section">
+  <AccountProgressSummary />
   <AccountStudyPlan />
+  <AccountExcelOverview />
   <div class="workspace-section-heading">
     <div>
       <p class="account-eyebrow">FUNDAMENTOS</p>

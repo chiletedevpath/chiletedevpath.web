@@ -297,7 +297,7 @@ test("recorrido de estudio conecta modulo, temas, practica y contrato de avance"
   await practice.locator("[data-study-overview]").click();
   await expect(page.locator("[data-study-meter]")).toHaveAttribute("value", "3");
   await expect(page.locator("[data-study-open]")).toHaveText("Repasar módulo →");
-  await page.locator(".study-continuation > summary").click();
+  await page.getByText("Continuar Programación básica · 13 temas más", { exact: true }).click();
   await page.locator('.study-continuation [data-study-go="programming-operators"]').click();
   await expect(
     page.locator('[data-topic-panel="programming-operators"] [data-console-count]'),

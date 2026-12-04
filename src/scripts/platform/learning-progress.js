@@ -35,6 +35,14 @@ export function initLearningProgress(client, root) {
   const dirty = () =>
     !current || pending.state !== current.state || pending.checkpoint !== current.checkpoint;
   const buttons = () => {
+    root.dispatchEvent(
+      new CustomEvent("learning:progress-state", {
+        detail: {
+          activityId: activity,
+          state: active && ready && !loading ? current?.state || "not_started" : "unknown",
+        },
+      }),
+    );
     $("#learning-save").disabled = !active || !ready || loading || saving || !dirty();
     $("#learning-reload").disabled = !active || loading || saving;
     $("#learning-open").disabled = !active || !ready || loading;

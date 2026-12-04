@@ -1,0 +1,40 @@
+---
+const { topic } = Astro.props;
+---
+
+<section
+  data-excel-topic
+  data-activity-id={topic.id}
+  data-topic-panel={topic.id}
+  data-topic-active="false"
+>
+  <p class="account-eyebrow">EXCEL Y PRODUCTIVIDAD</p>
+  <h3>{topic.titles.es}</h3>
+  <p>{topic.goal}</p>
+  <button type="button" data-excel-open disabled>
+    Abrir libros de práctica
+  </button>
+  <p data-excel-status role="status"></p>
+  <ul class="workbook-files" data-excel-files></ul>
+  <div data-excel-progress hidden>
+    <p data-practice-record></p>
+    <p data-practice-status role="status"></p>
+    <p>El avance lo marcas tú. Tus respuestas permanecen en el archivo.</p>
+    <div class="workspace-practice-actions">
+      <button type="button" data-practice-start>
+        Guardar tema como iniciado
+      </button>
+      <button type="button" data-practice-complete>
+        Marcar tema como terminado
+      </button>
+      <button type="button" data-practice-reload>
+        Actualizar avance
+      </button>
+    </div>
+  </div>
+  <nav class="study-lesson-navigation" aria-label="Volver a Mi camino">
+    <button type="button" data-study-overview>
+      ← Volver a Mi camino
+    </button>
+  </nav>
+</section>
