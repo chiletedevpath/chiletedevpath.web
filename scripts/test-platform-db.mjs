@@ -2,6 +2,7 @@ import { spawn, spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import { sourceTopics } from "../src/data/source-topics.js";
 
 const image = "postgres:17-alpine";
@@ -86,6 +87,41 @@ try {
     });
     assert.equal(result.trim(), "13|189");
     console.log("PASS: atomic expansion import, 13 topics and 189 materials");
+  }
+  if (process.argv.includes("--excel")) {
+    const sql = readFileSync(
+      new URL("../.local-content/excel-import.sql", import.meta.url),
+      "utf8",
+    );
+    const args = ["exec", "-i", name, "psql", "-X", "-v", "ON_ERROR_STOP=1", "-U", "postgres"];
+    docker(args, { input: sql });
+    const output = docker(["exec", "-i", name, "psql", "-X", "-At", "-U", "postgres"], {
+      input: `select jsonb_build_object('activityId',c.activity_id,'path',m->>'path','base64',m->>'base64')
+        from public.learning_content c cross join lateral jsonb_array_elements(c.body->'materials') m
+        where c.body->>'format'='workbook-bundle-v1' order by c.activity_id,m->>'path';`,
+    });
+    const rows = output
+      .trim()
+      .split(/\r?\n/)
+      .map((line) => JSON.parse(line));
+    const manifest = JSON.parse(
+      readFileSync(new URL("../.local-content/excel-manifest.json", import.meta.url), "utf8"),
+    );
+    assert.equal(rows.length, 12);
+    assert.equal(new Set(rows.map((row) => row.activityId)).size, 10);
+    for (const row of rows) {
+      const file = manifest.find(
+        (entry) => entry.activityId === row.activityId && entry.path === row.path,
+      );
+      assert.ok(file);
+      const bytes = Buffer.from(row.base64, "base64");
+      assert.equal(bytes.length, file.bytes);
+      assert.equal(createHash("sha256").update(bytes).digest("hex"), file.sha256);
+    }
+    assert.throws(() => docker(args, { input: sql }), /duplicate key/);
+    console.log(
+      "PASS: Excel import, 10 modules, 12 exact workbook hashes, duplicate import rejected",
+    );
   }
   const topicArgument = process.argv.find((value) => value.startsWith("--topic="));
   if (topicArgument) {

@@ -1,5 +1,28 @@
 # Salida del piloto alojado
 
+## Preparación de Excel: 04/12/2026
+
+`node scripts/prepare-excel-content.mjs` prepara diez módulos y doce libros XLSX
+desde la lista explícita de `excel-practices.js`. Conserva los bytes originales;
+no recalcula ni modifica fórmulas. Genera SQL transaccional y manifiesto SHA-256
+únicamente en `.local-content/`, excluido de Git y del artefacto web. No realiza
+peticiones remotas. Una importación repetida falla en lugar de sobrescribir filas.
+
+`node scripts/prepare-excel-content.mjs --check` compara manifiesto e importación
+con los archivos originales. `npm run platform:db:test -- --excel` valida la carga
+en PostgreSQL desechable sin red ni puertos: diez módulos, doce archivos recuperados
+con tamaño y hash exactos, rechazo de duplicados y pruebas existentes de permisos,
+concurrencia y restauración local. Ambos comandos y 34 pruebas unitarias pasaron.
+La inspección de los doce contenedores XLSX no encontró macros, objetos incrustados,
+ActiveX ni relaciones externas. Esto no certifica sus fórmulas ni sustituye un
+análisis antimalware.
+
+Estado: preparación local, sin carga en Supabase ni despliegue. No se anuncia Excel
+como material privado publicado ni se suma al progreso global todavía. Se mantienen
+los tres módulos básicos abiertos. Siguen la descarga autenticada con validación de
+integridad, el registro explícito de avance y el resumen de actividades publicadas;
+después corresponde validar y aplicar la carga solo en el proyecto de pruebas.
+
 ## Mantenimiento y reconciliación: 04/12/2026
 
 Se corrige GHSA-37g9-w4hg-h9qr en las herramientas de desarrollo mediante la
