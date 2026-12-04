@@ -19,7 +19,7 @@ JequeTech se clasifica como aplicación Full stack y aparece también en Backend
 y Frontend. Su ficha resume el problema, solución y aprendizaje del informe final.
 La imagen `jequetech-dashboard.webp` reproduce la figura 11 del informe entregado
 por el autor (página PDF 53): panel principal con datos de demostración. Se conserva
-la proporción original y se identifica como captura del informe; no se presenta
+la captura completa dentro de un marco 16:9 y se identifica como captura del informe; no se presenta
 como una captura nueva de la versión final.
 
 Los demás proyectos conservan sus ilustraciones. Finanzas usa una ilustración de hojas de

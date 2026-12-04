@@ -2,6 +2,10 @@
 
 Registro de versiones publicadas de la web oficial de Chilete DevPath.
 
+## V4.13.7
+
+- 04/12/2026: portada de JequeTech ajustada a un marco 16:9, conservando la captura completa sin deformación.
+
 ## V4.13.6
 
 - 04/12/2026: ficha de JequeTech ampliada con el problema, solución, aprendizaje y tecnologías del informe final.

@@ -64,6 +64,10 @@ for (const prefix of ["", "/en"]) {
     await expect(
       page.locator("[data-project-panel]:visible .explorador-media img"),
     ).toHaveAttribute("src", "/assets/img/projects/jequetech-dashboard.webp");
+    const coverRatio = await page
+      .locator("[data-project-panel]:visible .explorador-media")
+      .evaluate((element) => element.clientWidth / element.clientHeight);
+    expect(coverRatio).toBeCloseTo(16 / 9, 1);
     await page.locator("[data-project-search]").fill("");
     await page.locator('[data-project-filter="productividad"]').click();
     await expect(page.locator("[data-project-option]:visible")).toHaveCount(2);
