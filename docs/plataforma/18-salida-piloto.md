@@ -13,6 +13,12 @@ personal conserva su vista ampliada. Se verificaron las capturas de escritorio y
 móvil en ambos temas, con el botón principal visible. Diecinueve pruebas enfocadas
 aprobadas; formato y compilación del piloto correctos. No hay cambios de Auth ni RLS.
 
+Publicado `8bc497d` en el Worker del piloto, versión
+`1824dfa7-c599-4d36-a278-d564209cfe80`. Chromium confirmó el formulario compacto
+alojado en 1440, 390 y 320 píxeles, URL conservada, avisos iniciales retirados y
+sin desbordamiento horizontal. No se introdujeron credenciales. `main` conserva
+`f30fbd40ee46e59932f816d66a70e240553c3eed`.
+
 ## Acceso superpuesto: 03/12/2026
 
 En el piloto, los enlaces al acceso abren un diálogo nativo sobre la página actual.
