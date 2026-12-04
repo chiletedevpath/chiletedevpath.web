@@ -1,5 +1,18 @@
 # Salida del piloto alojado
 
+## Login compacto: 03/12/2026
+
+Se reduce el diálogo a marca, curso, modos de acceso y campos. Se retiran de la
+vista inicial los títulos duplicados, el contexto repetido y los mensajes técnicos;
+los errores y estados de operación siguen visibles. Se conserva la sesión opcional
+de 30 minutos con una advertencia breve. El registro indica invitación y mantiene
+el aviso de privacidad desplegable, sin modificar la autorización de correos.
+
+El diálogo mide como máximo 460 por 640 píxeles antes de autenticarse; el espacio
+personal conserva su vista ampliada. Se verificaron las capturas de escritorio y
+móvil en ambos temas, con el botón principal visible. Diecinueve pruebas enfocadas
+aprobadas; formato y compilación del piloto correctos. No hay cambios de Auth ni RLS.
+
 ## Acceso superpuesto: 03/12/2026
 
 En el piloto, los enlaces al acceso abren un diálogo nativo sobre la página actual.

@@ -37,6 +37,9 @@ test("superposición legible en ambos temas y tamaños", async ({ page }) => {
       await expect(frame.locator("#access-login")).toBeVisible();
       await expect(frame.locator("html")).toHaveAttribute("data-access-embedded", "true");
       await frame.locator("html").evaluate(() => document.fonts.ready);
+      await expect(frame.locator("#access-status")).toBeHidden();
+      await expect(frame.locator("#workspace-context")).toBeHidden();
+      await expect(frame.locator('#access-login button[type="submit"]')).toBeInViewport();
       expect(await frame.locator("html").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
         true,
       );

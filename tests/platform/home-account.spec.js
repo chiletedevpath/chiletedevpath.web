@@ -48,7 +48,7 @@ for (const lang of ["es", "en"]) {
       await restricted.first().locator("..").locator('a[href^="/acceso/"]').click();
       const frame = page.frameLocator("[data-access-frame]");
       await expect(frame.locator("#access-login")).toBeVisible();
-      await expect(frame.locator("#workspace-context")).toBeVisible();
+      await expect(frame.locator("#workspace-context")).not.toHaveText("");
       await expect(page).toHaveURL(new RegExp(`/ruta/${route}/$`));
       await expect(page.locator("[data-access-frame]")).toHaveAttribute(
         "src",

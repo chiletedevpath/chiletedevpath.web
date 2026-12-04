@@ -18,6 +18,19 @@ export function initEmbeddedAccess(root) {
   const theme = new URLSearchParams(location.search).get("tema");
   if (["light", "dark"].includes(theme)) document.documentElement.dataset.theme = theme;
   const verified = root.querySelector("#access-verified");
+  const status = root.querySelector("#access-status");
+  const syncStatus = () => {
+    status.dataset.idle = String(
+      !status.textContent.trim() ||
+        status.textContent.trim() === "Introduce tu correo y contraseña.",
+    );
+  };
+  new MutationObserver(syncStatus).observe(status, {
+    childList: true,
+    characterData: true,
+    subtree: true,
+  });
+  syncStatus();
   let opened = false;
   const sync = () => {
     const active = !verified.hidden;
