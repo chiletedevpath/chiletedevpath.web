@@ -2,8 +2,8 @@
 
 | Control documental | Valor |
 | --- | --- |
-| ID / revisión | CDP-PLAT-06 / 1.1 |
-| Fecha | 2026-12-05 |
+| ID / revisión | CDP-PLAT-06 / 1.2 |
+| Fecha | 2026-12-06 |
 | Responsable | Propietario de Chilete DevPath |
 | Estado | Ensayo de restauración local verificado; copia remota pendiente |
 | Alcance | Supabase de pruebas, Brevo y piloto alojado independiente |
@@ -118,6 +118,19 @@ También pasan las pruebas de aislamiento y escritura concurrente.
 Este ensayo no extrae datos de Supabase, no conserva una copia externa, no mide
 RPO/RTO y no recupera el servicio Auth real. El contenedor y su volcado temporal
 desaparecen al terminar. No sustituye una prueba de restauración remota.
+
+El 06/12/2026 el propietario autorizó custodiar temporalmente una copia cifrada
+de cuentas, perfiles y avances del proyecto de pruebas dentro del directorio
+local `.private-backups/`. Está excluido de Git; su ACL de Windows no hereda
+permisos y solo permite al usuario propietario y SYSTEM. Se verificó un ciclo
+de cifrado y descifrado DPAPI `CurrentUser` con datos sintéticos; el archivo de
+prueba se retiró. No se exportaron datos remotos ni existe todavía una copia real.
+La contraseña y los datos de conexión PostgreSQL siguen pendientes de entrada
+personal; no se obtienen del acceso web ni se solicitan por chat.
+
+Esta custodia local no protege frente a pérdida del equipo. DPAPI `CurrentUser`
+depende del perfil de Windows; no debe suponerse portable a otro equipo. Una
+copia externa recuperable requiere una decisión posterior sobre destino y claves.
 
 Para la copia real quedan estas decisiones y verificaciones:
 

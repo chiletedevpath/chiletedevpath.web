@@ -24,6 +24,7 @@ out/
 .env*
 !.env.example
 .local-content/
+.private-backups/
 .dev.vars
 .wrangler/
 playwright-report/
