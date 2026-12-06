@@ -1,5 +1,37 @@
 # Salida del piloto alojado
 
+## Excel publicado en el piloto: 05/12/2026
+
+Se aplica la importación transaccional en `chiletedevpath-pruebas` después de
+confirmar cero registros previos de Excel. Resultado remoto: diez módulos,
+doce libros, diez actividades nuevas y coincidencia de los doce tamaños y
+SHA-256 originales. RLS permanece activo y `anon` no tiene permiso SELECT sobre
+`learning_content`. No repetir `excel-import.sql`.
+
+`node scripts/check-content-remote.mjs --excel` verifica con la cuenta ficticia A
+las doce descargas desde el origen HTTPS del piloto, sus hashes, el rechazo de
+sesión ausente o inválida, `no-store` y las 27 actividades habilitadas. El comando
+no modifica avances ni usa claves administrativas. Pasó contra el servicio real.
+
+Publicado el frontend de `b8e9834` exclusivamente en `chiletedevpath-piloto`, versión
+Cloudflare `eb8aa8be-ee0e-48ba-96e5-9266759a531a`, disponible en
+`https://piloto.chiletedevpath.com/ruta/excel/`. El HTML de acceso alojado coincide
+exactamente con el artefacto local y conserva `no-store`, `SAMEORIGIN` y
+`X-Robots-Tag: noindex, nofollow, noarchive`.
+
+En Chrome se verificó acceso real con la cuenta ficticia A: un módulo restringido
+abre el login superpuesto, conserva la URL del catálogo y carga el tema solicitado.
+La descarga de `03-directorio-limpio.xlsx` conserva tamaño y hash originales.
+Se guardó una única actividad de esa cuenta como iniciada y se reconsultó desde
+el servidor con estado «En curso». No se marcó como terminada ni se modificaron
+respuestas o cuentas personales. El cierre de sesión retiró los libros visibles.
+
+La web principal y `main` no cambian; este último conserva
+`5871633d1d7ae138898a5d2185acf6d426260f9a`. El registro público sigue cerrado.
+La revisión del propietario se realiza sobre esta URL del piloto, no sobre
+localhost ni sobre una maqueta. Los demás módulos sin materiales publicados,
+la recuperación de MFA y la privacidad de GitHub mantienen su alcance pendiente.
+
 ## Conexión local de Excel y avance global: 04/12/2026
 
 El cliente incorpora los diez temas de Excel en Materiales y en Mi camino, con

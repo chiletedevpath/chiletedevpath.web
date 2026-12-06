@@ -1,18 +1,18 @@
 # Plataforma de estudiantes
 
-## Estado vigente: 04/12/2026
+## Estado vigente: 05/12/2026
 
-El [piloto alojado](18-salida-piloto.md) está publicado en `https://piloto.chiletedevpath.com/`. «Mi camino» y los módulos con cuenta abren el login sobre la página, sin cambiar la URL principal. Programación básica tiene quince temas y 212 archivos importados. El bloque inicial conserva su resumen de dos temas y una práctica; no representa el avance global del curso. No repetir las importaciones.
+El [piloto alojado](18-salida-piloto.md) está publicado en `https://piloto.chiletedevpath.com/`. «Mi camino» y los módulos con cuenta abren el login sobre la página, sin cambiar la URL principal. Programación básica tiene quince temas y 212 archivos importados; Excel incorpora diez temas y doce libros. El resumen global reúne 27 actividades con avance. El bloque inicial de programación conserva aparte su resumen de dos temas y una práctica. No repetir las importaciones.
 
 El expediente 01–12 conserva decisiones y evidencias de fases anteriores. El estado alojado vigente y las versiones publicadas se registran en [18 · Salida del piloto](18-salida-piloto.md). Los documentos 13–17 describen los contratos y la evolución de contenido y avance. Una instrucción histórica no autoriza repetir una migración o importación. La web pública sigue separada del piloto y no incorpora todavía el acceso de estudiantes.
 
-El registro sigue restringido a correos autorizados en Supabase de pruebas. Las aceptaciones previas de acceso, avance y recuperación se conservan en el registro de publicación; no equivalen a probar cada versión con cuentas reales. Excel y el resumen global están implementados y verificados localmente; faltan su carga remota, aceptación y despliegue. Los otros módulos restringidos siguen pendientes. La privacidad de GitHub está aplazada por decisión del propietario. No se autoriza registro público ni se declara certificación o ausencia de vulnerabilidades.
+El registro sigue restringido a correos autorizados en Supabase de pruebas. Excel y el resumen global están publicados en el piloto; la carga remota, las descargas y un guardado propio se verificaron con una cuenta ficticia. Queda la revisión del propietario sobre la versión alojada. Las aceptaciones previas de acceso, avance y recuperación no equivalen a probar cada versión con cuentas personales. Los otros módulos restringidos siguen pendientes. La privacidad de GitHub está aplazada por decisión del propietario. No se autoriza registro público ni se declara certificación o ausencia de vulnerabilidades.
 
 | Control documental      | Valor                                                                              |
 | ----------------------- | ---------------------------------------------------------------------------------- |
 | Identificador           | CDP-PLAT-00                                                                        |
-| Revisión documental     | 1.3                                                                                |
-| Fecha de revisión       | 2026-12-04                                                                         |
+| Revisión documental     | 1.4                                                                                |
+| Fecha de revisión       | 2026-12-05                                                                         |
 | Responsable y aprobador | Propietario de Chilete DevPath                                                     |
 | Estado documental       | Actualizado con aceptación del piloto restringido                                  |
 | Estado del producto     | Piloto alojado con servicios de pruebas; no autorizado para registro público        |
