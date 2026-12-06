@@ -125,12 +125,42 @@ local `.private-backups/`. Está excluido de Git; su ACL de Windows no hereda
 permisos y solo permite al usuario propietario y SYSTEM. Se verificó un ciclo
 de cifrado y descifrado DPAPI `CurrentUser` con datos sintéticos; el archivo de
 prueba se retiró. No se exportaron datos remotos ni existe todavía una copia real.
-La contraseña y los datos de conexión PostgreSQL siguen pendientes de entrada
-personal; no se obtienen del acceso web ni se solicitan por chat.
+El propietario proporcionó los parámetros de conexión, y el certificado público
+`prod-ca-2021.crt` permitió validar el servidor con `sslmode=verify-full`. El intento
+sin contraseña alcanzó la solicitud de autenticación, sin ejecutar consultas.
+La contraseña de PostgreSQL sigue pendiente de entrada personal; nunca se pide
+por chat ni se obtiene de los secretos del navegador.
 
 Esta custodia local no protege frente a pérdida del equipo. DPAPI `CurrentUser`
 depende del perfil de Windows; no debe suponerse portable a otro equipo. Una
 copia externa recuperable requiere una decisión posterior sobre destino y claves.
+
+### Exportación cifrada interactiva
+
+Desde la raíz del repositorio, `pwsh -NoProfile -File scripts/backup-platform.ps1`
+solicita la contraseña con entrada oculta. El destino está fijado al proyecto de
+pruebas y a `.private-backups/`. Requiere PostgreSQL `pg_dump`, PowerShell 7, el
+certificado público y los permisos de carpeta ya configurados. No modifica datos
+ni reduce la validación TLS para sortear errores.
+
+El volcado incluye los esquemas `auth`, `public` y `private`, con datos sensibles
+de autenticación. No incluye roles globales, objetos de Storage, SMTP ni la
+configuración externa de Supabase. El proceso recibe la contraseña temporalmente
+en su propio entorno, no en argumentos ni archivos. La salida binaria se recoge
+en memoria, se cifra con DPAPI y solo entonces se escribe en un archivo `.dpapi`.
+Se limita a 100 MiB de volcado y tres minutos de lectura; un fallo no produce una
+copia declarada como válida. No existen archivos SQL o volcados sin cifrar en disco.
+
+Antes de confirmar éxito se descifra el archivo en memoria y se verifica su hash.
+`pwsh -NoProfile -File scripts/backup-platform.ps1 -VerifyPath <ruta-absoluta.dpapi>`
+repite esta comprobación sin restaurar ni escribir datos en la base. Solo admite
+archivos de la carpeta autorizada. El cifrado no es una recuperación completa de
+servicios ni demuestra una restauración real.
+
+El modo `-SelfTest` pasó con datos sintéticos: escritura cifrada, descifrado,
+integridad y rechazo de un archivo alterado; el archivo de prueba se elimina.
+Este modo no se conecta a Supabase. La exportación real sigue pendiente de la
+entrada privada de la contraseña y de confirmar el resultado del proceso.
 
 Para la copia real quedan estas decisiones y verificaciones:
 
