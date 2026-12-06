@@ -196,25 +196,45 @@ try {
     ],
     { input: snapshot },
   );
-  const inventory =
-    "select jsonb_build_array((select count(*) from auth.users),(select count(*) from public.student_profiles),(select count(*) from public.student_progress),(select count(*) from private.account_actions),(select relrowsecurity from pg_class where oid='public.student_progress'::regclass),has_function_privilege('authenticated','public.owner_learning_metrics()','EXECUTE'));";
-  const query = (database) =>
-    docker([
-      "exec",
-      name,
-      "psql",
-      "-X",
-      "-At",
-      "-U",
-      "postgres",
-      "-d",
-      database,
-      "-c",
-      inventory,
-    ]).trim();
-  assert.equal(query("cdp_restore"), query("postgres"));
+  const query = (database, sql) =>
+    docker(["exec", name, "psql", "-X", "-At", "-U", "postgres", "-d", database, "-c", sql]).trim();
+  const inventory = `select jsonb_build_object(
+    'tables', (select jsonb_agg(jsonb_build_array(n.nspname,c.relname,c.relrowsecurity,c.relforcerowsecurity) order by n.nspname,c.relname)
+      from pg_class c join pg_namespace n on n.oid=c.relnamespace
+      where n.nspname in ('auth','public','private') and c.relkind='r'),
+    'policies', (select jsonb_agg(to_jsonb(p) order by schemaname,tablename,policyname)
+      from pg_policies p where schemaname in ('auth','public','private')),
+    'functions', (select jsonb_agg(jsonb_build_array(n.nspname,p.proname,pg_get_function_identity_arguments(p.oid),pg_get_functiondef(p.oid),
+      has_function_privilege('anon',p.oid,'EXECUTE'),has_function_privilege('authenticated',p.oid,'EXECUTE'))
+      order by n.nspname,p.proname,pg_get_function_identity_arguments(p.oid))
+      from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+      where n.nspname in ('auth','public','private') and p.prokind='f'),
+    'table_grants', (select jsonb_agg(to_jsonb(g)-'table_catalog' order by table_schema,table_name,grantor,grantee,privilege_type)
+      from information_schema.table_privileges g where table_schema in ('auth','public','private')),
+    'column_grants', (select jsonb_agg(to_jsonb(g)-'table_catalog' order by table_schema,table_name,column_name,grantor,grantee,privilege_type)
+      from information_schema.column_privileges g where table_schema in ('auth','public','private')),
+    'triggers', (select jsonb_agg(pg_get_triggerdef(t.oid) order by n.nspname,c.relname,t.tgname)
+      from pg_trigger t join pg_class c on c.oid=t.tgrelid join pg_namespace n on n.oid=c.relnamespace
+      where n.nspname in ('auth','public','private') and not t.tgisinternal)
+    );`;
+  const before = JSON.parse(query("postgres", inventory));
+  assert.deepEqual(
+    JSON.parse(query("cdp_restore", inventory)),
+    before,
+    "Restore changed schema or security contracts",
+  );
+  for (const [schema, table] of before.tables) {
+    const identifier = (value) => `"${value.replaceAll('"', '""')}"`;
+    const digest = `select jsonb_build_array(count(*),md5(coalesce(jsonb_agg(value order by value::text)::text,'[]')))
+      from (select to_jsonb(t) as value from ${identifier(schema)}.${identifier(table)} t) records;`;
+    assert.deepEqual(
+      JSON.parse(query("cdp_restore", digest)),
+      JSON.parse(query("postgres", digest)),
+      `Restore changed rows in ${schema}.${table}`,
+    );
+  }
   console.log(
-    "PASS: isolated dump/restore preserves row counts, RLS and RPC grants (not a remote backup)",
+    `PASS: isolated dump/restore preserves ${before.tables.length} tables with row hashes, all RLS policies, grants, functions and triggers (not a remote backup)`,
   );
 } finally {
   if (created) docker(["rm", "-f", "-v", name]);

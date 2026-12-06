@@ -11,7 +11,7 @@ El registro sigue restringido a correos autorizados en Supabase de pruebas. Exce
 | Control documental      | Valor                                                                              |
 | ----------------------- | ---------------------------------------------------------------------------------- |
 | Identificador           | CDP-PLAT-00                                                                        |
-| Revisión documental     | 1.4                                                                                |
+| Revisión documental     | 1.5                                                                                |
 | Fecha de revisión       | 2026-12-05                                                                         |
 | Responsable y aprobador | Propietario de Chilete DevPath                                                     |
 | Estado documental       | Actualizado con aceptación del piloto restringido                                  |
@@ -92,8 +92,11 @@ una política específica de privacidad de cuentas y conservación, aún pendien
 - **Confirmado por usuario:** resultado comunicado por el propietario, no observado automáticamente.
 - **Pendiente:** no hay evidencia suficiente para la condición indicada.
 
-La evidencia corresponde a las comprobaciones del 2026-11-05, no a una garantía
-permanente ni a una nueva ejecución en cada edición documental. Las capturas
+Cada comprobación conserva su fecha y entorno en el documento correspondiente;
+los ensayos de noviembre no equivalen a una nueva ejecución en cada edición.
+El 05/12/2026 se verificó la restauración local ampliada de nueve tablas, datos y
+contratos de seguridad. La copia y restauración del proyecto remoto siguen
+pendientes. Ninguna evidencia es una garantía permanente. Las capturas
 locales son auxiliares y pueden desaparecer; no se usan como único registro.
 
 ## Matriz de controles y aceptación
@@ -110,7 +113,7 @@ locales son auxiliares y pueden desaparecer; no se usan como único registro.
 | CDP-IN-01 / integridad      | Reintento no duplica revisión; escritura antigua se rechaza                        | RPC, pruebas SQL concurrentes y API real                                                | Local y remoto para casos documentados; no existe cola offline                                                          |
 | CDP-QA-01 / interacción     | Teclado y ausencia de desbordamiento a 320, 390 y 1440 px                          | Playwright de acceso, perfil y recuperación                                             | Local; no equivale a conformidad WCAG integral                                                                          |
 | CDP-OP-01 / secretos        | Claves SMTP solo en proveedor; ningún secreto en Git                               | Entrada personal de clave y archivos locales ignorados                                  | Configurado; falta análisis completo de historial antes de publicación                                                  |
-| CDP-OP-02 / resiliencia     | Restaurar cuentas y avance desde copia custodiada                                  | Procedimiento en CDP-PLAT-06                                                            | Pendiente: copia y restauración no ensayadas                                                                            |
+| CDP-OP-02 / resiliencia     | Restaurar cuentas y avance desde copia custodiada                                  | Ensayo PostgreSQL aislado y procedimiento en CDP-PLAT-06                                 | Local: nueve tablas, hashes, RLS y permisos comprobados; copia cifrada y restauración remota pendientes                |
 | CDP-LC-01 / ciclo de cuenta | Eliminar con reautenticación y conservación definida                               | Cuarta migración, función de servidor y pruebas locales                                 | Desplegado en pruebas; borrado real y conservación aún pendientes                                                       |
 
 ## Riesgos y salida a producción
@@ -140,3 +143,4 @@ actualizar simultáneamente contrato afectado, evidencia y esta matriz.
 | Fecha      | Revisión | Cambio                                                               | Aprobación                            |
 | ---------- | -------- | -------------------------------------------------------------------- | ------------------------------------- |
 | 2026-11-05 | 1.0      | Organización del expediente, trazabilidad y criterios de publicación | Pendiente de revisión del propietario |
+| 2026-12-05 | 1.5      | Restauración local ampliada y separación del respaldo remoto pendiente | Pendiente de revisión del propietario |

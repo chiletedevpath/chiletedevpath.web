@@ -2,11 +2,11 @@
 
 | Control documental | Valor |
 | --- | --- |
-| ID / revisión | CDP-PLAT-06 / 1.0 |
-| Fecha | 2026-11-05 |
+| ID / revisión | CDP-PLAT-06 / 1.1 |
+| Fecha | 2026-12-05 |
 | Responsable | Propietario de Chilete DevPath |
-| Estado | Procedimiento propuesto; aprobación pendiente |
-| Alcance | Supabase de pruebas, Brevo Free y aplicación local |
+| Estado | Ensayo de restauración local verificado; copia remota pendiente |
+| Alcance | Supabase de pruebas, Brevo y piloto alojado independiente |
 
 El [expediente de plataforma](README.md) define referencias, evidencia y riesgos.
 Este procedimiento no autoriza cambios en producción ni acceso de otros usuarios.
@@ -25,7 +25,8 @@ Este procedimiento no autoriza cambios en producción ni acceso de otros usuario
    contrato afectados antes de editar.
 2. Probar migraciones en PostgreSQL efímero con `npm run platform:db:test`.
    No ejecutar `db push` sobre el proyecto existente sin reconciliar el historial:
-   las dos migraciones actuales se aplicaron manualmente.
+   el esquema existente se aplicó manualmente y el registro del proveedor no
+   sustituye la revisión de los archivos del repositorio.
 3. Preparar recuperación de datos y procedimiento inverso antes de cambiar un
    esquema con datos. Un `ROLLBACK` de una transacción de prueba no es un plan de
    restauración de una migración ya confirmada.
@@ -104,17 +105,47 @@ compartir y no se conservan como archivo permanente sin finalidad definida.
 Los plazos de logs y evidencias privadas aún deben fijarse antes de publicación;
 no se declara una política de conservación que todavía no existe.
 
-## Copia y restauración pendientes
+## Restauración local y copia remota
 
-No existe en este expediente un ensayo de restauración aprobado. Antes de abrir
-cuentas, acordar RPO y RTO, exportar esquema y datos necesarios, custodiar la copia
-con cifrado y acceso restringido, y restaurarla en un entorno aislado. Comprobar
-integridad, permisos, aislamiento y recuperación de autenticación sin sobrescribir
-el proyecto original. No almacenar exportaciones con datos personales en Git.
+El 05/12/2026 pasó `npm run platform:db:test -- --excel` en PostgreSQL desechable,
+sin red, puertos ni montajes. Crea datos ficticios, aplica las migraciones e importa
+Excel; después vuelca los esquemas `auth`, `public` y `private` y los restaura en
+otra base del mismo contenedor. Compara las nueve tablas mediante recuentos y
+hashes de sus filas ordenadas, RLS, políticas, privilegios de tablas y columnas,
+definiciones de funciones, ejecución para `anon` y `authenticated`, y disparadores.
+También pasan las pruebas de aislamiento y escritura concurrente.
+
+Este ensayo no extrae datos de Supabase, no conserva una copia externa, no mide
+RPO/RTO y no recupera el servicio Auth real. El contenedor y su volcado temporal
+desaparecen al terminar. No sustituye una prueba de restauración remota.
+
+Para la copia real quedan estas decisiones y verificaciones:
+
+1. Acordar pérdida máxima de datos aceptable (RPO) y tiempo máximo de recuperación
+   (RTO), responsable, frecuencia y destino de custodia cifrada fuera de Git.
+2. Autorizar expresamente la exportación de cuentas y avances del proyecto de
+   pruebas al destino elegido. No incluir secretos en comandos, historial o logs.
+3. Inventariar datos, esquemas, roles y configuración que debe recuperarse. El
+   volcado predeterminado de la CLI no incluye datos ni roles personalizados y
+   excluye esquemas administrados; no asumir que es una copia completa de cuentas.
+4. Restaurar primero en un destino aislado, nunca sobre el proyecto original.
+   Comparar datos y permisos y comprobar acceso, aislamiento y avance con cuentas
+   ficticias. Medir tiempos reales y registrar las diferencias.
+5. Custodiar la copia cifrada, su verificación de integridad y el procedimiento de
+   acceso a la clave por separado. Probar que puede recuperarse sin depender
+   exclusivamente del equipo original. No crear exportaciones personales en Git.
 
 Debe documentarse qué cubre la copia de base de datos y qué requiere recuperación
 separada del proveedor de identidad, SMTP y factores. No asumir que un volcado de
 PostgreSQL restaura por sí solo todos los servicios.
+
+Referencias consultadas el 05/12/2026: [copias de Supabase](https://supabase.com/docs/guides/platform/backups),
+[plan gratuito](https://supabase.com/kb/faqs/platform/free-plan-backups) y
+[referencia de la CLI](https://supabase.com/docs/reference/cli/supabase-config).
+El plan gratuito no incluye copias automáticas; no se ha contratado un plan de
+pago. Las copias de base de datos tampoco incluyen los objetos de Storage.
+Antes de preparar comandos remotos se verificará la versión instalada de la CLI
+y el alcance exacto de su exportación.
 
 ## Condición de cierre
 
