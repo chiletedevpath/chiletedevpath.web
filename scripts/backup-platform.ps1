@@ -1,4 +1,4 @@
-#requires -Version 7.0
+#requires -Version 5.1
 [CmdletBinding()]
 param(
     [switch]$SelfTest,
@@ -7,6 +7,24 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if ($PSVersionTable.PSVersion.Major -lt 7) {
+    $runtime = Get-Command pwsh.exe -ErrorAction SilentlyContinue
+    $runtimePath = if ($runtime) { $runtime.Source } else { $null }
+    if (-not $runtimePath) {
+        $package = Get-AppxPackage -Name 'OpenAI.CodexPrimaryRuntime*' |
+            Sort-Object Version -Descending | Select-Object -First 1
+        if ($package) { $runtimePath = Join-Path $package.InstallLocation 'dependencies/native/powershell/pwsh.exe' }
+    }
+    if (-not $runtimePath -or -not (Test-Path -LiteralPath $runtimePath)) {
+        throw 'Se necesita PowerShell 7 instalado o el runtime oficial de Codex Desktop.'
+    }
+    $forward = @('-NoLogo', '-NoProfile', '-File', $PSCommandPath)
+    if ($SelfTest) { $forward += '-SelfTest' }
+    if ($VerifyPath) { $forward += @('-VerifyPath', $VerifyPath) }
+    $forward += @('-CertificatePath', $CertificatePath)
+    & $runtimePath @forward
+    exit $LASTEXITCODE
+}
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $destination = Join-Path $root '.private-backups'
 $project = 'znsuiyxhsfiknzieevmy'
