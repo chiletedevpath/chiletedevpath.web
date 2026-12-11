@@ -3,6 +3,7 @@
 param(
     [switch]$SelfTest,
     [switch]$InspectArchive,
+    [switch]$RestoreTest,
     [string]$VerifyPath,
     [string]$CertificatePath = (Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads/prod-ca-2021.crt')
 )
@@ -22,6 +23,7 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
     $forward = @('-NoLogo', '-NoProfile', '-File', $PSCommandPath)
     if ($SelfTest) { $forward += '-SelfTest' }
     if ($InspectArchive) { $forward += '-InspectArchive' }
+    if ($RestoreTest) { $forward += '-RestoreTest' }
     if ($VerifyPath) { $forward += @('-VerifyPath', $VerifyPath) }
     $forward += @('-CertificatePath', $CertificatePath)
     & $runtimePath @forward
@@ -82,6 +84,7 @@ function Read-ProtectedBackup([string]$Path) {
         if ($archive.Length -ne $record.bytes -or (Get-Digest $archive) -ne $record.sha256) {
             throw 'La integridad del respaldo no coincide.'
         }
+        if ($RestoreTest) { Test-IsolatedRestore $archive }
         if ($InspectArchive) {
             if ($record.synthetic) { throw 'La inspeccion requiere un volcado real.' }
             $tool = Get-Command pg_restore.exe -CommandType Application -ErrorAction Stop
@@ -122,6 +125,72 @@ function Read-ProtectedBackup([string]$Path) {
     } finally {
         if ($plain) { [Array]::Clear($plain, 0, $plain.Length) }
         if ($archive) { [Array]::Clear($archive, 0, $archive.Length) }
+    }
+}
+
+function Test-IsolatedRestore([byte[]]$Archive) {
+    $name = 'cdp-real-restore-' + [guid]::NewGuid().ToString('N')
+    $created = $false
+    $process = $null
+    $restoreStarted = $false
+    try {
+        $null = & docker image inspect postgres:18.4-alpine3.23 2>&1
+        if ($LASTEXITCODE -ne 0) { throw 'Se requiere la imagen local PostgreSQL 18 revisada.' }
+        $null = & docker run -d --name $name --network none --read-only --memory 512m --memory-swap 512m --pids-limit 128 --mount type=tmpfs,destination=/var/lib/postgresql,tmpfs-size=268435456 --tmpfs /var/run/postgresql --tmpfs /tmp -e POSTGRES_HOST_AUTH_METHOD=trust -e PGDATA=/var/lib/postgresql/data postgres:18.4-alpine3.23 2>&1
+        if ($LASTEXITCODE -ne 0) { throw 'No se pudo crear el destino aislado.' }
+        $created = $true
+        $ready = $false
+        for ($attempt = 0; $attempt -lt 30; $attempt++) {
+            $null = & docker exec $name pg_isready -U postgres 2>&1
+            if ($LASTEXITCODE -eq 0) { $ready = $true; break }
+            Start-Sleep -Milliseconds 500
+        }
+        if (-not $ready) { throw 'El destino aislado no inicio.' }
+        $dockerPath = (Get-Command docker.exe -CommandType Application | Select-Object -First 1).Source
+        $info = [Diagnostics.ProcessStartInfo]::new($dockerPath)
+        $info.UseShellExecute = $false
+        $info.CreateNoWindow = $true
+        $info.RedirectStandardInput = $true
+        $info.RedirectStandardOutput = $true
+        $info.RedirectStandardError = $true
+        foreach ($arg in @('exec', '-i', $name, 'pg_restore', '-U', 'postgres', '-d', 'postgres', '--exit-on-error')) {
+            $info.ArgumentList.Add($arg)
+        }
+        $process = [Diagnostics.Process]::new()
+        $process.StartInfo = $info
+        [void]$process.Start()
+        $restoreStarted = $true
+        $output = $process.StandardOutput.ReadToEndAsync()
+        $errors = $process.StandardError.ReadToEndAsync()
+        try {
+            $write = $process.StandardInput.BaseStream.WriteAsync($Archive, 0, $Archive.Length)
+            if (-not $write.Wait(30000)) { throw 'Tiempo de transferencia excedido.' }
+        } catch [AggregateException] {
+            if ($_.Exception.GetBaseException() -isnot [IO.IOException]) { throw }
+        }
+        $process.StandardInput.Close()
+        if (-not $process.WaitForExit(120000)) { throw 'Tiempo de restauracion excedido.' }
+        $detail = $errors.GetAwaiter().GetResult()
+        $null = $output.GetAwaiter().GetResult()
+        if ($process.ExitCode -ne 0) {
+            # Only classify known dependency errors; never print SQL or archive data.
+            $reason = if ($detail -match 'role "[^"]+" does not exist') { 'rol requerido ausente' }
+                elseif ($detail -match 'extension .+ is not available') { 'extension requerida ausente' }
+                elseif ($detail -match 'schema "[^"]+" does not exist') { 'esquema requerido ausente' }
+                else { 'dependencia o instruccion incompatible; detalles privados omitidos' }
+            throw "Restauracion no completada: $reason."
+        }
+        Write-Host 'Restauracion SQL finalizada. Aun requiere comparacion de datos, permisos y servicio Auth.'
+    } finally {
+        if ($process) {
+            if ($restoreStarted -and -not $process.HasExited) { $process.Kill($true); $process.WaitForExit() }
+            $process.Dispose()
+        }
+        if ($created) {
+            $null = & docker rm -f -v $name 2>&1
+            if ($LASTEXITCODE -ne 0) { throw "No se confirmo la retirada del contenedor temporal $name." }
+            Write-Host 'Destino temporal retirado. Sin cambios en Supabase.'
+        }
     }
 }
 
@@ -218,7 +287,7 @@ function Export-Archive([Security.SecureString]$Password) {
 }
 
 Assert-PrivateDirectory
-if ($InspectArchive -and -not $VerifyPath) { throw 'La inspeccion requiere -VerifyPath.' }
+if (($InspectArchive -or $RestoreTest) -and -not $VerifyPath) { throw 'La inspeccion o restauracion requiere -VerifyPath.' }
 if ($VerifyPath) {
     $result = Read-ProtectedBackup $VerifyPath
     Write-Output "Integridad y descifrado confirmados. Sintetico: $($result.Synthetic). Bytes: $($result.Bytes). No se restauro la base."

@@ -169,6 +169,22 @@ de tablas. Solo se imprimen recuentos, no el índice ni datos personales. Docker
 está disponible para preparar un destino aislado; todavía no se ha restaurado
 esta copia real ni validado sus dependencias de roles y extensiones.
 
+### Ensayo de la copia real
+
+El 11/12/2026 se ejecutó `-VerifyPath <ruta-absoluta.dpapi> -RestoreTest`.
+El destino fue un contenedor PostgreSQL 18 local, sin red, puertos ni montajes del
+equipo, con sistema de archivos de solo lectura y datos PostgreSQL en `tmpfs`.
+El archivo descifrado se transmitió por entrada estándar sin escribirlo en disco.
+`pg_restore --exit-on-error` se detuvo por un rol requerido ausente. No se omiten
+propietarios ni privilegios para presentar una restauración parcial como válida.
+El contenedor se retiró al terminar; la base original y la copia cifrada no se
+modificaron. No se imprimieron instrucciones SQL ni datos del respaldo.
+
+Resultado: restauración real **no completada**. El siguiente ensayo requiere
+inventariar los roles y extensiones referenciados y preparar esos prerrequisitos
+solo en el destino aislado. Después deben compararse datos, RLS y privilegios;
+la recuperación del servicio Auth requiere una validación adicional.
+
 El modo `-SelfTest` pasó con datos sintéticos: escritura cifrada, descifrado,
 integridad y rechazo de un archivo alterado; el archivo de prueba se elimina.
 Este modo no se conecta a Supabase. La exportación real ya se confirmó; todavía
