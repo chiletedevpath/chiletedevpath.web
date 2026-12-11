@@ -2,10 +2,10 @@
 
 | Control documental | Valor |
 | --- | --- |
-| ID / revisión | CDP-PLAT-06 / 1.2 |
-| Fecha | 2026-12-06 |
+| ID / revisión | CDP-PLAT-06 / 1.3 |
+| Fecha | 2026-12-11 |
 | Responsable | Propietario de Chilete DevPath |
-| Estado | Ensayo de restauración local verificado; copia remota pendiente |
+| Estado | Copia real cifrada e integridad verificadas; restauración real pendiente |
 | Alcance | Supabase de pruebas, Brevo y piloto alojado independiente |
 
 El [expediente de plataforma](README.md) define referencias, evidencia y riesgos.
@@ -124,12 +124,17 @@ de cuentas, perfiles y avances del proyecto de pruebas dentro del directorio
 local `.private-backups/`. Está excluido de Git; su ACL de Windows no hereda
 permisos y solo permite al usuario propietario y SYSTEM. Se verificó un ciclo
 de cifrado y descifrado DPAPI `CurrentUser` con datos sintéticos; el archivo de
-prueba se retiró. No se exportaron datos remotos ni existe todavía una copia real.
+prueba se retiró. El 11/12/2026 se confirmó una copia real cifrada de 450246 bytes,
+creada a las 06:51:17 UTC. Una verificación independiente confirmó el descifrado
+y el hash del archivo PostgreSQL de 337316 bytes, con `Synthetic: False`.
+La carpeta continúa excluida de Git y no contiene archivos rastreados.
 El propietario proporcionó los parámetros de conexión, y el certificado público
 `prod-ca-2021.crt` permitió validar el servidor con `sslmode=verify-full`. El intento
 sin contraseña alcanzó la solicitud de autenticación, sin ejecutar consultas.
-La contraseña de PostgreSQL sigue pendiente de entrada personal; nunca se pide
-por chat ni se obtiene de los secretos del navegador.
+La contraseña se introdujo personalmente en el campo oculto; nunca debe pedirse
+por chat ni obtenerse de los secretos del navegador. La captura posterior mostró
+texto potencialmente sensible fuera de ese campo: si corresponde a una credencial
+real, su rotación sigue pendiente, previa revisión de las conexiones dependientes.
 
 Esta custodia local no protege frente a pérdida del equipo. DPAPI `CurrentUser`
 depende del perfil de Windows; no debe suponerse portable a otro equipo. Una
@@ -159,15 +164,16 @@ servicios ni demuestra una restauración real.
 
 El modo `-SelfTest` pasó con datos sintéticos: escritura cifrada, descifrado,
 integridad y rechazo de un archivo alterado; el archivo de prueba se elimina.
-Este modo no se conecta a Supabase. La exportación real sigue pendiente de la
-entrada privada de la contraseña y de confirmar el resultado del proceso.
+Este modo no se conecta a Supabase. La exportación real ya se confirmó; todavía
+no se ha restaurado esa copia ni demostrado la recuperación del servicio Auth.
 
 Para la copia real quedan estas decisiones y verificaciones:
 
 1. Acordar pérdida máxima de datos aceptable (RPO) y tiempo máximo de recuperación
    (RTO), responsable, frecuencia y destino de custodia cifrada fuera de Git.
-2. Autorizar expresamente la exportación de cuentas y avances del proyecto de
-   pruebas al destino elegido. No incluir secretos en comandos, historial o logs.
+2. Mantener la custodia local autorizada; cualquier traslado de cuentas y avances
+   a otro destino requiere autorización. No incluir secretos en comandos,
+   historial o logs.
 3. Inventariar datos, esquemas, roles y configuración que debe recuperarse. El
    volcado predeterminado de la CLI no incluye datos ni roles personalizados y
    excluye esquemas administrados; no asumir que es una copia completa de cuentas.
