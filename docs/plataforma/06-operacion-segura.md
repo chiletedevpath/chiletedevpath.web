@@ -132,9 +132,9 @@ El propietario proporcionó los parámetros de conexión, y el certificado públ
 `prod-ca-2021.crt` permitió validar el servidor con `sslmode=verify-full`. El intento
 sin contraseña alcanzó la solicitud de autenticación, sin ejecutar consultas.
 La contraseña se introdujo personalmente en el campo oculto; nunca debe pedirse
-por chat ni obtenerse de los secretos del navegador. La captura posterior mostró
-texto potencialmente sensible fuera de ese campo: si corresponde a una credencial
-real, su rotación sigue pendiente, previa revisión de las conexiones dependientes.
+por chat ni obtenerse de los secretos del navegador. El propietario confirmó que
+el texto visible fuera del campo no era una contraseña real; no se requiere una
+rotación por esa captura.
 
 Esta custodia local no protege frente a pérdida del equipo. DPAPI `CurrentUser`
 depende del perfil de Windows; no debe suponerse portable a otro equipo. Una
@@ -161,6 +161,13 @@ Antes de confirmar éxito se descifra el archivo en memoria y se verifica su has
 repite esta comprobación sin restaurar ni escribir datos en la base. Solo admite
 archivos de la carpeta autorizada. El cifrado no es una recuperación completa de
 servicios ni demuestra una restauración real.
+
+La opción `-InspectArchive`, junto con `-VerifyPath`, envía el archivo descifrado
+en memoria a `pg_restore --list`, sin conexión de base de datos ni archivo temporal
+sin cifrar. El 11/12/2026 PostgreSQL pudo leer 370 objetos y 35 entradas de datos
+de tablas. Solo se imprimen recuentos, no el índice ni datos personales. Docker
+está disponible para preparar un destino aislado; todavía no se ha restaurado
+esta copia real ni validado sus dependencias de roles y extensiones.
 
 El modo `-SelfTest` pasó con datos sintéticos: escritura cifrada, descifrado,
 integridad y rechazo de un archivo alterado; el archivo de prueba se elimina.

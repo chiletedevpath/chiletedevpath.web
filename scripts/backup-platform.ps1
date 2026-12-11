@@ -2,6 +2,7 @@
 [CmdletBinding()]
 param(
     [switch]$SelfTest,
+    [switch]$InspectArchive,
     [string]$VerifyPath,
     [string]$CertificatePath = (Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads/prod-ca-2021.crt')
 )
@@ -20,6 +21,7 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
     }
     $forward = @('-NoLogo', '-NoProfile', '-File', $PSCommandPath)
     if ($SelfTest) { $forward += '-SelfTest' }
+    if ($InspectArchive) { $forward += '-InspectArchive' }
     if ($VerifyPath) { $forward += @('-VerifyPath', $VerifyPath) }
     $forward += @('-CertificatePath', $CertificatePath)
     & $runtimePath @forward
@@ -79,6 +81,42 @@ function Read-ProtectedBackup([string]$Path) {
         $archive = [Convert]::FromBase64String($record.archive)
         if ($archive.Length -ne $record.bytes -or (Get-Digest $archive) -ne $record.sha256) {
             throw 'La integridad del respaldo no coincide.'
+        }
+        if ($InspectArchive) {
+            if ($record.synthetic) { throw 'La inspeccion requiere un volcado real.' }
+            $tool = Get-Command pg_restore.exe -CommandType Application -ErrorAction Stop
+            $info = [Diagnostics.ProcessStartInfo]::new($tool.Source)
+            $info.UseShellExecute = $false
+            $info.CreateNoWindow = $true
+            $info.RedirectStandardInput = $true
+            $info.RedirectStandardOutput = $true
+            $info.RedirectStandardError = $true
+            $info.ArgumentList.Add('--list')
+            $process = [Diagnostics.Process]::new()
+            try {
+                $process.StartInfo = $info
+                [void]$process.Start()
+                $output = $process.StandardOutput.ReadToEndAsync()
+                $errors = $process.StandardError.ReadToEndAsync()
+                $write = $process.StandardInput.BaseStream.WriteAsync($archive, 0, $archive.Length)
+                # --list may close stdin once the archive index has been read.
+                try {
+                    if (-not $write.Wait(30000)) { throw 'La inspeccion excedio el tiempo permitido.' }
+                } catch [AggregateException] {
+                    if ($_.Exception.GetBaseException() -isnot [IO.IOException]) { throw }
+                }
+                $process.StandardInput.Close()
+                if (-not $process.WaitForExit(30000)) { throw 'La inspeccion excedio el tiempo permitido.' }
+                if ($process.ExitCode -ne 0) { throw 'PostgreSQL no pudo leer el indice del respaldo.' }
+                $index = $output.GetAwaiter().GetResult()
+                $null = $errors.GetAwaiter().GetResult()
+                $entries = @($index -split '\r?\n' | Where-Object { $_ -match '^\d+;' })
+                Write-Host "Indice PostgreSQL legible. Objetos: $($entries.Count). Tablas con datos: $(@($entries | Where-Object { $_ -match ' TABLE DATA ' }).Count)."
+                Write-Host 'Solo inspeccion del indice; sin restauracion ni conexion remota.'
+            } finally {
+                if ($process.Id -and -not $process.HasExited) { $process.Kill($true); $process.WaitForExit() }
+                $process.Dispose()
+            }
         }
         return [pscustomobject]@{ CreatedUtc = $record.createdUtc; Bytes = $archive.Length; Synthetic = $record.synthetic }
     } finally {
@@ -180,6 +218,7 @@ function Export-Archive([Security.SecureString]$Password) {
 }
 
 Assert-PrivateDirectory
+if ($InspectArchive -and -not $VerifyPath) { throw 'La inspeccion requiere -VerifyPath.' }
 if ($VerifyPath) {
     $result = Read-ProtectedBackup $VerifyPath
     Write-Output "Integridad y descifrado confirmados. Sintetico: $($result.Synthetic). Bytes: $($result.Bytes). No se restauro la base."
