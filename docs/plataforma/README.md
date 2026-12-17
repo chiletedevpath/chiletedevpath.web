@@ -1,6 +1,9 @@
 # Plataforma de estudiantes
 
-## Estado vigente: 05/12/2026
+**El piloto alojado está en pausa desde el 17/12/2026.** Véase el
+[estado operativo](#estado-operativo-piloto-alojado-en-pausa).
+
+## Estado previo a la pausa: 05/12/2026
 
 El [piloto alojado](18-salida-piloto.md) está publicado en `https://piloto.chiletedevpath.com/`. «Mi camino» y los módulos con cuenta abren el login sobre la página, sin cambiar la URL principal. Programación básica tiene quince temas y 212 archivos importados; Excel incorpora diez temas y doce libros. El resumen global reúne 27 actividades con avance. El bloque inicial de programación conserva aparte su resumen de dos temas y una práctica. No repetir las importaciones.
 
@@ -144,7 +147,7 @@ actualizar simultáneamente contrato afectado, evidencia y esta matriz.
 | ---------- | -------- | -------------------------------------------------------------------- | ------------------------------------- |
 | 2026-11-05 | 1.0      | Organización del expediente, trazabilidad y criterios de publicación | Pendiente de revisión del propietario |
 | 2026-12-05 | 1.5      | Restauración local ampliada y separación del respaldo remoto pendiente | Pendiente de revisión del propietario |
-# Estado operativo: piloto alojado en pausa
+## Estado operativo: piloto alojado en pausa
 
 Desde el 17/12/2026 el subdominio del piloto devuelve HTTP 503, incluido
 `/acceso/`, sin servir el formulario ni los archivos del piloto. La web
@@ -169,4 +172,3 @@ Worker `chiletedevpath-piloto`: versión de pausa
 `eb8aa8be-ee0e-48ba-96e5-9266759a531a`. Volver a la versión anterior
 reabre el piloto y requiere autorización. No desplegar esa versión como
 producción.
-
