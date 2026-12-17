@@ -144,3 +144,29 @@ actualizar simultáneamente contrato afectado, evidencia y esta matriz.
 | ---------- | -------- | -------------------------------------------------------------------- | ------------------------------------- |
 | 2026-11-05 | 1.0      | Organización del expediente, trazabilidad y criterios de publicación | Pendiente de revisión del propietario |
 | 2026-12-05 | 1.5      | Restauración local ampliada y separación del respaldo remoto pendiente | Pendiente de revisión del propietario |
+# Estado operativo: piloto alojado en pausa
+
+Desde el 17/12/2026 el subdominio del piloto devuelve HTTP 503, incluido
+`/acceso/`, sin servir el formulario ni los archivos del piloto. La web
+principal sigue independiente. Las descripciones del piloto publicado que
+siguen en este expediente son evidencia histórica, no acceso vigente.
+
+- **Bloque 1, contención:** pausa del Worker verificada en Internet; Supabase,
+  cuentas, datos y copias sin cambios. No equivale a revocar sesiones ni a
+  bloquear el acceso directo a las API del proyecto de pruebas.
+- **Bloque 2, producción aislada:** entorno independiente de pruebas,
+  invitaciones, correo y recuperación operativa. Salida: verificar un acceso
+  real por invitación en el entorno candidato sin copiar cuentas del piloto.
+- **Bloque 3, ciclo de datos:** retención, eliminación y recuperación en otro
+  equipo. Salida: evidencia de borrado y restauración verificados.
+- **Bloque 4, aceptación y lanzamiento:** dos cuentas, aislamiento del avance,
+  revocación, alertas y reversión. Salida: autorización explícita de lanzamiento
+  por invitación. Alcance inicial congelado: Programación básica, Excel y
+  «Mi camino».
+
+Worker `chiletedevpath-piloto`: versión de pausa
+`23db09d3-1d46-46f1-a71f-a64c48719c49`; versión anterior
+`eb8aa8be-ee0e-48ba-96e5-9266759a531a`. Volver a la versión anterior
+reabre el piloto y requiere autorización. No desplegar esa versión como
+producción.
+
