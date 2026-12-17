@@ -1,0 +1,85 @@
+---
+import "../../../styles/core/tokens.css";
+import "../../../styles/core/reset.css";
+import "../../../styles/platform/access.css";
+
+export function getStaticPaths() {
+  return import.meta.env.DEV &&
+    import.meta.env.PUBLIC_CANDIDATE_INVITE_KEY?.startsWith("sb_publishable_")
+    ? [{ params: { path: undefined } }]
+    : [];
+}
+const key = import.meta.env.PUBLIC_CANDIDATE_INVITE_KEY;
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Aceptar invitación | Chilete DevPath</title>
+  </head>
+  <body>
+    <main class="access">
+      <form id="candidate-invitation" data-key={key}>
+        <h1>Aceptar invitación</h1>
+        <label for="invite-email">Correo electrónico</label>
+        <input id="invite-email" name="email" type="email" autocomplete="email" required />
+        <label for="invite-code">Código de invitación</label>
+        <input
+          id="invite-code"
+          name="code"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          pattern="[0-9]{6,10}"
+          required
+        />
+        <button type="submit" disabled>
+          Aceptar invitación
+        </button>
+        <p role="status"></p>
+      </form>
+    </main>
+    <script>
+      import { createClient } from "@supabase/supabase-js";
+      const form = document.querySelector<HTMLFormElement>("#candidate-invitation")!;
+      const button = form.querySelector<HTMLButtonElement>("button")!;
+      const status = form.querySelector<HTMLParagraphElement>("[role=status]")!;
+      if (
+        location.origin === "http://127.0.0.1:4402" &&
+        form.dataset.key?.startsWith("sb_publishable_")
+      ) {
+        const client = createClient("https://bpkjqxsvvhawfraliooh.supabase.co", form.dataset.key, {
+          auth: { persistSession: false, detectSessionInUrl: false, autoRefreshToken: false },
+        });
+        button.disabled = false;
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          button.disabled = true;
+          const fields = new FormData(form);
+          form.reset();
+          try {
+            const { data, error } = await client.auth.verifyOtp({
+              email: String(fields.get("email")).trim(),
+              token: String(fields.get("code")),
+              type: "invite",
+            });
+            if (error || !data.session) throw new Error("Invalid invitation");
+            const verified = await client.auth.getUser();
+            if (verified.error || !verified.data.user?.email_confirmed_at)
+              throw new Error("Unconfirmed invitation");
+            await client.auth.signOut({ scope: "local" });
+            status.textContent = "Invitación aceptada y sesión verificada en el candidato.";
+          } catch {
+            status.textContent =
+              "No se pudo validar el código. Comprueba el correo y la vigencia de la invitación.";
+            button.disabled = false;
+          }
+        });
+      } else {
+        status.textContent = "La aceptación de invitaciones no está disponible en este entorno.";
+      }
+    </script>
+  </body>
+</html>
