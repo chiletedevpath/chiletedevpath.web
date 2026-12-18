@@ -20,6 +20,7 @@ function Invoke-Candidate([string]$Method, [string]$Path, [hashtable]$Headers, $
     $options = @{
         Uri = "$base$Path"; Method = $Method; Headers = $Headers
         TimeoutSec = 20; UseBasicParsing = $true; MaximumRedirection = 0
+        UserAgent = 'ChileteDevPath-CandidateDeletionTest/1.0'
     }
     if ($null -ne $Body) {
         $options.ContentType = 'application/json'
