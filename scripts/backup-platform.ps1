@@ -5,6 +5,8 @@ param(
     [switch]$Candidate,
     [switch]$InspectArchive,
     [switch]$RestoreTest,
+    [switch]$RestorePreflight,
+    [switch]$SchemaOnly,
     [string]$VerifyPath,
     [string]$CertificatePath = (Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads/prod-ca-2021.crt')
 )
@@ -26,6 +28,8 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
     if ($Candidate) { $forward += '-Candidate' }
     if ($InspectArchive) { $forward += '-InspectArchive' }
     if ($RestoreTest) { $forward += '-RestoreTest' }
+    if ($RestorePreflight) { $forward += '-RestorePreflight' }
+    if ($SchemaOnly) { $forward += '-SchemaOnly' }
     if ($VerifyPath) { $forward += @('-VerifyPath', $VerifyPath) }
     $forward += @('-CertificatePath', $CertificatePath)
     & $runtimePath @forward
@@ -149,11 +153,7 @@ function Read-ProtectedBackup([string]$Path) {
         if ($archive.Length -ne $record.bytes -or (Get-Digest $archive) -ne $record.sha256) {
             throw 'La integridad del respaldo no coincide.'
         }
-        if ($RestoreTest) {
-            if ($record.synthetic) { throw 'La restauracion requiere un volcado real.' }
-            Test-IsolatedRestore $archive
-        }
-        if ($InspectArchive) {
+        if ($InspectArchive -or $SchemaOnly) {
             if ($record.synthetic) { throw 'La inspeccion requiere un volcado real.' }
             $tool = Get-Command pg_restore.exe -CommandType Application -ErrorAction Stop
             $info = [Diagnostics.ProcessStartInfo]::new($tool.Source)
@@ -183,11 +183,26 @@ function Read-ProtectedBackup([string]$Path) {
                 $null = $errors.GetAwaiter().GetResult()
                 $entries = @($index -split '\r?\n' | Where-Object { $_ -match '^\d+;' })
                 Write-Host "Indice PostgreSQL legible. Objetos: $($entries.Count). Tablas con datos: $(@($entries | Where-Object { $_ -match ' TABLE DATA ' }).Count)."
+                $versions = @($index -split '\r?\n' | Where-Object { $_ -match '^;\s+Dumped (from database|by pg_dump) version: [0-9][0-9.+ a-z()-]*$' })
+                foreach ($version in $versions) { Write-Host $version.TrimStart(';').Trim() }
+                $schemaNames = @($entries | ForEach-Object {
+                    if ($_ -match '\sSCHEMA - ([a-z_][a-z0-9_]{0,62})(?:\s|$)') { $Matches[1] }
+                })
+                $extensionNames = @($entries | ForEach-Object {
+                    if ($_ -match '\sEXTENSION - ([a-z_][a-z0-9_-]{0,62})(?:\s|$)') { $Matches[1] }
+                })
+                Write-Host "Esquemas declarados: $($schemaNames -join ', ')."
+                if ($extensionNames.Count) { Write-Host "Extensiones declaradas: $($extensionNames -join ', ')." }
+                else { Write-Host 'Sin extensiones declaradas en el indice; puede haber dependencias externas.' }
                 Write-Host 'Solo inspeccion del indice; sin restauracion ni conexion remota.'
             } finally {
                 if ($process.Id -and -not $process.HasExited) { $process.Kill($true); $process.WaitForExit() }
                 $process.Dispose()
             }
+        }
+        if ($RestoreTest) {
+            if ($record.synthetic) { throw 'La restauracion requiere un volcado real.' }
+            Test-IsolatedRestore $archive
         }
         return [pscustomobject]@{ CreatedUtc = $record.createdUtc; Bytes = $archive.Length; Synthetic = $record.synthetic }
     } finally {
@@ -221,6 +236,13 @@ function Test-IsolatedRestore([byte[]]$Archive) {
         $bootstrap = ($roles | ForEach-Object { "CREATE ROLE $_ NOLOGIN;" }) -join ' '
         $null = & docker exec $name psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c $bootstrap 2>&1
         if ($LASTEXITCODE -ne 0) { throw 'No se pudieron preparar los roles locales del ensayo.' }
+        if ($RestorePreflight) {
+            $available = @(& docker exec $name psql -X -U postgres -d postgres -At -v ON_ERROR_STOP=1 -c "select name from pg_available_extensions order by name")
+            if ($LASTEXITCODE -ne 0) { throw 'No se pudieron inventariar las extensiones locales.' }
+            Write-Host "PASS: PostgreSQL 18 aislado y $($roles.Count) roles locales sin inicio de sesion."
+            Write-Host "Extensiones disponibles: $($available -join ', ')."
+            return
+        }
         $dockerPath = (Get-Command docker.exe -CommandType Application | Select-Object -First 1).Source
         $info = [Diagnostics.ProcessStartInfo]::new($dockerPath)
         $info.UseShellExecute = $false
@@ -233,6 +255,7 @@ function Test-IsolatedRestore([byte[]]$Archive) {
             '--exit-on-error', '--single-transaction', '--clean', '--if-exists')) {
             $info.ArgumentList.Add($arg)
         }
+        if ($SchemaOnly) { $info.ArgumentList.Add('--schema-only') }
         $process = [Diagnostics.Process]::new()
         $process.StartInfo = $info
         [void]$process.Start()
@@ -269,7 +292,8 @@ function Test-IsolatedRestore([byte[]]$Archive) {
             }
             throw "Restauracion no completada: $reason."
         }
-        Write-Host 'Restauracion SQL finalizada. Aun requiere comparacion de datos, permisos y servicio Auth.'
+        if ($SchemaOnly) { Write-Host 'Esquema restaurado sin cargar filas. La recuperacion de datos y Auth sigue pendiente.' }
+        else { Write-Host 'Restauracion SQL finalizada. Aun requiere comparacion de datos, permisos y servicio Auth.' }
     } finally {
         if ($process) {
             if ($restoreStarted -and -not $process.HasExited) { $process.Kill($true); $process.WaitForExit() }
@@ -376,7 +400,15 @@ function Export-Archive([Security.SecureString]$Password) {
     }
 }
 
+if ($RestorePreflight) {
+    if ($VerifyPath -or $SelfTest -or $RestoreTest -or $InspectArchive -or $SchemaOnly) {
+        throw 'Usa -RestorePreflight sin otros modos.'
+    }
+    Test-IsolatedRestore
+    exit
+}
 Assert-PrivateDirectory
+if ($SchemaOnly -and -not $RestoreTest) { throw '-SchemaOnly requiere -RestoreTest.' }
 if (($InspectArchive -or $RestoreTest) -and -not $VerifyPath) { throw 'La inspeccion o restauracion requiere -VerifyPath.' }
 $portablePhrase = $null
 try {
