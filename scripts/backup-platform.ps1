@@ -214,6 +214,13 @@ function Test-IsolatedRestore([byte[]]$Archive) {
             Start-Sleep -Milliseconds 500
         }
         if (-not $ready) { throw 'El destino aislado no inicio.' }
+        # Only placeholder roles in the disposable container. No passwords or memberships.
+        $roles = @('anon', 'authenticated', 'service_role', 'authenticator',
+            'supabase_admin', 'supabase_auth_admin', 'supabase_storage_admin',
+            'supabase_read_only_user', 'dashboard_user')
+        $bootstrap = ($roles | ForEach-Object { "CREATE ROLE $_ NOLOGIN;" }) -join ' '
+        $null = & docker exec $name psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c $bootstrap 2>&1
+        if ($LASTEXITCODE -ne 0) { throw 'No se pudieron preparar los roles locales del ensayo.' }
         $dockerPath = (Get-Command docker.exe -CommandType Application | Select-Object -First 1).Source
         $info = [Diagnostics.ProcessStartInfo]::new($dockerPath)
         $info.UseShellExecute = $false
@@ -242,9 +249,9 @@ function Test-IsolatedRestore([byte[]]$Archive) {
         $null = $output.GetAwaiter().GetResult()
         if ($process.ExitCode -ne 0) {
             # Only classify known dependency errors; never print SQL or archive data.
-            $reason = if ($detail -match 'role "[^"]+" does not exist') { 'rol requerido ausente' }
-                elseif ($detail -match 'extension .+ is not available') { 'extension requerida ausente' }
-                elseif ($detail -match 'schema "[^"]+" does not exist') { 'esquema requerido ausente' }
+            $reason = if ($detail -match 'role "([a-z_][a-z0-9_]{0,62})" does not exist') { "rol requerido ausente ($($Matches[1]))" }
+                elseif ($detail -match 'extension "([a-z_][a-z0-9_-]{0,62})" is not available') { "extension requerida ausente ($($Matches[1]))" }
+                elseif ($detail -match 'schema "([a-z_][a-z0-9_]{0,62})" does not exist') { "esquema requerido ausente ($($Matches[1]))" }
                 else { 'dependencia o instruccion incompatible; detalles privados omitidos' }
             throw "Restauracion no completada: $reason."
         }
