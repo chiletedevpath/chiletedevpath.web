@@ -107,6 +107,32 @@ no se declara una política de conservación que todavía no existe.
 
 ## Restauración local y copia remota
 
+### Copia portable del candidato
+
+En la raíz del repositorio, `./scripts/backup-platform.ps1 -Candidate` fija
+el destino remoto a `chiletedevpath-candidato`, usa TLS `verify-full` y solicita
+la frase de cifrado dos veces y luego la contraseña PostgreSQL. No usa la
+clave de API. La frase debe ser independiente de la contraseña y de alta
+entropía. La copia `.cdpbak` se escribe en `.private-backups/`, fuera de Git;
+el archivo PostgreSQL no se escribe sin cifrar.
+
+El formato v1 usa AES-256-GCM y PBKDF2-HMAC-SHA256 con 600 000 iteraciones,
+una sal de 16 bytes, nonce de 12 bytes y etiqueta de 16 bytes. Contiene los
+mismos esquemas y tiene los mismos límites de alcance de la copia local,
+pero no depende de DPAPI. `-Candidate -SelfTest` comprueba cifrado, lectura y
+rechazo de alteraciones sin conectarse a Supabase.
+
+Para recuperar desde otro equipo Windows, preparar allí el repositorio y un
+directorio `.private-backups/` con acceso exclusivo al usuario y SYSTEM.
+Trasladar solo el archivo cifrado por un medio propio, por ejemplo una memoria
+USB disponible; obtener la frase por separado. `-Candidate -VerifyPath`
+comprueba la integridad. `-InspectArchive` prueba que PostgreSQL lee el índice.
+La restauración con `-RestoreTest` se realiza solo en Docker aislado; si faltan
+roles o extensiones, no declarar éxito ni cambiar el origen. Para aprobar la
+recuperación, comparar datos y permisos, y comprobar Auth por separado.
+Ninguno de estos pasos exige contratar almacenamiento. No se da por realizada
+la copia remota ni la prueba desde otro equipo hasta registrar su resultado.
+
 El 05/12/2026 pasó `npm run platform:db:test -- --excel` en PostgreSQL desechable,
 sin red, puertos ni montajes. Crea datos ficticios, aplica las migraciones e importa
 Excel; después vuelca los esquemas `auth`, `public` y `private` y los restaura en

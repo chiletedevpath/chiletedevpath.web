@@ -2,6 +2,7 @@
 [CmdletBinding()]
 param(
     [switch]$SelfTest,
+    [switch]$Candidate,
     [switch]$InspectArchive,
     [switch]$RestoreTest,
     [string]$VerifyPath,
@@ -22,6 +23,7 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
     }
     $forward = @('-NoLogo', '-NoProfile', '-File', $PSCommandPath)
     if ($SelfTest) { $forward += '-SelfTest' }
+    if ($Candidate) { $forward += '-Candidate' }
     if ($InspectArchive) { $forward += '-InspectArchive' }
     if ($RestoreTest) { $forward += '-RestoreTest' }
     if ($VerifyPath) { $forward += @('-VerifyPath', $VerifyPath) }
@@ -31,7 +33,9 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
 }
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $destination = Join-Path $root '.private-backups'
-$project = 'znsuiyxhsfiknzieevmy'
+$project = if ($Candidate) { 'bpkjqxsvvhawfraliooh' } else { 'znsuiyxhsfiknzieevmy' }
+$extension = if ($Candidate) { '.cdpbak' } else { '.dpapi' }
+$format = if ($Candidate) { 'cdp-pgdump-aesgcm-v1' } else { 'cdp-pgdump-dpapi-v1' }
 $server = "db.$project.supabase.co"
 $scope = [Security.Cryptography.DataProtectionScope]::CurrentUser
 Add-Type -AssemblyName System.Security
@@ -53,7 +57,7 @@ function Assert-PrivateDirectory {
             throw 'La carpeta permite acceso a una identidad no autorizada.'
         }
     }
-    $ignored = & git -C $root check-ignore --quiet -- '.private-backups/backup.dpapi'
+    $ignored = & git -C $root check-ignore --quiet -- ".private-backups/backup$extension"
     if ($LASTEXITCODE -ne 0) { throw 'La carpeta no esta excluida de Git.' }
     $tracked = & git -C $root ls-files -- '.private-backups'
     if ($LASTEXITCODE -ne 0 -or $tracked) { throw 'Hay respaldos rastreados por Git.' }
@@ -63,10 +67,70 @@ function Get-Digest([byte[]]$Bytes) {
     return [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($Bytes)).ToLowerInvariant()
 }
 
+function Get-PortableKey([Security.SecureString]$Phrase, [byte[]]$Salt) {
+    $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($Phrase)
+    $bytes = $null
+    try {
+        $bytes = [Text.Encoding]::UTF8.GetBytes([Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer))
+        return ,[Security.Cryptography.Rfc2898DeriveBytes]::Pbkdf2(
+            $bytes, $Salt, 600000, [Security.Cryptography.HashAlgorithmName]::SHA256, 32)
+    } finally {
+        if ($bytes) { [Array]::Clear($bytes, 0, $bytes.Length) }
+        [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer)
+    }
+}
+
+function Convert-PortableBackup([byte[]]$Bytes, [bool]$Decrypt) {
+    # Format v1: magic(8), salt(16), nonce(12), tag(16), ciphertext.
+    $magic = [Text.Encoding]::ASCII.GetBytes('CDPBAK01')
+    $salt = [byte[]]::new(16)
+    $nonce = [byte[]]::new(12)
+    $tag = [byte[]]::new(16)
+    if ($Decrypt) {
+        if ($Bytes.Length -le 52 -or [Text.Encoding]::ASCII.GetString($Bytes, 0, 8) -cne 'CDPBAK01') {
+            throw 'Formato de copia portable no admitido.'
+        }
+        [Buffer]::BlockCopy($Bytes, 8, $salt, 0, 16)
+        [Buffer]::BlockCopy($Bytes, 24, $nonce, 0, 12)
+        [Buffer]::BlockCopy($Bytes, 36, $tag, 0, 16)
+        $payload = [byte[]]::new($Bytes.Length - 52)
+        [Buffer]::BlockCopy($Bytes, 52, $payload, 0, $payload.Length)
+    } else {
+        [Security.Cryptography.RandomNumberGenerator]::Fill($salt)
+        [Security.Cryptography.RandomNumberGenerator]::Fill($nonce)
+        $payload = $Bytes
+    }
+    $key = Get-PortableKey $portablePhrase $salt
+    $cipher = $null
+    try {
+        $cipher = [Security.Cryptography.AesGcm]::new($key, 16)
+        $output = [byte[]]::new($payload.Length)
+        if ($Decrypt) {
+            try { $cipher.Decrypt($nonce, $payload, $tag, $output, $magic) }
+            catch {
+                [Array]::Clear($output, 0, $output.Length)
+                throw 'Frase incorrecta o copia portable alterada.'
+            }
+            return ,$output
+        }
+        $cipher.Encrypt($nonce, $payload, $output, $tag, $magic)
+        $file = [byte[]]::new(52 + $output.Length)
+        [Buffer]::BlockCopy($magic, 0, $file, 0, 8)
+        [Buffer]::BlockCopy($salt, 0, $file, 8, 16)
+        [Buffer]::BlockCopy($nonce, 0, $file, 24, 12)
+        [Buffer]::BlockCopy($tag, 0, $file, 36, 16)
+        [Buffer]::BlockCopy($output, 0, $file, 52, $output.Length)
+        return ,$file
+    } finally {
+        if ($cipher) { $cipher.Dispose() }
+        [Array]::Clear($key, 0, $key.Length)
+    }
+}
+
 function Read-ProtectedBackup([string]$Path) {
     $full = [IO.Path]::GetFullPath($Path)
-    if ([IO.Path]::GetDirectoryName($full) -ne $destination -or [IO.Path]::GetExtension($full) -ne '.dpapi') {
-        throw 'Solo se verifican archivos .dpapi dentro de la carpeta autorizada.'
+    if ([IO.Path]::GetDirectoryName($full) -ne $destination -or [IO.Path]::GetExtension($full) -ne $extension) {
+        throw "Solo se verifican archivos $extension dentro de la carpeta autorizada."
     }
     $item = Get-Item -LiteralPath $full -Force
     if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $item.Length -gt 200MB) {
@@ -75,16 +139,20 @@ function Read-ProtectedBackup([string]$Path) {
     $plain = $null
     $archive = $null
     try {
-        $plain = [Security.Cryptography.ProtectedData]::Unprotect([IO.File]::ReadAllBytes($full), $null, $scope)
+        if ($Candidate) { $plain = Convert-PortableBackup ([IO.File]::ReadAllBytes($full)) $true }
+        else { $plain = [Security.Cryptography.ProtectedData]::Unprotect([IO.File]::ReadAllBytes($full), $null, $scope) }
         $record = [Text.Encoding]::UTF8.GetString($plain) | ConvertFrom-Json
-        if ($record.format -ne 'cdp-pgdump-dpapi-v1' -or $record.project -ne $project) {
+        if ($record.format -ne $format -or $record.project -ne $project) {
             throw 'Formato o proyecto de respaldo inesperado.'
         }
         $archive = [Convert]::FromBase64String($record.archive)
         if ($archive.Length -ne $record.bytes -or (Get-Digest $archive) -ne $record.sha256) {
             throw 'La integridad del respaldo no coincide.'
         }
-        if ($RestoreTest) { Test-IsolatedRestore $archive }
+        if ($RestoreTest) {
+            if ($record.synthetic) { throw 'La restauracion requiere un volcado real.' }
+            Test-IsolatedRestore $archive
+        }
         if ($InspectArchive) {
             if ($record.synthetic) { throw 'La inspeccion requiere un volcado real.' }
             $tool = Get-Command pg_restore.exe -CommandType Application -ErrorAction Stop
@@ -196,19 +264,20 @@ function Test-IsolatedRestore([byte[]]$Archive) {
 
 function Save-ProtectedBackup([byte[]]$Archive, [bool]$Synthetic) {
     $stamp = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ')
-    $name = if ($Synthetic) { "probe-$stamp.dpapi" } else { "$project-$stamp.dpapi" }
+    $name = if ($Synthetic) { "probe-$stamp$extension" } else { "$project-$stamp$extension" }
     $path = Join-Path $destination $name
     $plain = $null
     $created = $false
     try {
         $record = [ordered]@{
-            format = 'cdp-pgdump-dpapi-v1'; project = $project
+            format = $format; project = $project
             createdUtc = [DateTime]::UtcNow.ToString('o'); synthetic = $Synthetic
             schemas = @('auth', 'public', 'private'); bytes = $Archive.Length
             sha256 = (Get-Digest $Archive); archive = [Convert]::ToBase64String($Archive)
         }
         $plain = [Text.Encoding]::UTF8.GetBytes(($record | ConvertTo-Json -Compress))
-        $cipher = [Security.Cryptography.ProtectedData]::Protect($plain, $null, $scope)
+        if ($Candidate) { $cipher = Convert-PortableBackup $plain $false }
+        else { $cipher = [Security.Cryptography.ProtectedData]::Protect($plain, $null, $scope) }
         $stream = [IO.File]::Open($path, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
         $created = $true
         try { $stream.Write($cipher, 0, $cipher.Length); $stream.Flush($true) } finally { $stream.Dispose() }
@@ -288,9 +357,37 @@ function Export-Archive([Security.SecureString]$Password) {
 
 Assert-PrivateDirectory
 if (($InspectArchive -or $RestoreTest) -and -not $VerifyPath) { throw 'La inspeccion o restauracion requiere -VerifyPath.' }
+$portablePhrase = $null
+try {
+if ($Candidate) {
+    if ($SelfTest) {
+        $portablePhrase = ConvertTo-SecureString ([guid]::NewGuid().ToString('N')) -AsPlainText -Force
+    } else {
+        $portablePhrase = Read-Host 'Frase de cifrado portable (distinta de PostgreSQL)' -AsSecureString
+        if ($portablePhrase.Length -lt 24) { $portablePhrase.Dispose(); throw 'Usa una frase de al menos 24 caracteres.' }
+        if (-not $VerifyPath) {
+            $confirmation = Read-Host 'Repite la frase de cifrado' -AsSecureString
+            $salt = [Security.Cryptography.RandomNumberGenerator]::GetBytes(16)
+            $a = $null
+            $b = $null
+            try {
+                $a = Get-PortableKey $portablePhrase $salt
+                $b = Get-PortableKey $confirmation $salt
+                if (-not [Security.Cryptography.CryptographicOperations]::FixedTimeEquals($a, $b)) {
+                    throw 'Las frases no coinciden.'
+                }
+            } finally {
+                if ($a) { [Array]::Clear($a, 0, $a.Length) }
+                if ($b) { [Array]::Clear($b, 0, $b.Length) }
+                $confirmation.Dispose()
+            }
+        }
+    }
+}
 if ($VerifyPath) {
     $result = Read-ProtectedBackup $VerifyPath
-    Write-Output "Integridad y descifrado confirmados. Sintetico: $($result.Synthetic). Bytes: $($result.Bytes). No se restauro la base."
+    Write-Output "Integridad y descifrado confirmados. Sintetico: $($result.Synthetic). Bytes: $($result.Bytes)."
+    if (-not $RestoreTest) { Write-Output 'No se restauro la base.' }
     exit
 }
 if ($SelfTest) {
@@ -315,9 +412,12 @@ $pem = [IO.File]::ReadAllText($CertificatePath)
 if ($pem -match 'PRIVATE KEY' -or $pem -notmatch 'BEGIN CERTIFICATE') { throw 'Se requiere el certificado publico de Supabase.' }
 $certificate = [Security.Cryptography.X509Certificates.X509Certificate2]::new($CertificatePath)
 if ($certificate.HasPrivateKey -or $certificate.NotAfter -lt (Get-Date)) { throw 'Certificado no admitido.' }
-Write-Host 'Proyecto: chiletedevpath-pruebas. Solo lectura; no se modifica la base original.'
-Write-Host 'Copia sensible de auth/public/private, incluyendo autenticacion. Solo se escribe cifrada con DPAPI CurrentUser.'
-Write-Host 'No incluye roles globales, objetos Storage, SMTP ni configuracion externa. No es portable ni prueba una restauracion.'
+if ($Candidate) {
+    Write-Host 'Proyecto: chiletedevpath-candidato. Solo lectura. Copia portable cifrada con tu frase.'
+} else {
+    Write-Host 'Proyecto: chiletedevpath-pruebas. Solo lectura. Copia local DPAPI no portable.'
+}
+Write-Host 'Incluye auth/public/private; excluye roles globales, Storage, SMTP y configuracion externa.'
 Write-Host 'Introduce la contrasena de PostgreSQL, no la del login de alumnos. Ctrl+C cancela.'
 $password = Read-Host 'Contrasena PostgreSQL' -AsSecureString
 $archive = $null
@@ -330,4 +430,7 @@ try {
 } finally {
     $password.Dispose()
     if ($archive) { [Array]::Clear($archive, 0, $archive.Length) }
+}
+} finally {
+    if ($portablePhrase) { $portablePhrase.Dispose() }
 }

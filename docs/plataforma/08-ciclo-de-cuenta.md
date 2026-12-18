@@ -59,6 +59,30 @@ ensayo antes de producción; no se declara recuperación probada.
 
 ## Evidencia y conservación
 
+### Candidato: borrado verificado
+
+El ensayo remoto con dos cuentas ficticias obtuvo `PASS`: la llamada autenticada
+a `delete-account` eliminó la cuenta A, su perfil y su avance. La cuenta B
+conservó su perfil y su avance, comparados por SQL de solo lectura. La cuenta
+personal no se usó. La cuenta B quedó como control; su limpieza es independiente.
+
+### Plazos propuestos, pendientes de aprobación
+
+| Datos | Plazo operativo propuesto |
+| --- | --- |
+| Cuenta, perfil y avance | Mientras se use el servicio. Tras 12 meses sin actividad, aviso con 30 días para conservar la cuenta antes de eliminarla. |
+| Invitaciones no aceptadas | Código válido hasta 1 hora. Eliminar la cuenta pendiente a los 7 días si no se confirma. |
+| Auditoría administrativa y registros de seguridad | 90 días como objetivo interno, con acceso restringido y sin códigos, credenciales ni contenido de estudio. Verificar por separado los plazos del proveedor. |
+| Copias cifradas | Copia semanal y antes de cambios de esquema; rotación a 30 días. Custodiar la frase aparte y retirar copias vencidas. |
+
+El borrado solicitado se aplica a la base activa al confirmar la operación. Los
+datos que aún existan en una copia anterior desaparecen por rotación; si se
+restaura esa copia, volver a aplicar los borrados confirmados antes de habilitar
+el acceso. Hace falta definir cómo conservar ese registro mínimo y quién lo
+custodia. Son objetivos operativos, no configuración aplicada ni requisitos
+legales verificados. No publicar los plazos hasta aprobarlos y contrastarlos
+con las capacidades de los proveedores.
+
 Las pruebas de servidor simulan Auth; no prueban firmas ni un borrado remoto.
 Las pruebas SQL usan PostgreSQL aislado y revierten el borrado de fixture.
 El panel de suspensión/reactivación remoto fue confirmado por el propietario.
