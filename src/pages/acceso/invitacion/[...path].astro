@@ -18,15 +18,15 @@ const key = import.meta.env.PUBLIC_CANDIDATE_INVITE_KEY;
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="robots" content="noindex,nofollow,noarchive" />
     <meta name="referrer" content="no-referrer" />
-    <title>Aceptar invitación | Chilete DevPath</title>
+    <title>Acceso con código | Chilete DevPath</title>
   </head>
   <body>
     <main class="access">
-      <form id="candidate-invitation" data-key={key}>
-        <h1>Aceptar invitación</h1>
+      <form id="candidate-invitation" data-key={key} method="post">
+        <h1>Acceso con código</h1>
         <label for="invite-email">Correo electrónico</label>
         <input id="invite-email" name="email" type="email" autocomplete="email" required />
-        <label for="invite-code">Código de invitación</label>
+        <label for="invite-code">Código de acceso</label>
         <input
           id="invite-code"
           name="code"
@@ -36,7 +36,7 @@ const key = import.meta.env.PUBLIC_CANDIDATE_INVITE_KEY;
           required
         />
         <button type="submit" disabled>
-          Aceptar invitación
+          Verificar código
         </button>
         <p role="status"></p>
       </form>
@@ -63,22 +63,22 @@ const key = import.meta.env.PUBLIC_CANDIDATE_INVITE_KEY;
             const { data, error } = await client.auth.verifyOtp({
               email: String(fields.get("email")).trim(),
               token: String(fields.get("code")),
-              type: "invite",
+              type: "email",
             });
             if (error || !data.session) throw new Error("Invalid invitation");
             const verified = await client.auth.getUser();
             if (verified.error || !verified.data.user?.email_confirmed_at)
               throw new Error("Unconfirmed invitation");
             await client.auth.signOut({ scope: "local" });
-            status.textContent = "Invitación aceptada y sesión verificada en el candidato.";
+            status.textContent = "Código aceptado y sesión verificada en el candidato.";
           } catch {
             status.textContent =
-              "No se pudo validar el código. Comprueba el correo y la vigencia de la invitación.";
+              "No se pudo validar el código. Comprueba el correo y la vigencia del código.";
             button.disabled = false;
           }
         });
       } else {
-        status.textContent = "La aceptación de invitaciones no está disponible en este entorno.";
+        status.textContent = "El acceso con código no está disponible en este entorno.";
       }
     </script>
   </body>
