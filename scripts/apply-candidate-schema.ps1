@@ -1,4 +1,4 @@
-#requires -Version 7
+#requires -Version 5.1
 [CmdletBinding()]
 param(
     [switch]$Apply,
@@ -6,6 +6,23 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if ($PSVersionTable.PSVersion.Major -lt 7) {
+    $runtime = Get-Command pwsh.exe -ErrorAction SilentlyContinue
+    $runtimePath = if ($runtime) { $runtime.Source } else { $null }
+    if (-not $runtimePath) {
+        $package = Get-AppxPackage -Name 'OpenAI.CodexPrimaryRuntime*' |
+            Sort-Object Version -Descending | Select-Object -First 1
+        if ($package) { $runtimePath = Join-Path $package.InstallLocation 'dependencies/native/powershell/pwsh.exe' }
+    }
+    if (-not $runtimePath -or -not (Test-Path -LiteralPath $runtimePath)) {
+        throw 'No se encontro PowerShell 7 ni el runtime oficial de Codex Desktop.'
+    }
+    $forward = @('-NoLogo', '-NoProfile', '-File', $PSCommandPath, '-CertificatePath', $CertificatePath)
+    if ($Apply) { $forward += '-Apply' }
+    & $runtimePath @forward
+    exit $LASTEXITCODE
+}
+
 $directory = Join-Path $PSScriptRoot '../supabase/migrations'
 $names = @(
     '202611050001_accounts.sql', '202611050002_progress.sql',
@@ -26,6 +43,9 @@ if (-not $Apply) {
 }
 
 $psql = (Get-Command psql.exe -CommandType Application | Select-Object -First 1).Source
+if (-not (Test-Path -LiteralPath $CertificatePath -PathType Leaf)) {
+    throw "No se encontro el certificado en $CertificatePath."
+}
 $certificate = (Resolve-Path -LiteralPath $CertificatePath).ProviderPath
 $sql = @'
 do $$
