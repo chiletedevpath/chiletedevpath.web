@@ -158,10 +158,21 @@ siguen en este expediente son evidencia histórica, no acceso vigente.
   cuentas, datos y copias sin cambios. No equivale a revocar sesiones ni a
   bloquear el acceso directo a las API del proyecto de pruebas.
 - **Bloque 2, producción aislada:** entorno independiente de pruebas,
-  invitaciones, correo y recuperación operativa. Salida: verificar un acceso
-  real por invitación en el entorno candidato sin copiar cuentas del piloto.
+  cerrado para registro público y acceso anónimo. La primera cuenta, creada
+  mediante invitación administrativa, quedó confirmada. El propietario
+  comprobó el inicio de sesión real con un código de Brevo en la pantalla
+  local conectada al candidato. Criterio de acceso cumplido sin copiar cuentas.
+  No implica que el aula esté publicada ni que se haya probado la recuperación
+  de la cuenta propietaria.
 - **Bloque 3, ciclo de datos:** retención, eliminación y recuperación en otro
-  equipo. Salida: evidencia de borrado y restauración verificados.
+  equipo. La [prueba de borrado](08-ciclo-de-cuenta.md) debe usar una cuenta
+  desechable del candidato, con perfil y avance propios, y comprobar que no se
+  afecta a una segunda cuenta. No usar la primera cuenta invitada. La
+  [prueba de recuperación](06-operacion-segura.md) debe usar una copia cifrada
+  portable, custodiar la clave por separado y verificar recuperación en otro
+  equipo sin sobrescribir el origen. La copia DPAPI del piloto no cumple esa
+  condición. Antes del lanzamiento deben aprobarse los plazos de conservación
+  y el tratamiento de registros y copias tras un borrado.
 - **Bloque 4, aceptación y lanzamiento:** dos cuentas, aislamiento del avance,
   revocación, alertas y reversión. Salida: autorización explícita de lanzamiento
   por invitación. Alcance inicial congelado: Programación básica, Excel y
