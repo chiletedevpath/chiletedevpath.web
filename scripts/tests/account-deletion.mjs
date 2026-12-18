@@ -89,3 +89,28 @@ test("origen no autorizado y confirmación incorrecta no contactan al proveedor"
   assert.equal((await f.run({ body: '{"confirmation":"NO"}' })).status, 400);
   assert.equal(f.calls.length, 0);
 });
+test("candidate deployment fails closed on the pilot URL", async () => {
+  const expectedUrl = "https://bpkjqxsvvhawfraliooh.supabase.co";
+  const origin = "http://127.0.0.1:4402";
+  for (const [url, status] of [
+    [expectedUrl, 401],
+    ["https://znsuiyxhsfiknzieevmy.supabase.co", 503],
+  ]) {
+    const handler = createDeleteHandler({
+      url,
+      expectedUrl,
+      serviceKey: "fixture",
+      origins: [origin],
+      request: () => {
+        throw new Error("Unexpected upstream request");
+      },
+    });
+    const result = await handler(
+      new Request("https://example.invalid", {
+        method: "POST",
+        headers: { origin },
+      }),
+    );
+    assert.equal(result.status, status);
+  }
+});

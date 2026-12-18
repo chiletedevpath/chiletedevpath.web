@@ -1,4 +1,11 @@
-export function createDeleteHandler({ url, serviceKey, origins, request = fetch, now = Date.now }) {
+export function createDeleteHandler({
+  url,
+  expectedUrl = "https://znsuiyxhsfiknzieevmy.supabase.co",
+  serviceKey,
+  origins,
+  request = fetch,
+  now = Date.now,
+}) {
   return async (req) => {
     const origin = req.headers.get("origin");
     const headers = {
@@ -19,8 +26,7 @@ export function createDeleteHandler({ url, serviceKey, origins, request = fetch,
         },
       });
     if (req.method !== "POST") return reply(405, "METHOD_DENIED");
-    if (url !== "https://znsuiyxhsfiknzieevmy.supabase.co" || !serviceKey)
-      return reply(503, "UNAVAILABLE");
+    if (url !== expectedUrl || !serviceKey) return reply(503, "UNAVAILABLE");
     const authorization = req.headers.get("authorization") || "";
     if (!/^Bearer [A-Za-z0-9_.-]+$/.test(authorization) || authorization.length > 16000)
       return reply(401, "AUTH_REQUIRED");
