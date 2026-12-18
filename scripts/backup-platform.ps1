@@ -228,7 +228,9 @@ function Test-IsolatedRestore([byte[]]$Archive) {
         $info.RedirectStandardInput = $true
         $info.RedirectStandardOutput = $true
         $info.RedirectStandardError = $true
-        foreach ($arg in @('exec', '-i', $name, 'pg_restore', '-U', 'postgres', '-d', 'postgres', '--exit-on-error')) {
+        # The destination is the fresh, isolated container created above.
+        foreach ($arg in @('exec', '-i', $name, 'pg_restore', '-U', 'postgres', '-d', 'postgres',
+            '--exit-on-error', '--single-transaction', '--clean', '--if-exists')) {
             $info.ArgumentList.Add($arg)
         }
         $process = [Diagnostics.Process]::new()
@@ -257,6 +259,7 @@ function Test-IsolatedRestore([byte[]]$Archive) {
                 elseif ($detail -match 'relation "([a-z_][a-z0-9_]{0,62}(?:\.[a-z_][a-z0-9_]{0,62})?)" does not exist') { "relacion requerida ausente ($($Matches[1]))" }
                 elseif ($detail -match 'unrecognized configuration parameter "([a-z_][a-z0-9_.]{0,62})"') { "parametro no disponible ($($Matches[1]))" }
                 elseif ($detail -match 'permission denied|must be owner|must be superuser') { 'permisos insuficientes en el destino' }
+                elseif ($detail -match '(schema|relation|type|extension|constraint) "([a-z_][a-z0-9_]{0,62})" already exists') { "objeto ya existente ($($Matches[1]) $($Matches[2]))" }
                 elseif ($detail -match 'already exists') { 'objeto ya existente en el destino' }
                 elseif ($detail -match 'violates foreign key constraint') { 'referencia de datos o esquema ausente' }
                 elseif ($detail -match 'invalid input syntax|violates check constraint|violates not-null constraint') { 'datos incompatibles con el esquema de destino' }
