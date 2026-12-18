@@ -252,7 +252,18 @@ function Test-IsolatedRestore([byte[]]$Archive) {
             $reason = if ($detail -match 'role "([a-z_][a-z0-9_]{0,62})" does not exist') { "rol requerido ausente ($($Matches[1]))" }
                 elseif ($detail -match 'extension "([a-z_][a-z0-9_-]{0,62})" is not available') { "extension requerida ausente ($($Matches[1]))" }
                 elseif ($detail -match 'schema "([a-z_][a-z0-9_]{0,62})" does not exist') { "esquema requerido ausente ($($Matches[1]))" }
+                elseif ($detail -match 'function ([a-z_][a-z0-9_]{0,62}(?:\.[a-z_][a-z0-9_]{0,62})?)\([^\r\n]*\) does not exist') { "funcion requerida ausente ($($Matches[1]))" }
+                elseif ($detail -match 'type "([a-z_][a-z0-9_]{0,62}(?:\.[a-z_][a-z0-9_]{0,62})?)" does not exist') { "tipo requerido ausente ($($Matches[1]))" }
+                elseif ($detail -match 'relation "([a-z_][a-z0-9_]{0,62}(?:\.[a-z_][a-z0-9_]{0,62})?)" does not exist') { "relacion requerida ausente ($($Matches[1]))" }
+                elseif ($detail -match 'unrecognized configuration parameter "([a-z_][a-z0-9_.]{0,62})"') { "parametro no disponible ($($Matches[1]))" }
+                elseif ($detail -match 'permission denied|must be owner|must be superuser') { 'permisos insuficientes en el destino' }
+                elseif ($detail -match 'already exists') { 'objeto ya existente en el destino' }
+                elseif ($detail -match 'violates foreign key constraint') { 'referencia de datos o esquema ausente' }
+                elseif ($detail -match 'invalid input syntax|violates check constraint|violates not-null constraint') { 'datos incompatibles con el esquema de destino' }
                 else { 'dependencia o instruccion incompatible; detalles privados omitidos' }
+            if ($detail -match 'from TOC entry ([0-9]{1,9});') {
+                $reason += " [objeto del volcado $($Matches[1])]"
+            }
             throw "Restauracion no completada: $reason."
         }
         Write-Host 'Restauracion SQL finalizada. Aun requiere comparacion de datos, permisos y servicio Auth.'
