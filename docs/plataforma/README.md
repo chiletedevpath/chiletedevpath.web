@@ -171,8 +171,10 @@ siguen en este expediente son evidencia histórica, no acceso vigente.
   [prueba de recuperación](06-operacion-segura.md) debe usar una copia cifrada
   portable, custodiar la clave por separado y verificar recuperación en otro
   equipo sin sobrescribir el origen. La copia DPAPI del piloto no cumple esa
-  condición. Antes del lanzamiento deben aprobarse los plazos de conservación
-  y el tratamiento de registros y copias tras un borrado.
+  condición. Borrado y recuperación local con Auth verificados en el candidato;
+  plazos aprobados y procedimiento de reaplicación documentado. Quedan
+  pendientes la implementación y ensayo del registro de borrados, y la
+  recuperación desde otro equipo.
 - **Bloque 4, aceptación y lanzamiento:** dos cuentas, aislamiento del avance,
   revocación, alertas y reversión. Salida: autorización explícita de lanzamiento
   por invitación. Alcance inicial congelado: Programación básica, Excel y

@@ -66,22 +66,49 @@ a `delete-account` eliminó la cuenta A, su perfil y su avance. La cuenta B
 conservó su perfil y su avance, comparados por SQL de solo lectura. La cuenta
 personal no se usó. La cuenta B quedó como control; su limpieza es independiente.
 
-### Plazos propuestos, pendientes de aprobación
+### Plazos operativos aprobados por el propietario
 
-| Datos | Plazo operativo propuesto |
+| Datos | Plazo operativo aprobado |
 | --- | --- |
 | Cuenta, perfil y avance | Mientras se use el servicio. Tras 12 meses sin actividad, aviso con 30 días para conservar la cuenta antes de eliminarla. |
 | Invitaciones no aceptadas | Código válido hasta 1 hora. Eliminar la cuenta pendiente a los 7 días si no se confirma. |
 | Auditoría administrativa y registros de seguridad | 90 días como objetivo interno, con acceso restringido y sin códigos, credenciales ni contenido de estudio. Verificar por separado los plazos del proveedor. |
 | Copias cifradas | Copia semanal y antes de cambios de esquema; rotación a 30 días. Custodiar la frase aparte y retirar copias vencidas. |
 
-El borrado solicitado se aplica a la base activa al confirmar la operación. Los
-datos que aún existan en una copia anterior desaparecen por rotación; si se
-restaura esa copia, volver a aplicar los borrados confirmados antes de habilitar
-el acceso. Hace falta definir cómo conservar ese registro mínimo y quién lo
-custodia. Son objetivos operativos, no configuración aplicada ni requisitos
-legales verificados. No publicar los plazos hasta aprobarlos y contrastarlos
-con las capacidades de los proveedores.
+El borrado solicitado se aplica a la base activa al confirmar la operación.
+Los datos que aún existan en una copia anterior desaparecen por rotación. Los
+plazos están aprobados como política interna, pero las tareas automáticas, los
+ajustes de los proveedores y la revisión legal no se dan por completados.
+
+### Reaplicar borrados tras una restauración
+
+El propietario custodia un registro cifrado y con acceso restringido, separado
+de las copias de la base. Por cada operación se guarda solo el entorno de
+origen, el UUID de la cuenta, el identificador de operación, el estado y las
+fechas UTC. No se guardan correos, nombres, avances, claves ni tokens.
+Conservar cada entrada mientras exista alguna copia recuperable que pueda
+contener esa cuenta. El registro no debe quedar disponible en Git ni volver a
+una versión anterior al restaurar una copia de la base.
+
+1. Antes del borrado, registrar la operación como pendiente. Marcarla como
+   confirmada solo tras comprobar que ya no existe la cuenta. Si la respuesta es
+   ambigua, conciliar por UUID; no volver a borrar a ciegas ni perder la entrada.
+2. Restaurar en un destino separado, con el acceso de estudiantes, el envío de
+   correo y las integraciones externas deshabilitados. Verificar el proyecto de
+   origen y leer el registro vigente, incluyendo las operaciones pendientes.
+   Si falta cobertura para alguna fecha, detener la reapertura y conciliar.
+3. Aplicar todos los borrados confirmados del origen que sigan en custodia.
+   Buscar por UUID exacto, nunca por correo. Si no existe la cuenta, verificar
+   igualmente que no queden perfil, avance o estado. Si existe, borrarla
+   administrativamente **en el destino restaurado**, tras validar el destino y
+   revisar el listado. No ejecutar contra la base de origen.
+4. Confirmar por UUID que no quedan cuenta, perfil, avance ni estado, y
+   verificar que los perfiles y avances no afectados siguen íntegros.
+   Registrar recuentos, hora y resultado, sin datos personales en el informe.
+   Solo reabrir tras resolver todas las discrepancias y autorizar el cambio.
+
+El procedimiento está documentado; el registro duradero y su reaplicación
+todavía deben implementarse y ensayarse antes de depender de ellos en producción.
 
 Las pruebas de servidor simulan Auth; no prueban firmas ni un borrado remoto.
 Las pruebas SQL usan PostgreSQL aislado y revierten el borrado de fixture.
@@ -89,5 +116,5 @@ El panel de suspensión/reactivación remoto fue confirmado por el propietario.
 La tercera migración ya se aplicó y sus seis controles de instalación resultaron
 verdaderos. Esa confirmación no valida la eliminación, que pertenece a este bloque.
 
-Los plazos de bitácora, backups y registros externos siguen pendientes. No se
+La retención efectiva de los proveedores sigue pendiente de verificación. No se
 declara cumplimiento legal, certificación ISO ni conformidad integral ASVS.
