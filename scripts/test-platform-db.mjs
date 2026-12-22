@@ -233,6 +233,28 @@ try {
       `Restore changed rows in ${schema}.${table}`,
     );
   }
+  const restoredChecks = docker(
+    [
+      "exec",
+      "-i",
+      name,
+      "psql",
+      "-X",
+      "-qAt",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-U",
+      "postgres",
+      "-d",
+      "cdp_restore",
+    ],
+    { input: readFileSync("supabase/tests/restored-database.sql", "utf8") },
+  ).trim();
+  assert.match(
+    restoredChecks,
+    /^PASS: cuentas=\d+; perfiles=\d+; avances=\d+; integridad, RLS y privilegios verificados\.$/,
+  );
+  console.log(restoredChecks);
   console.log(
     `PASS: isolated dump/restore preserves ${before.tables.length} tables with row hashes, all RLS policies, grants, functions and triggers (not a remote backup)`,
   );

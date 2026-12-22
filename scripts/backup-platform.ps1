@@ -303,7 +303,16 @@ function Test-IsolatedRestore([byte[]]$Archive) {
             throw "Restauracion no completada: $reason."
         }
         if ($SchemaOnly) { Write-Host 'Esquema restaurado sin cargar filas. La recuperacion de datos y Auth sigue pendiente.' }
-        else { Write-Host 'Restauracion SQL finalizada. Aun requiere comparacion de datos, permisos y servicio Auth.' }
+        else {
+            $checks = Get-Content -Raw -LiteralPath (Join-Path $root 'supabase/tests/restored-database.sql')
+            $result = @($checks | & docker exec -i $name psql -X -qAt -U postgres -d postgres -v ON_ERROR_STOP=1 2>&1)
+            if ($LASTEXITCODE -ne 0 -or $result.Count -ne 1 -or
+                $result[0] -notmatch '^PASS: cuentas=\d+; perfiles=\d+; avances=\d+; integridad, RLS y privilegios verificados\.$') {
+                throw 'La restauracion SQL termino, pero no pasaron las comprobaciones de datos y permisos.'
+            }
+            Write-Host $result[0]
+            Write-Host 'Restauracion SQL finalizada y comprobada. Auth y comparacion con el origen no probados.'
+        }
     } finally {
         if ($process) {
             if ($restoreStarted -and -not $process.HasExited) { $process.Kill($true); $process.WaitForExit() }
