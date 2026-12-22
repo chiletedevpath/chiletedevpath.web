@@ -127,6 +127,11 @@ directorio `.private-backups/` con acceso exclusivo al usuario y SYSTEM.
 Trasladar solo el archivo cifrado por un medio propio, por ejemplo una memoria
 USB disponible; obtener la frase por separado. `-Candidate -VerifyPath`
 comprueba la integridad. `-InspectArchive` prueba que PostgreSQL lee el índice.
+El índice real del candidato identifica PostgreSQL 17.12. El ensayo usa la
+imagen local `public.ecr.aws/supabase/postgres:17.12.0.006`, con un clúster vacío
+en memoria, sin red ni descarga automática. `-RestorePreflight` verifica el
+destino con un esquema ficticio y su permiso, sin cargar filas.
+`-RestoreTest -SchemaOnly` inspecciona el índice y restaura solo la estructura.
 La restauración con `-RestoreTest` se realiza solo en Docker aislado; si faltan
 roles o extensiones, no declarar éxito ni cambiar el origen. Para aprobar la
 recuperación, comparar datos y permisos, y comprobar Auth por separado.

@@ -217,9 +217,11 @@ function Test-IsolatedRestore([byte[]]$Archive) {
     $process = $null
     $restoreStarted = $false
     try {
-        $null = & docker image inspect postgres:18.4-alpine3.23 2>&1
-        if ($LASTEXITCODE -ne 0) { throw 'Se requiere la imagen local PostgreSQL 18 revisada.' }
-        $null = & docker run -d --name $name --network none --read-only --memory 512m --memory-swap 512m --pids-limit 128 --mount type=tmpfs,destination=/var/lib/postgresql,tmpfs-size=268435456 --tmpfs /var/run/postgresql --tmpfs /tmp -e POSTGRES_HOST_AUTH_METHOD=trust -e PGDATA=/var/lib/postgresql/data postgres:18.4-alpine3.23 2>&1
+        $image = 'public.ecr.aws/supabase/postgres:17.12.0.006'
+        $null = & docker image inspect $image 2>&1
+        if ($LASTEXITCODE -ne 0) { throw 'Falta la imagen local de Supabase PostgreSQL 17.12; no se descargara automaticamente.' }
+        $startup = 'initdb -D /tmp/cdp-pg -U postgres -A trust --no-locale --encoding=UTF8 && exec postgres -D /tmp/cdp-pg -k /tmp -h ""'
+        $null = & docker run -d --pull never --name $name --network none --read-only --memory 512m --memory-swap 512m --pids-limit 128 --tmpfs /tmp:rw,size=268435456 --user postgres --entrypoint /bin/sh -e PGHOST=/tmp $image -c $startup 2>&1
         if ($LASTEXITCODE -ne 0) { throw 'No se pudo crear el destino aislado.' }
         $created = $true
         $ready = $false
@@ -239,7 +241,15 @@ function Test-IsolatedRestore([byte[]]$Archive) {
         if ($RestorePreflight) {
             $available = @(& docker exec $name psql -X -U postgres -d postgres -At -v ON_ERROR_STOP=1 -c "select name from pg_available_extensions order by name")
             if ($LASTEXITCODE -ne 0) { throw 'No se pudieron inventariar las extensiones locales.' }
-            Write-Host "PASS: PostgreSQL 18 aislado y $($roles.Count) roles locales sin inicio de sesion."
+            $fixture = 'CREATE SCHEMA cdp_restore_probe; CREATE TABLE cdp_restore_probe.sample(id int PRIMARY KEY); INSERT INTO cdp_restore_probe.sample VALUES (1); GRANT USAGE ON SCHEMA cdp_restore_probe TO authenticated;'
+            $null = & docker exec $name psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c $fixture 2>&1
+            if ($LASTEXITCODE -ne 0) { throw 'No se pudo crear el esquema ficticio.' }
+            $smoke = 'pg_dump -U postgres -d postgres -Fc -n cdp_restore_probe -f /tmp/probe.dump && pg_restore -U postgres -d postgres --exit-on-error --single-transaction --clean --if-exists --schema-only < /tmp/probe.dump'
+            $null = & docker exec $name /bin/sh -c $smoke 2>&1
+            if ($LASTEXITCODE -ne 0) { throw 'No se pudo restaurar el esquema ficticio.' }
+            $check = & docker exec $name psql -X -U postgres -d postgres -At -v ON_ERROR_STOP=1 -c "SELECT count(*) = 0 AND has_schema_privilege('authenticated', 'cdp_restore_probe', 'USAGE') FROM cdp_restore_probe.sample"
+            if ($LASTEXITCODE -ne 0 -or $check -cne 't') { throw 'El esquema ficticio no conservo el permiso o cargo filas.' }
+            Write-Host "PASS: PostgreSQL Supabase 17.12 aislado, $($roles.Count) roles NOLOGIN, esquema y permiso restaurados sin filas."
             Write-Host "Extensiones disponibles: $($available -join ', ')."
             return
         }
