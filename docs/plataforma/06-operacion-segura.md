@@ -138,6 +138,16 @@ recuperación, comparar datos y permisos, y comprobar Auth por separado.
 Ninguno de estos pasos exige contratar almacenamiento. No se da por realizada
 la copia remota ni la prueba desde otro equipo hasta registrar su resultado.
 
+El ensayo de Auth se ejecuta con `-Candidate -VerifyPath <archivo.cdpbak>
+-RestoreTest -AuthTest`. PostgreSQL y GoTrue comparten únicamente el loopback
+del contenedor sin red; no hay puertos publicados, SMTP ni claves del proyecto.
+El ensayo cambia la contraseña de la cuenta ficticia B solo en la restauración
+temporal, comprueba el inicio de sesión y valida el token con `/user`.
+Ambos contenedores se retiran al finalizar. El preflight
+`-RestorePreflight -AuthTest` usa datos sintéticos y ya verificó ese flujo.
+La ejecución sobre el respaldo real se valida por separado y no acredita
+recuperación de SMTP, MFA ni sesiones previas.
+
 El 05/12/2026 pasó `npm run platform:db:test -- --excel` en PostgreSQL desechable,
 sin red, puertos ni montajes. Crea datos ficticios, aplica las migraciones e importa
 Excel; después vuelca los esquemas `auth`, `public` y `private` y los restaura en

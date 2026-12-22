@@ -7,6 +7,7 @@ param(
     [switch]$RestoreTest,
     [switch]$RestorePreflight,
     [switch]$SchemaOnly,
+    [switch]$AuthTest,
     [string]$VerifyPath,
     [string]$CertificatePath = (Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads/prod-ca-2021.crt')
 )
@@ -30,6 +31,7 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
     if ($RestoreTest) { $forward += '-RestoreTest' }
     if ($RestorePreflight) { $forward += '-RestorePreflight' }
     if ($SchemaOnly) { $forward += '-SchemaOnly' }
+    if ($AuthTest) { $forward += '-AuthTest' }
     if ($VerifyPath) { $forward += @('-VerifyPath', $VerifyPath) }
     $forward += @('-CertificatePath', $CertificatePath)
     & $runtimePath @forward
@@ -211,6 +213,111 @@ function Read-ProtectedBackup([string]$Path) {
     }
 }
 
+function Test-IsolatedAuth([string]$Database, [bool]$Preflight) {
+    $auth = "$Database-auth"
+    $image = 'public.ecr.aws/supabase/gotrue:v2.199.0'
+    $null = & docker image inspect $image 2>&1
+    if ($LASTEXITCODE -ne 0) { throw 'Falta la imagen local de Auth; no se descargara automaticamente.' }
+    $jwt = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+    $argsAuth = @('run','-d','--pull','never','--name',$auth,'--network',"container:$Database",
+        '--read-only','--tmpfs','/tmp','--memory','256m','--memory-swap','256m','--pids-limit','128',
+        '-e','GOTRUE_API_HOST=127.0.0.1','-e','GOTRUE_API_PORT=9999',
+        '-e','API_EXTERNAL_URL=http://127.0.0.1:9999','-e','GOTRUE_SITE_URL=http://127.0.0.1:9999',
+        '-e','GOTRUE_DB_DRIVER=postgres','-e','GOTRUE_DB_DATABASE_URL=postgres://postgres@127.0.0.1:5432/postgres?sslmode=disable&search_path=auth',
+        '-e','DB_NAMESPACE=auth','-e',"GOTRUE_JWT_SECRET=$jwt",'-e','GOTRUE_JWT_AUD=authenticated',
+        '-e','GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated','-e','GOTRUE_DISABLE_SIGNUP=true',
+        '-e','GOTRUE_EXTERNAL_EMAIL_ENABLED=true','-e','LOG_LEVEL=error',$image)
+    $createdAuth = $false
+    try {
+        if ($Preflight) {
+            $null = & docker exec $Database psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'CREATE SCHEMA auth;' 2>&1
+            if ($LASTEXITCODE -ne 0) { throw 'No se pudo preparar el esquema Auth ficticio.' }
+        }
+        $null = & docker @argsAuth 2>&1
+        if ($LASTEXITCODE -ne 0) { throw 'No se pudo iniciar Auth dentro de la red aislada.' }
+        $createdAuth = $true
+        $ready = $false
+        for ($attempt = 0; $attempt -lt 40; $attempt++) {
+            $null = & docker exec $Database curl -fsS --max-time 2 http://127.0.0.1:9999/health 2>&1
+            if ($LASTEXITCODE -eq 0) { $ready = $true; break }
+            if ((& docker inspect --format '{{.State.Running}}' $auth) -ne 'true') { break }
+            Start-Sleep -Milliseconds 500
+        }
+        if (-not $ready) {
+            if ($Preflight) { & docker logs --tail 8 $auth }
+            throw 'Auth no quedo operativo en el destino aislado.'
+        }
+        $password = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(24))
+        $email = 'cdp-borrado-1eeca7f8f2a2493aac32354256dd2c5c-b@example.invalid'
+        if ($Preflight) {
+            $seed = @"
+CREATE TABLE public.student_profiles (user_id uuid PRIMARY KEY REFERENCES auth.users(id));
+CREATE TABLE public.student_progress (user_id uuid PRIMARY KEY REFERENCES auth.users(id));
+INSERT INTO auth.users (instance_id,id,email,aud,role,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at,
+  confirmation_token,recovery_token,email_change,email_change_token_new,email_change_token_current,reauthentication_token,phone_change,phone_change_token)
+VALUES ('00000000-0000-0000-0000-000000000000','00000000-0000-4000-8000-000000000001','$email','authenticated','authenticated',now(),'{"provider":"email","providers":["email"]}','{}',now(),now(),
+  '','','','','','','','');
+INSERT INTO auth.identities (id,provider_id,user_id,identity_data,provider,created_at,updated_at)
+VALUES (gen_random_uuid(),'00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001',
+  jsonb_build_object('sub','00000000-0000-4000-8000-000000000001','email','$email'),'email',now(),now());
+INSERT INTO public.student_profiles VALUES ('00000000-0000-4000-8000-000000000001');
+INSERT INTO public.student_progress VALUES ('00000000-0000-4000-8000-000000000001');
+"@
+            $null = $seed | & docker exec -i $Database psql -X -qAt -U postgres -d postgres -v ON_ERROR_STOP=1 2>&1
+            if ($LASTEXITCODE -ne 0) { throw 'No se pudo sembrar la cuenta ficticia del preflight.' }
+        }
+        # Only the known disposable account restored from the deletion test.
+        $sql = @"
+BEGIN;
+CREATE SCHEMA IF NOT EXISTS cdp_auth_probe;
+CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA cdp_auth_probe;
+SET LOCAL search_path = cdp_auth_probe, public, extensions, pg_catalog;
+UPDATE auth.users AS u SET encrypted_password = crypt('$password', gen_salt('bf'))
+WHERE u.email = '$email' AND u.email_confirmed_at IS NOT NULL
+  AND EXISTS (SELECT 1 FROM public.student_profiles p WHERE p.user_id = u.id)
+  AND EXISTS (SELECT 1 FROM public.student_progress p WHERE p.user_id = u.id)
+RETURNING u.id;
+COMMIT;
+"@
+        $fixture = @($sql | & docker exec -i $Database psql -X -qAt -U postgres -d postgres -v ON_ERROR_STOP=1 2>&1)
+        if ($LASTEXITCODE -ne 0 -or $fixture.Count -ne 1 -or
+            $fixture[0] -notmatch '^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$') {
+            throw 'No se pudo preparar la cuenta ficticia restaurada. No se usara otra cuenta.'
+        }
+        $body = @{ email = $email; password = $password } | ConvertTo-Json -Compress
+        $raw = $body | & docker exec -i $Database curl --fail-with-body -s --max-time 10 -H 'Content-Type: application/json' --data-binary '@-' 'http://127.0.0.1:9999/token?grant_type=password' 2>&1
+        if ($LASTEXITCODE -ne 0) {
+            if ($Preflight) {
+                $log = @(& docker logs --tail 12 $auth 2>&1) -join ' '
+                $states = [regex]::Matches($log, 'SQLSTATE ([0-9A-Z]{5})')
+                foreach ($state in $states) { Write-Host "Auth preflight SQLSTATE: $($state.Groups[1].Value)" }
+                if ($log -match 'column (?:\\?")?([a-z_][a-z0-9_]{0,62})(?:\\?")?') { Write-Host "Columna Auth: $($Matches[1])" }
+                if ($log -match 'relation (?:\\?")?([a-z_][a-z0-9_.]{0,62})(?:\\?")?') { Write-Host "Relacion Auth: $($Matches[1])" }
+            }
+            $resultCode = try { ($raw | ConvertFrom-Json).error_code } catch { '' }
+            if ($resultCode -notmatch '^[a-z_]{1,60}$') { $resultCode = 'sin_codigo' }
+            throw "Auth rechazo el inicio de sesion de la cuenta ficticia ($resultCode)."
+        }
+        $session = $raw | ConvertFrom-Json
+        if ($session.user.id -cne $fixture[0] -or
+            $session.access_token -notmatch '^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$') {
+            throw 'Auth no devolvio la sesion de la cuenta ficticia esperada.'
+        }
+        $config = 'header = "Authorization: Bearer ' + $session.access_token + '"'
+        $rawUser = $config | & docker exec -i $Database curl -fsS --max-time 10 --config - http://127.0.0.1:9999/user 2>&1
+        if ($LASTEXITCODE -ne 0 -or ($rawUser | ConvertFrom-Json).id -cne $fixture[0]) {
+            throw 'La API de Auth no confirmo la sesion emitida.'
+        }
+        if ($Preflight) { Write-Host 'PASS: Auth local inicio sesion y verifico la identidad en el preflight ficticio.' }
+        else { Write-Host 'PASS: Auth local inicio sesion y verifico la identidad de la cuenta ficticia restaurada.' }
+    } finally {
+        if ($createdAuth) {
+            $null = & docker rm -f -v $auth 2>&1
+            if ($LASTEXITCODE -ne 0) { throw "No se confirmo la retirada del contenedor Auth $auth." }
+        }
+    }
+}
+
 function Test-IsolatedRestore([byte[]]$Archive) {
     $name = 'cdp-real-restore-' + [guid]::NewGuid().ToString('N')
     $created = $false
@@ -220,7 +327,7 @@ function Test-IsolatedRestore([byte[]]$Archive) {
         $image = 'public.ecr.aws/supabase/postgres:17.12.0.006'
         $null = & docker image inspect $image 2>&1
         if ($LASTEXITCODE -ne 0) { throw 'Falta la imagen local de Supabase PostgreSQL 17.12; no se descargara automaticamente.' }
-        $startup = 'initdb -D /tmp/cdp-pg -U postgres -A trust --no-locale --encoding=UTF8 && exec postgres -D /tmp/cdp-pg -k /tmp -h ""'
+        $startup = 'initdb -D /tmp/cdp-pg -U postgres -A trust --no-locale --encoding=UTF8 && exec postgres -D /tmp/cdp-pg -k /tmp -h 127.0.0.1'
         $null = & docker run -d --pull never --name $name --network none --read-only --memory 512m --memory-swap 512m --pids-limit 128 --tmpfs /tmp:rw,size=268435456 --user postgres --entrypoint /bin/sh -e PGHOST=/tmp $image -c $startup 2>&1
         if ($LASTEXITCODE -ne 0) { throw 'No se pudo crear el destino aislado.' }
         $created = $true
@@ -251,6 +358,7 @@ function Test-IsolatedRestore([byte[]]$Archive) {
             if ($LASTEXITCODE -ne 0 -or $check -cne 't') { throw 'El esquema ficticio no conservo el permiso o cargo filas.' }
             Write-Host "PASS: PostgreSQL Supabase 17.12 aislado, $($roles.Count) roles NOLOGIN, esquema y permiso restaurados sin filas."
             Write-Host "Extensiones disponibles: $($available -join ', ')."
+            if ($AuthTest) { Test-IsolatedAuth $name $true }
             return
         }
         $dockerPath = (Get-Command docker.exe -CommandType Application | Select-Object -First 1).Source
@@ -311,7 +419,8 @@ function Test-IsolatedRestore([byte[]]$Archive) {
                 throw 'La restauracion SQL termino, pero no pasaron las comprobaciones de datos y permisos.'
             }
             Write-Host $result[0]
-            Write-Host 'Restauracion SQL finalizada y comprobada. Auth y comparacion con el origen no probados.'
+            if ($AuthTest) { Test-IsolatedAuth $name $false }
+            else { Write-Host 'Restauracion SQL finalizada y comprobada. Auth y comparacion con el origen no probados.' }
         }
     } finally {
         if ($process) {
@@ -427,6 +536,9 @@ if ($RestorePreflight) {
     exit
 }
 Assert-PrivateDirectory
+if ($AuthTest -and (-not $Candidate -or -not $RestoreTest -or $SchemaOnly -or $SelfTest)) {
+    throw '-AuthTest requiere -Candidate -RestoreTest y un respaldo con datos.'
+}
 if ($SchemaOnly -and -not $RestoreTest) { throw '-SchemaOnly requiere -RestoreTest.' }
 if (($InspectArchive -or $RestoreTest) -and -not $VerifyPath) { throw 'La inspeccion o restauracion requiere -VerifyPath.' }
 $portablePhrase = $null
