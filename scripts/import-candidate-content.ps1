@@ -10,6 +10,8 @@ $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 Push-Location -LiteralPath $root
 try {
     $node = (Get-Command node.exe -CommandType Application | Select-Object -First 1).Source
+    & $node scripts/prepare-console-topic.mjs
+    if ($LASTEXITCODE -ne 0) { throw 'No se pudo preparar el tema de consola.' }
     & $node scripts/prepare-learning-topic.mjs programming-types
     if ($LASTEXITCODE -ne 0) { throw 'No se pudo preparar el tema de tipos.' }
     & $node scripts/prepare-programming-expansion.mjs
@@ -17,7 +19,7 @@ try {
     & $node scripts/prepare-excel-content.mjs --check
     if ($LASTEXITCODE -ne 0) { throw 'Los libros Excel no coinciden con el manifiesto revisado.' }
 
-    $names = @('programming-types-import.sql', 'programming-expansion-import.sql', 'excel-import.sql')
+    $names = @('console-import.sql', 'programming-types-import.sql', 'programming-expansion-import.sql', 'excel-import.sql')
     $parts = foreach ($name in $names) {
         $source = [IO.File]::ReadAllText((Join-Path $root ".local-content/$name"))
         $transaction = [regex]::Match($source, '(?is)\A\s*begin;(?<sql>.*)commit;\s*\z')
@@ -31,7 +33,7 @@ begin
     or (select count(*) from public.learning_content) <> 2 then
     raise exception 'El inventario cambio; se requiere revisar antes de importar';
   end if;
-  if not exists(select 1 from public.learning_content where activity_id='programming-console' and version=1 and language='es')
+  if not exists(select 1 from public.learning_content where activity_id='programming-variables' and version=1 and language='en' and enabled)
     or not exists(select 1 from public.learning_content where activity_id='programming-variables' and version=1 and language='es') then
     raise exception 'No se encontro la base de contenidos esperada';
   end if;
@@ -41,7 +43,7 @@ end $$;
 do $$
 begin
   if (select count(*) from public.learning_activities where enabled) <> 27
-    or (select count(*) from public.learning_content where enabled) <> 26 then
+    or (select count(*) from public.learning_content where enabled) <> 27 then
     raise exception 'No se confirmo el inventario completo';
   end if;
   if exists(select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace
@@ -51,8 +53,10 @@ begin
 end $$;
 '@
     $sql = "SET LOCAL statement_timeout = '30s';`n$guard`n$($parts -join "`n")`n$verify`nNOTIFY pgrst, 'reload schema';"
+    $file = Join-Path $root '.local-content/candidate-content-import.sql'
+    [IO.File]::WriteAllText($file, $sql, (New-Object System.Text.UTF8Encoding($false)))
     if (-not $Apply) {
-        Write-Output 'Paquete validado: 24 actividades y 24 contenidos nuevos. Sin conexion remota.'
+        Write-Output 'Paquete validado: 24 actividades y 25 contenidos nuevos. Sin conexion remota.'
         return
     }
     $psql = (Get-Command psql.exe -CommandType Application | Select-Object -First 1).Source
@@ -61,13 +65,11 @@ end $$;
     }
     $certificate = (Resolve-Path -LiteralPath $CertificatePath).ProviderPath
     $connection = "host=db.bpkjqxsvvhawfraliooh.supabase.co port=5432 dbname=postgres user=postgres sslmode=verify-full sslrootcert='$($certificate.Replace('\', '/').Replace("'", "\'"))' connect_timeout=10"
-    $file = Join-Path $root '.local-content/candidate-content-import.sql'
-    [IO.File]::WriteAllText($file, $sql, (New-Object System.Text.UTF8Encoding($false)))
     Write-Host 'Destino fijo: chiletedevpath-candidato. No se modifican cuentas, perfiles ni avances.'
     Write-Host 'Introduce la contrasena PostgreSQL del candidato, no la clave sb_secret_ ni la frase del respaldo.'
     & $psql -X -W --single-transaction -v ON_ERROR_STOP=1 --dbname $connection --file $file
     if ($LASTEXITCODE -ne 0) { throw 'Importacion no confirmada; la transaccion se revierte si falla.' }
-    Write-Output 'PASS: candidato con 27 actividades y 26 contenidos. RLS conservado.'
+    Write-Output 'PASS: candidato con 27 actividades y 27 contenidos. RLS conservado.'
 } finally {
     Pop-Location
 }
