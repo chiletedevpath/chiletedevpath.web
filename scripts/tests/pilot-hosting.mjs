@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-test("pilot deployment has no route or asset directory shared with production", () => {
+test("pilot stays paused without publishing assets or preview URLs", async () => {
   const config = JSON.parse(
     readFileSync(new URL("../../pilot/wrangler.jsonc", import.meta.url), "utf8"),
   );
@@ -10,8 +10,14 @@ test("pilot deployment has no route or asset directory shared with production", 
   assert.equal(config.workers_dev, false);
   assert.equal(config.preview_urls, false);
   assert.deepEqual(config.routes, [{ pattern: "piloto.chiletedevpath.com", custom_domain: true }]);
-  assert.equal(config.assets.directory, "../dist-pilot");
-  assert.equal(config.assets.not_found_handling, "404-page");
+  assert.equal(config.assets, undefined);
+  assert.equal(config.main, "paused.mjs");
+  const { default: worker } = await import("../../pilot/paused.mjs");
+  for (const path of ["/", "/acceso/", "/sw.js", "/assets/private.json"]) {
+    const response = worker.fetch(new Request(`https://piloto.chiletedevpath.com${path}`));
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+  }
 });
 
 test("pilot HTTP rules prohibit indexing and account-page caching", () => {
