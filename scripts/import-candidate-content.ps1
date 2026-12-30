@@ -52,7 +52,7 @@ begin
   end if;
 end $$;
 '@
-    $sql = "SET LOCAL statement_timeout = '30s';`n$guard`n$($parts -join "`n")`n$verify`nNOTIFY pgrst, 'reload schema';"
+    $sql = "SET LOCAL client_encoding = 'UTF8';`nSET LOCAL statement_timeout = '30s';`n$guard`n$($parts -join "`n")`n$verify`nNOTIFY pgrst, 'reload schema';"
     $file = Join-Path $root '.local-content/candidate-content-import.sql'
     [IO.File]::WriteAllText($file, $sql, (New-Object System.Text.UTF8Encoding($false)))
     if (-not $Apply) {

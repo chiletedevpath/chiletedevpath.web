@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { randomUUID } from "node:crypto";
+import { randomUUID, createHash } from "node:crypto";
 import assert from "node:assert/strict";
 
 const name = `cdp-content-test-${randomUUID()}`;
@@ -11,11 +11,13 @@ const docker = (args, input) => {
     throw new Error(result.error?.message || result.stderr || result.stdout);
   return result.stdout.trim();
 };
-const sql = (input, atomic = false) =>
+const sql = (input, atomic = false, encoding = "UTF8") =>
   docker(
     [
       "exec",
       "-i",
+      "-e",
+      `PGCLIENTENCODING=${encoding}`,
       name,
       "psql",
       "-X",
@@ -85,12 +87,16 @@ try {
   const before = snapshot();
   assert.equal(sql("select count(*) from public.learning_content;"), "2");
   const packet = readFileSync(".local-content/candidate-content-import.sql", "utf8");
+  assert.ok(packet.startsWith("SET LOCAL client_encoding = 'UTF8';"));
+  const oldPacket = packet.replace("SET LOCAL client_encoding = 'UTF8';", "");
+  assert.throws(() => sql(oldPacket, true, "WIN1252"), /encoding|UTF8/);
+  assert.equal(sql("select count(*) from public.learning_content;"), "2");
   // A late failure must undo all inserts, not only refuse a changed starting inventory.
-  assert.throws(() => sql(packet + "\nselect 1/0;", true), /division by zero/);
+  assert.throws(() => sql(packet + "\nselect 1/0;", true, "WIN1252"), /division by zero/);
   assert.equal(sql("select count(*) from public.learning_content;"), "2");
   assert.equal(sql("select count(*) from public.learning_activities;"), "3");
   assert.equal(snapshot(), before);
-  sql(packet, true);
+  sql(packet, true, "WIN1252");
   assert.equal(sql("select count(*) from public.learning_content where enabled;"), "27");
   assert.equal(sql("select count(*) from public.learning_activities where enabled;"), "27");
   assert.equal(
@@ -100,8 +106,20 @@ try {
   );
   assert.throws(() => sql(packet, true), /El inventario cambio/);
   assert.equal(snapshot(), before);
+  const texts =
+    sql(`select jsonb_build_object('text',m->>'text','bytes',m->>'bytes','sha256',m->>'sha256')
+    from public.learning_content c cross join lateral jsonb_array_elements(c.body->'materials') m
+    where c.body->>'format'='source-bundle-v1';`)
+      .split(/\r?\n/)
+      .map((line) => JSON.parse(line));
+  assert.ok(texts.length > 200);
+  for (const material of texts) {
+    const bytes = Buffer.from(material.text, "utf8");
+    assert.equal(bytes.length, Number(material.bytes));
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), material.sha256);
+  }
   console.log(
-    "PASS: 27 activities, 27 contents; bilingual variables, accounts, profiles, progress and policies preserved; rollback and duplicate refusal verified. No remote connection.",
+    `PASS: WIN1252 failure reproduced; UTF8 import preserves ${texts.length} source hashes. 27 activities, 27 contents; bilingual variables, accounts, profiles, progress and policies preserved; rollback and duplicate refusal verified. No remote connection.`,
   );
 } finally {
   if (created) docker(["rm", "-f", "-v", name]);
