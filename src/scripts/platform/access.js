@@ -22,8 +22,9 @@ export async function initAccess(root) {
   }
   const url = root.dataset.url;
   const key = root.dataset.key;
+  const candidate = root.dataset.candidate === "true";
   if (!url || !key?.startsWith("sb_publishable_")) {
-    status("Falta la configuración publicable del proyecto de pruebas.");
+    status("El servicio de acceso no está configurado.");
     $("#access-login button[type='submit']").disabled = true;
     return;
   }
@@ -74,6 +75,21 @@ export async function initAccess(root) {
   let busy = false;
   let generation = 0;
   let expiryTimer;
+  const resetCandidateCode = () => {
+    if (!candidate) return;
+    $("#access-password").value = "";
+    $("#access-password").required = false;
+    $("#access-resend").hidden = true;
+    $("#access-login button[type='submit']").textContent = "Enviar código";
+  };
+  if (candidate) {
+    $("#access-email").addEventListener("input", resetCandidateCode);
+    $("#access-resend").addEventListener("click", () => {
+      if (busy) return;
+      resetCandidateCode();
+      $("#access-login").requestSubmit();
+    });
+  }
   const scheduleExpiry = () => {
     clearTimeout(expiryTimer);
     if (tabSession.enabled)
@@ -111,6 +127,7 @@ export async function initAccess(root) {
     clearQr();
     $("#access-code").value = "";
     $("#access-password").value = "";
+    resetCandidateCode();
     $("#access-identity").textContent = "";
     $("#access-permission").textContent = "";
     $("#access-session").hidden = true;
@@ -173,10 +190,27 @@ export async function initAccess(root) {
       tabSession.enable($("#access-remember-tab").checked);
       const password = $("#access-password").value;
       $("#access-password").value = "";
-      const { data, error } = await client.auth.signInWithPassword({
-        email: $("#access-email").value.trim(),
-        password,
-      });
+      const email = $("#access-email").value.trim();
+      if (candidate && !password) {
+        const { error } = await client.auth.signInWithOtp({
+          email,
+          options: { shouldCreateUser: false },
+        });
+        status(
+          error
+            ? "No se pudo solicitar el código. Inténtalo más tarde."
+            : "Si tu cuenta tiene acceso, recibirás un código por correo.",
+        );
+        if (!error) {
+          $("#access-password").required = true;
+          $("#access-resend").hidden = false;
+          $("#access-login button[type='submit']").textContent = "Verificar código";
+        }
+        return;
+      }
+      const { data, error } = candidate
+        ? await client.auth.verifyOtp({ email, token: password, type: "email" })
+        : await client.auth.signInWithPassword({ email, password });
       if (error || !data.user) {
         tabSession.clear();
         status("No se pudo iniciar sesión. Revisa tus credenciales o inténtalo más tarde.");

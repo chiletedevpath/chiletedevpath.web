@@ -7,6 +7,7 @@
     "format": "prettier --write src scripts tests worker pilot/wrangler.jsonc astro.config.mjs playwright.config.js playwright.auth.config.js package.json .prettierrc.json .vscode",
     "format:check": "prettier --check src scripts tests worker pilot/wrangler.jsonc astro.config.mjs playwright.config.js playwright.auth.config.js package.json .prettierrc.json .vscode",
     "dev": "astro dev",
+    "dev:candidate": "node scripts/dev-candidate.mjs",
     "build": "astro build",
     "build:pilot": "node scripts/build-platform-pilot.mjs",
     "pilot:check": "wrangler deploy --dry-run --config pilot/wrangler.jsonc",

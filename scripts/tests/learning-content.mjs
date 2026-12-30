@@ -3,6 +3,27 @@ import assert from "node:assert/strict";
 import { createContentHandler } from "../../supabase/functions/learning-content/handler.js";
 
 const origin = "http://127.0.0.1:4401";
+
+test("candidate content rejects the pilot project before any remote request", async () => {
+  let calls = 0;
+  const handler = createContentHandler({
+    url: "https://znsuiyxhsfiknzieevmy.supabase.co",
+    expectedUrl: "https://bpkjqxsvvhawfraliooh.supabase.co",
+    publicKey: "sb_publishable_fixture",
+    origins: [origin],
+    request: async () => {
+      calls++;
+      throw new Error("Must not contact pilot");
+    },
+  });
+  const response = await handler(
+    new Request("https://example.invalid/?activity=programming-variables", {
+      headers: { origin, authorization: "Bearer fixture" },
+    }),
+  );
+  assert.equal(response.status, 503);
+  assert.equal(calls, 0);
+});
 const row = {
   activity_id: "programming-variables",
   version: 1,

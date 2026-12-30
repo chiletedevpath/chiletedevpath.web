@@ -1,6 +1,7 @@
 import { registerStudent } from "./registration-client.js";
 
 export function initAccessInterface(root) {
+  if (root.dataset.candidate === "true") return;
   const $ = (selector) => root.querySelector(selector);
   const loginTab = $("#login-tab");
   const registrationTab = $("#registration-tab");

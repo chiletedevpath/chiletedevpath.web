@@ -1,6 +1,12 @@
 const TEST_PROJECT = "https://znsuiyxhsfiknzieevmy.supabase.co";
 
-export function createContentHandler({ url, publicKey, origins, request = fetch }) {
+export function createContentHandler({
+  url,
+  expectedUrl = TEST_PROJECT,
+  publicKey,
+  origins,
+  request = fetch,
+}) {
   return async (req) => {
     const origin = req.headers.get("origin");
     const headers = {
@@ -22,7 +28,7 @@ export function createContentHandler({ url, publicKey, origins, request = fetch 
         },
       });
     if (req.method !== "GET") return reply(405, { code: "METHOD_DENIED" });
-    if (url !== TEST_PROJECT || !publicKey?.startsWith("sb_publishable_"))
+    if (url !== expectedUrl || !publicKey?.startsWith("sb_publishable_"))
       return reply(503, { code: "UNAVAILABLE" });
     const authorization = req.headers.get("authorization") || "";
     if (!/^Bearer [A-Za-z0-9_.-]+$/.test(authorization) || authorization.length > 16000)

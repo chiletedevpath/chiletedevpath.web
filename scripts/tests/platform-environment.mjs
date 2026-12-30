@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   PILOT_ORIGIN,
   TEST_PLATFORM_URL,
+  CANDIDATE_PLATFORM_URL,
+  CANDIDATE_ORIGIN,
   platformEnabled,
   platformOriginAllowed,
 } from "../../src/data/platform-environment.js";
@@ -14,6 +16,23 @@ const pilot = {
   PUBLIC_PLATFORM_URL: TEST_PLATFORM_URL,
   PUBLIC_PLATFORM_PUBLISHABLE_KEY: "sb_publishable_fixture",
 };
+
+test("candidate is isolated, local only and never enables registration", () => {
+  const candidate = {
+    DEV: true,
+    PUBLIC_PLATFORM_CANDIDATE: "true",
+    PUBLIC_PLATFORM_URL: CANDIDATE_PLATFORM_URL,
+    PUBLIC_PLATFORM_PUBLISHABLE_KEY: "sb_publishable_fixture",
+  };
+  assert.equal(platformEnabled(candidate), true);
+  assert.equal(platformOriginAllowed(CANDIDATE_ORIGIN, candidate), true);
+  assert.equal(platformOriginAllowed(CANDIDATE_ORIGIN, candidate, true), false);
+  assert.equal(platformOriginAllowed(PILOT_ORIGIN, candidate), false);
+  assert.equal(platformOriginAllowed("http://127.0.0.1:4401", candidate), false);
+  assert.equal(platformOriginAllowed(CANDIDATE_ORIGIN, { ...candidate, DEV: false }), false);
+  assert.throws(() => platformEnabled({ ...candidate, PUBLIC_PLATFORM_URL: TEST_PLATFORM_URL }));
+  assert.throws(() => platformEnabled({ ...candidate, PUBLIC_PLATFORM_PILOT: "true" }));
+});
 
 test("public build remains disabled; local development stays local", () => {
   assert.equal(platformEnabled({ DEV: false }), false);

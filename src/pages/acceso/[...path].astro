@@ -21,6 +21,7 @@ export function getStaticPaths() {
 }
 const url = import.meta.env.PUBLIC_PLATFORM_URL || "";
 const key = import.meta.env.PUBLIC_PLATFORM_PUBLISHABLE_KEY || "";
+const candidate = import.meta.env.PUBLIC_PLATFORM_CANDIDATE === "true";
 ---
 
 <!doctype html>
@@ -47,11 +48,11 @@ const key = import.meta.env.PUBLIC_PLATFORM_PUBLISHABLE_KEY || "";
       rel="stylesheet"
     />
     <meta http-equiv="Cache-Control" content="no-store" />
-    <title>Acceso de pruebas | Chilete DevPath</title>
+    <title>Mi camino | Chilete DevPath</title>
   </head>
   <body>
-    <main data-platform-access data-url={url} data-key={key}>
-      <section class="access connected-access" aria-label="Acceso de pruebas">
+    <main data-platform-access data-url={url} data-key={key} data-candidate={String(candidate)}>
+      <section class="access connected-access" aria-label="Acceso a Mi camino">
         <div class="access-brand-row">
           <a href="/" class="access-brand">
             <img src="/assets/img/marca-simbolo-nav.png" alt="" width="48" height="48" />
@@ -91,7 +92,9 @@ const key = import.meta.env.PUBLIC_PLATFORM_PUBLISHABLE_KEY || "";
           </nav>
         </div>
         <p role="status" id="access-status" aria-live="polite">
-          Introduce tu correo y contraseña.
+          {candidate
+            ? "Solicita un código con el correo de tu invitación."
+            : "Introduce tu correo y contraseña."}
         </p>
         <p id="workspace-context" hidden></p>
         <div class="access-entry">
@@ -110,6 +113,8 @@ const key = import.meta.env.PUBLIC_PLATFORM_PUBLISHABLE_KEY || "";
             </button>
             <button
               id="registration-tab"
+              hidden={candidate}
+              disabled={candidate}
               role="tab"
               type="button"
               aria-selected="false"
@@ -131,19 +136,21 @@ const key = import.meta.env.PUBLIC_PLATFORM_PUBLISHABLE_KEY || "";
                 maxlength="254"
               />
               <div class="connected-label">
-                <label for="access-password">Contraseña</label>
-                <a href="/acceso/recuperacion/solicitar/">Olvidé mi contraseña</a>
+                <label for="access-password">{candidate ? "Código de acceso" : "Contraseña"}</label>
+                {!candidate && <a href="/acceso/recuperacion/solicitar/">Olvidé mi contraseña</a>}
               </div>
               <div class="connected-password">
                 <input
                   id="access-password"
                   name="password"
-                  type="password"
-                  autocomplete="current-password"
-                  required
+                  type={candidate ? "text" : "password"}
+                  autocomplete={candidate ? "one-time-code" : "current-password"}
+                  required={!candidate}
+                  inputmode={candidate ? "numeric" : undefined}
                 />
                 <button
                   type="button"
+                  hidden={candidate}
                   data-access-reveal
                   aria-label="Mostrar contraseña"
                   aria-pressed="false"
@@ -155,16 +162,25 @@ const key = import.meta.env.PUBLIC_PLATFORM_PUBLISHABLE_KEY || "";
                 <input id="access-remember-tab" type="checkbox" /> Recordarme durante 30 minutos
               </label>
               <p>Solo en dispositivos personales.</p>
-              <button type="submit">Iniciar sesión</button>
+              <button type="submit">{candidate ? "Enviar código" : "Iniciar sesión"}</button>
+              {candidate && (
+                <button id="access-resend" type="button" hidden>
+                  Solicitar otro código
+                </button>
+              )}
             </form>
           </section>
-          <AccessRegistration />
+          {!candidate && <AccessRegistration />}
           <div class="access-guest">
             <h3>Acceso sin cuenta</h3>
             <span>Consulta el contenido introductorio sin guardar tu avance.</span>
             <a href="/ruta/">Continuar sin cuenta →</a>
           </div>
-          <p class="access-intro">Piloto para invitados. El registro público permanece cerrado.</p>
+          <p class="access-intro">
+            {candidate
+              ? "Acceso por invitación. El registro público permanece cerrado."
+              : "Tu cuenta y tu avance son personales."}
+          </p>
         </div>
         <section id="access-session" hidden aria-labelledby="session-title">
           <h2 id="session-title">Tu sesión</h2>
@@ -334,8 +350,8 @@ const key = import.meta.env.PUBLIC_PLATFORM_PUBLISHABLE_KEY || "";
           </button>
         </section>
         <p class="access-note">
-          Al iniciar sesión, la contraseña y el código se envían al servicio de autenticación de
-          pruebas. El registro envía tus datos a ese mismo proyecto y requiere confirmar el correo.
+          El servicio de autenticación verifica tus credenciales. No compartas códigos ni
+          contraseñas.
         </p>
         <noscript>Necesitas JavaScript para iniciar sesión.</noscript>
       </section>
