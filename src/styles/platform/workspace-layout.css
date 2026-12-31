@@ -616,6 +616,7 @@
   border-radius: 6px;
 }
 #access-verified #profile-form input,
+#access-verified #deletion-reauth input,
 #access-verified #deletion-form input {
   background: var(--workspace-base);
   color: var(--workspace-ink);
@@ -668,11 +669,18 @@
 #access-verified .account-danger p {
   max-width: 65ch;
 }
-#access-verified #deletion-form {
+#access-verified #deletion-form,
+#access-verified #deletion-reauth {
   margin-top: 24px;
 }
-#access-verified #deletion-form label {
+#access-verified #deletion-form label,
+#access-verified #deletion-reauth label {
   font-size: 13px;
+}
+#access-verified #deletion-reauth button {
+  width: auto;
+  justify-self: start;
+  margin-top: 16px;
 }
 #access-verified #deletion-form button {
   width: auto;

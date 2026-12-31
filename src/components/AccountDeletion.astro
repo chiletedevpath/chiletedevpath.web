@@ -1,3 +1,7 @@
+---
+const candidate = Astro.props.candidate === true;
+---
+
 <section id="account-deletion" hidden aria-labelledby="deletion-heading">
   <details class="account-danger">
     <summary id="deletion-heading">Eliminar mi cuenta</summary>
@@ -5,14 +9,53 @@
       Se eliminarán tu cuenta, perfil y avance. No se puede deshacer. El registro administrativo y
       las copias del proveedor tienen conservación separada.
     </p>
-    <p>
-      Antes de confirmar, cierra sesión y vuelve a entrar con contraseña y tu autenticador, si lo
-      tienes. Dispones de cinco minutos.
-    </p>
+    {candidate ? (
+      <>
+        <p>
+          Confirma tu identidad con un código enviado a tu correo. Si tienes autenticador, también
+          se solicitará. La verificación caduca a los cinco minutos.
+        </p>
+        <button id="deletion-send-code" type="button" class="secondary">
+          Enviar código de confirmación
+        </button>
+        <form id="deletion-reauth" hidden>
+          <div id="deletion-email-code">
+            <label for="deletion-otp">Código del correo</label>
+            <input
+              id="deletion-otp"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              pattern="[0-9]{6,10}"
+              required
+            />
+          </div>
+          <div id="deletion-mfa" hidden>
+            <label for="deletion-mfa-code">Código del autenticador</label>
+            <input
+              id="deletion-mfa-code"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              pattern="[0-9]{6}"
+            />
+          </div>
+          <button type="submit" class="secondary">
+            Verificar identidad
+          </button>
+        </form>
+        <p id="deletion-reauth-status" role="status"></p>
+      </>
+    ) : (
+      <p>
+        Antes de confirmar, cierra sesión y vuelve a entrar con contraseña y tu autenticador, si lo
+        tienes. Dispones de cinco minutos.
+      </p>
+    )}
     <form id="deletion-form">
       <label for="deletion-confirmation">Escribe ELIMINAR para confirmar</label>
       <input id="deletion-confirmation" required pattern="ELIMINAR" autocomplete="off" />
-      <button type="submit">Eliminar definitivamente mi cuenta</button>
+      <button type="submit" disabled={candidate}>
+        Eliminar definitivamente mi cuenta
+      </button>
     </form>
     <p id="deletion-status" role="status"></p>
   </details>
