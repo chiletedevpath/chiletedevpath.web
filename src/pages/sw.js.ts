@@ -56,8 +56,14 @@ const CACHE_NAME = CACHE_PREFIX + ${JSON.stringify(packageJson.version)};
 const PRECACHE_URLS = ${JSON.stringify([...pages, ...assets])};
 const CACHEABLE_DESTINATIONS = new Set(["script", "style", "image", "font", "manifest"]);
 
+function isPrivatePath(pathname) {
+  const parts = pathname.split("/").filter(Boolean);
+  const section = parts[0] === "en" ? parts[1] : parts[0];
+  return ["acceso", "cuenta", "admin", "auth", "api"].includes(section);
+}
+
 async function cacheResponse(request, response) {
-  if (response && response.status === 200) {
+  if (response && response.status === 200 && !/no-store|private/i.test(response.headers.get("cache-control") || "")) {
     const cache = await caches.open(CACHE_NAME);
     await cache.put(request, response.clone());
   }
@@ -105,7 +111,7 @@ async function precacheIndividually() {
 
   await Promise.allSettled(
     [...linkedAssets]
-      .filter((url) => !PRECACHE_URLS.includes(url))
+      .filter((url) => !PRECACHE_URLS.includes(url) && !isPrivatePath(url))
       .map((url) => fetchAndCache(cache, url))
   );
 }
@@ -172,9 +178,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Private flows must never use the public cache or the offline home fallback.
-  const pathParts = requestUrl.pathname.split("/").filter(Boolean);
-  const section = pathParts[0] === "en" ? pathParts[1] : pathParts[0];
-  if (["acceso", "cuenta", "admin", "auth", "api"].includes(section)) {
+  if (isPrivatePath(requestUrl.pathname)) {
     event.respondWith(fetch(event.request, { cache: "no-store" }));
     return;
   }

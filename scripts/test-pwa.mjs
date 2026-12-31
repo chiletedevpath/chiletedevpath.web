@@ -150,3 +150,53 @@ test("un fallo de precarga no bloquea la instalacion", async () => {
   await pending;
   assert.equal(waiting, true);
 });
+
+test("la precarga omite recursos de acceso enlazados desde paginas publicas", async () => {
+  const handlers = new Map();
+  const requested = [],
+    saved = [];
+  class LocalRequest extends Request {
+    constructor(url, options) {
+      super(new URL(url, "https://chiletedevpath.com"), options);
+    }
+  }
+  vm.runInNewContext(source, {
+    URL,
+    Request: LocalRequest,
+    Response,
+    Set,
+    Promise,
+    fetch: async (request) => {
+      requested.push(new URL(request.url).pathname);
+      return new Response(
+        '<script src="/acceso/_astro/access.js"></script><link href="/_astro/public.css">',
+        { headers: { "content-type": "text/html" } },
+      );
+    },
+    caches: {
+      open: async () => ({
+        put: async (request) => saved.push(typeof request === "string" ? request : request.url),
+      }),
+    },
+    self: {
+      addEventListener: (name, handler) => handlers.set(name, handler),
+      skipWaiting: async () => {},
+    },
+  });
+  let pending;
+  handlers.get("install")({
+    waitUntil: (promise) => {
+      pending = promise;
+    },
+  });
+  await pending;
+  assert.equal(
+    requested.some((path) => path.startsWith("/acceso/")),
+    false,
+  );
+  assert.equal(
+    saved.some((path) => path.includes("/acceso/")),
+    false,
+  );
+  assert.ok(requested.includes("/_astro/public.css"));
+});
