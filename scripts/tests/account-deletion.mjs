@@ -11,13 +11,19 @@ function fixture({
   eligible = true,
   verified = true,
   deletionOK = true,
+  reauthMethod = "password",
+  method = "password",
+  amr,
+  subject = "test-user",
+  confirmed = true,
+  factorStatus = 200,
 } = {}) {
   const calls = [];
   const claims = {
-    sub: "test-user",
+    sub: subject,
     aal,
-    amr: [
-      { method: "password", timestamp: 1000 - age },
+    amr: amr ?? [
+      { method, timestamp: 1000 - age },
       { method: "totp", timestamp: 1000 - age },
     ],
   };
@@ -25,16 +31,17 @@ function fixture({
   const handler = createDeleteHandler({
     url,
     serviceKey: "server-only",
+    reauthMethod,
     origins: [origin],
     now: () => 1000000,
     request: async (path, init) => {
       calls.push({ path, method: init.method });
       if (path.endsWith("/user"))
         return Response.json(
-          { id: "test-user", email_confirmed_at: "date" },
+          { id: "test-user", email_confirmed_at: confirmed ? "date" : null },
           { status: verified ? 200 : 401 },
         );
-      if (path.endsWith("/factors")) return Response.json(factors);
+      if (path.endsWith("/factors")) return Response.json(factors, { status: factorStatus });
       if (path.endsWith("can_delete_own_account")) return Response.json(eligible);
       return Response.json({}, { status: deletionOK ? 200 : 500 });
     },
@@ -78,6 +85,73 @@ for (const [name, options, expected] of [
 test("MFA reciente permite eliminar estudiante", async () => {
   const f = fixture({ factors: [{ status: "verified" }], aal: "aal2" });
   assert.equal((await (await f.run()).json()).code, "DELETED");
+});
+
+test("codigo reciente verificado permite borrar en el modo OTP", async () => {
+  const f = fixture({ reauthMethod: "otp", method: "otp" });
+  assert.equal((await (await f.run()).json()).code, "DELETED");
+  assert.equal(f.calls.filter((c) => c.method === "DELETE").length, 1);
+});
+
+for (const [name, options, expected] of [
+  ["OTP antiguo", { age: 301 }, "REAUTH_REQUIRED"],
+  ["OTP futuro", { age: -1 }, "REAUTH_REQUIRED"],
+  ["password no sustituye OTP", { method: "password" }, "REAUTH_REQUIRED"],
+  [
+    "renovacion no sustituye OTP",
+    { amr: [{ method: "token_refresh", timestamp: 1000 }] },
+    "REAUTH_REQUIRED",
+  ],
+  [
+    "renovacion con OTP antiguo",
+    {
+      amr: [
+        { method: "otp", timestamp: 699 },
+        { method: "token_refresh", timestamp: 1000 },
+      ],
+    },
+    "REAUTH_REQUIRED",
+  ],
+  ["AMR ausente", { amr: [] }, "REAUTH_REQUIRED"],
+  ["AMR no numerico", { amr: [{ method: "otp", timestamp: "1000" }] }, "REAUTH_REQUIRED"],
+  ["token rechazado por Auth", { verified: false }, "AUTH_REQUIRED"],
+  ["otra identidad", { subject: "another-user" }, "DENIED"],
+  ["correo sin confirmar", { confirmed: false }, "DENIED"],
+  ["propietario protegido", { eligible: false }, "DENIED"],
+  ["MFA sigue requerido", { factors: [{ status: "verified" }] }, "MFA_REQUIRED"],
+  [
+    "MFA antiguo",
+    {
+      aal: "aal2",
+      factors: [{ status: "verified" }],
+      amr: [
+        { method: "otp", timestamp: 1000 },
+        { method: "totp", timestamp: 699 },
+      ],
+    },
+    "MFA_REQUIRED",
+  ],
+  ["factores no comprobables", { factorStatus: 503 }, "FACTOR_CHECK_REQUIRED"],
+])
+  test(`modo OTP: ${name}`, async () => {
+    const f = fixture({ reauthMethod: "otp", method: "otp", ...options });
+    assert.equal((await (await f.run()).json()).code, expected);
+    assert.equal(
+      f.calls.some((c) => c.method === "DELETE"),
+      false,
+    );
+  });
+
+test("modo OTP conserva MFA reciente y no habilita OTP en el modo anterior", async () => {
+  const f = fixture({
+    reauthMethod: "otp",
+    method: "otp",
+    factors: [{ status: "verified" }],
+    aal: "aal2",
+  });
+  assert.equal((await (await f.run()).json()).code, "DELETED");
+  const legacy = fixture({ method: "otp" });
+  assert.equal((await (await legacy.run()).json()).code, "REAUTH_REQUIRED");
 });
 test("fallo del proveedor no anuncia borrado", async () => {
   const f = fixture({ deletionOK: false });

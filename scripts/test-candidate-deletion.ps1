@@ -20,8 +20,10 @@ $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secret)
 $admin = $null
 $created = @()
 $dbPassword = $null
+$passed = $false
+$cleanupConfirmed = $true
 
-function Invoke-Candidate([string]$Method, [string]$Path, [hashtable]$Headers, $Body, [int]$Expected = 200) {
+function Invoke-Candidate([string]$Method, [string]$Path, [hashtable]$Headers, $Body, [int[]]$Expected = @(200)) {
     $options = @{
         Uri = "$base$Path"; Method = $Method; Headers = $Headers
         TimeoutSec = 20; UseBasicParsing = $true; MaximumRedirection = 0
@@ -31,15 +33,57 @@ function Invoke-Candidate([string]$Method, [string]$Path, [hashtable]$Headers, $
         $options.ContentType = 'application/json'
         $options.Body = ConvertTo-Json -InputObject $Body -Compress -Depth 5
     }
+    $payload = $null
     try {
         $result = Invoke-WebRequest @options
         $status = [int]$result.StatusCode
+        $payload = $result.Content
     } catch {
         if (-not $_.Exception.Response) { throw "Fallo de conexion en $Method $Path." }
         $status = [int]$_.Exception.Response.StatusCode
+        $response = $_.Exception.Response
+        $payload = $_.ErrorDetails.Message
+        # Windows PowerShell may already have consumed the response stream.
+        if (-not $payload) {
+            if ($response.PSObject.Properties['Content'] -and $response.Content) {
+                $payload = $response.Content.ReadAsStringAsync().GetAwaiter().GetResult()
+            } else {
+                $reader = New-Object IO.StreamReader($response.GetResponseStream())
+                try { $payload = $reader.ReadToEnd() } finally { $reader.Dispose() }
+            }
+        }
     }
-    if ($status -ne $Expected) { throw "$Method $Path devolvio HTTP $status; esperado $Expected." }
-    if ($status -ge 200 -and $status -lt 300 -and $result.Content) { return ConvertFrom-Json $result.Content }
+    if ($Expected -notcontains $status) { throw "$Method $Path devolvio HTTP $status; esperado $($Expected -join ',')." }
+    if ($payload) { return ConvertFrom-Json $payload }
+}
+
+function Verify-DisposableOtp($Account, [switch]$CheckInvalidAndReplay) {
+    if ($Account.Email -notmatch '^cdp-borrado-[a-f0-9]{32}-[ab]@example\.invalid$') { throw 'Solo se permite una cuenta desechable del ensayo.' }
+    $link = Invoke-Candidate POST '/auth/v1/admin/generate_link' $admin @{type='magiclink';email=$Account.Email}
+    if ($link.id -ne $Account.Id -or $link.email -ne $Account.Email -or $link.email_otp -notmatch '^\d{6,10}$') {
+        throw 'No se confirmo el codigo de la cuenta ficticia.'
+    }
+    if ($CheckInvalidAndReplay) {
+        $wrong = if ($link.email_otp -eq '000000') { '111111' } else { '000000' }
+        $null = Invoke-Candidate POST '/auth/v1/verify' $public @{email=$Account.Email;token=$wrong;type='email'} @(400,403)
+    }
+    $code = $link.email_otp
+    $session = Invoke-Candidate POST '/auth/v1/verify' $public @{email=$Account.Email;token=$code;type='email'}
+    if ($CheckInvalidAndReplay) {
+        $null = Invoke-Candidate POST '/auth/v1/verify' $public @{email=$Account.Email;token=$code;type='email'} @(400,403)
+    }
+    $code = $null
+    $link.email_otp = $null
+    if ($session.user.id -ne $Account.Id -or -not $session.access_token) { throw 'La verificacion OTP no corresponde a la cuenta ficticia.' }
+    $headers = @{apikey=$publicKey;Authorization="Bearer $($session.access_token)"}
+    $identity = Invoke-Candidate GET '/auth/v1/user' $headers
+    if ($identity.id -ne $Account.Id -or $identity.email -ne $Account.Email) { throw 'Auth no confirmo la identidad OTP.' }
+    $encoded = $session.access_token.Split('.')[1].Replace('-','+').Replace('_','/')
+    $encoded = $encoded.PadRight($encoded.Length + ((4 - $encoded.Length % 4) % 4), '=')
+    $claims = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($encoded)) | ConvertFrom-Json
+    $recentOtp = @($claims.amr | Where-Object { $_.method -eq 'otp' -and $_.timestamp -is [ValueType] -and ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds() - $_.timestamp) -ge 0 -and ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds() - $_.timestamp) -le 300 })
+    if ($claims.sub -ne $Account.Id -or $recentOtp.Count -eq 0) { throw 'Auth no emitio una prueba OTP reciente.' }
+    return $headers
 }
 
 function Read-AccountRows([string]$Id) {
@@ -49,6 +93,8 @@ BEGIN READ ONLY;
 SELECT json_build_object(
   'profiles', (SELECT count(*) FROM public.student_profiles WHERE user_id='$id'),
   'progress', (SELECT count(*) FROM public.student_progress WHERE user_id='$id'),
+  'users', (SELECT count(*) FROM auth.users WHERE id='$id'),
+  'states', (SELECT count(*) FROM private.account_states WHERE user_id='$id'),
   'profile_digest', (SELECT md5(string_agg(row_to_json(p)::text,'' ORDER BY user_id)) FROM public.student_profiles p WHERE user_id='$id'),
   'progress_digest', (SELECT md5(string_agg(row_to_json(p)::text,'' ORDER BY activity_id,activity_version)) FROM public.student_progress p WHERE user_id='$id')
 );
@@ -68,6 +114,7 @@ COMMIT;
     $process = $null
     try {
         $start.EnvironmentVariables['PGPASSWORD'] = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($dbPointer)
+        $start.EnvironmentVariables['PGCLIENTENCODING'] = 'UTF8'
         $process = [Diagnostics.Process]::Start($start)
         $start.EnvironmentVariables.Remove('PGPASSWORD')
         $output = $process.StandardOutput.ReadToEndAsync()
@@ -138,6 +185,10 @@ try {
         throw 'Falta evidencia inicial de perfil o avance.'
     }
     $a.Headers.Origin = $origin
+    $refused = Invoke-Candidate POST '/functions/v1/delete-account' $a.Headers @{ confirmation = 'ELIMINAR' } 403
+    if ($refused.code -ne 'REAUTH_REQUIRED') { throw 'No se confirmo que el candidato exige OTP, sin sustituirlo por password.' }
+    $a.Headers = Verify-DisposableOtp $a -CheckInvalidAndReplay
+    $a.Headers.Origin = $origin
     $deleted = Invoke-Candidate POST '/functions/v1/delete-account' $a.Headers @{ confirmation = 'ELIMINAR' }
     if ($deleted.code -ne 'DELETED') { throw 'La funcion no confirmo el borrado.' }
     $null = Invoke-Candidate GET "/auth/v1/admin/users/$($a.Id)" $admin $null 404
@@ -145,15 +196,32 @@ try {
     if ($userB.id -ne $b.Id) { throw 'Cuenta de control no verificada.' }
     $afterA = Read-AccountRows $a.Id
     $afterB = Read-AccountRows $b.Id
-    if ($afterA.profiles -ne 0 -or $afterA.progress -ne 0) { throw 'Quedaron filas de la cuenta A.' }
+    if ($afterA.profiles -ne 0 -or $afterA.progress -ne 0 -or $afterA.users -ne 0 -or $afterA.states -ne 0) { throw 'Quedaron filas de la cuenta A.' }
     if ((ConvertTo-Json -InputObject $afterB -Compress) -cne (ConvertTo-Json -InputObject $beforeB -Compress)) {
         throw 'El perfil o el avance de B cambiaron.'
     }
-    Write-Output 'PASS: cuenta A, perfil y avance eliminados. Cuenta B, perfil y avance intactos.'
+    $passed = $true
 } finally {
-    foreach ($account in $created) { Write-Output "Cuenta ficticia del ensayo: $($account.Email)" }
+    foreach ($account in $created) {
+        if ($account.Email -notmatch '^cdp-borrado-[a-f0-9]{32}-[ab]@example\.invalid$') { continue }
+        try {
+            $remaining = Invoke-Candidate GET "/auth/v1/admin/users/$($account.Id)" $admin $null @(200,404)
+            if ($remaining.id -eq $account.Id -and $remaining.email -eq $account.Email) {
+                $null = Invoke-Candidate DELETE "/auth/v1/admin/users/$($account.Id)" $admin
+                $null = Invoke-Candidate GET "/auth/v1/admin/users/$($account.Id)" $admin $null 404
+            }
+            $rows = Read-AccountRows $account.Id
+            if ($rows.users -ne 0 -or $rows.states -ne 0 -or $rows.profiles -ne 0 -or $rows.progress -ne 0) { throw 'Limpieza incompleta.' }
+        } catch {
+            $cleanupConfirmed = $false
+            Write-Warning "No se confirmo la limpieza de la cuenta ficticia $($account.Email)."
+        }
+    }
     if ($admin) { $admin.Clear() }
     if ($dbPassword) { $dbPassword.Dispose() }
     [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer)
     $secret.Dispose()
 }
+if ($passed -and $cleanupConfirmed) {
+    Write-Output 'PASS: codigo incorrecto y reutilizado rechazados; password no sustituye OTP; Auth verifico OTP reciente; cuenta A, perfil, estado y avance eliminados. Cuenta B, perfil y avance intactos durante el ensayo. Cuentas desechables retiradas al finalizar.'
+} elseif ($passed) { throw 'El ensayo verifico el borrado, pero no se confirmo la limpieza de todas las cuentas ficticias.' }

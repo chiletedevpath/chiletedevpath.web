@@ -2,6 +2,7 @@ export function createDeleteHandler({
   url,
   expectedUrl = "https://znsuiyxhsfiknzieevmy.supabase.co",
   serviceKey,
+  reauthMethod = "password",
   origins,
   request = fetch,
   now = Date.now,
@@ -26,7 +27,8 @@ export function createDeleteHandler({
         },
       });
     if (req.method !== "POST") return reply(405, "METHOD_DENIED");
-    if (url !== expectedUrl || !serviceKey) return reply(503, "UNAVAILABLE");
+    if (url !== expectedUrl || !serviceKey || !["password", "otp"].includes(reauthMethod))
+      return reply(503, "UNAVAILABLE");
     const authorization = req.headers.get("authorization") || "";
     if (!/^Bearer [A-Za-z0-9_.-]+$/.test(authorization) || authorization.length > 16000)
       return reply(401, "AUTH_REQUIRED");
@@ -64,7 +66,7 @@ export function createDeleteHandler({
             now() / 1000 - entry.timestamp >= 0 &&
             now() / 1000 - entry.timestamp <= 300,
         );
-      if (!recent("password")) return reply(403, "REAUTH_REQUIRED");
+      if (!recent(reauthMethod)) return reply(403, "REAUTH_REQUIRED");
       const factorsResponse = await call(
         `/auth/v1/admin/users/${encodeURIComponent(user.id)}/factors`,
         {
