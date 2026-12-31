@@ -4,7 +4,7 @@ import "../../../styles/core/reset.css";
 import "../../../styles/platform/access.css";
 import { platformEnabled } from "../../../data/platform-environment.js";
 export function getStaticPaths() {
-  return platformEnabled(import.meta.env)
+  return import.meta.env.PUBLIC_PLATFORM_RELEASE !== "true" && platformEnabled(import.meta.env)
     ? ["solicitar", "restablecer"].map((mode) => ({ params: { mode } }))
     : [];
 }

@@ -22,6 +22,7 @@ export function getStaticPaths() {
 const url = import.meta.env.PUBLIC_PLATFORM_URL || "";
 const key = import.meta.env.PUBLIC_PLATFORM_PUBLISHABLE_KEY || "";
 const candidate = import.meta.env.PUBLIC_PLATFORM_CANDIDATE === "true";
+const release = import.meta.env.PUBLIC_PLATFORM_RELEASE === "true";
 ---
 
 <!doctype html>
@@ -275,7 +276,9 @@ const candidate = import.meta.env.PUBLIC_PLATFORM_CANDIDATE === "true";
                   <h1 id="workspace-greeting">Tu espacio de aprendizaje.</h1>
                 </div>
                 <div class="workspace-tools">
-                  <span class="workspace-live">Entorno de pruebas</span>
+                  <span class="workspace-live">
+                    {release ? "Acceso por invitación" : "Entorno de pruebas"}
+                  </span>
                   <AccountThemeToggle />
                 </div>
               </header>
@@ -331,7 +334,9 @@ const candidate = import.meta.env.PUBLIC_PLATFORM_CANDIDATE === "true";
                   Tu contraseña y tu autenticador se gestionan con el servicio de acceso. No
                   compartas códigos ni el QR.
                 </p>
-                <a href="/acceso/recuperacion/solicitar/">Recuperar mi contraseña ↗</a>
+                {!candidate && (
+                  <a href="/acceso/recuperacion/solicitar/">Recuperar mi contraseña ↗</a>
+                )}
                 <details class="workspace-permissions">
                   <summary>Estado de acceso y permisos</summary>
                   <h3 id="access-level">Acceso personal</h3>

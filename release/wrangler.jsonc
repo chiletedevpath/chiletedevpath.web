@@ -1,0 +1,16 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "chiletedevpath-acceso",
+  "compatibility_date": "2026-11-30",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "chiletedevpath.com/acceso*", "zone_name": "chiletedevpath.com" }],
+  "main": "worker.mjs",
+  "assets": {
+    "directory": "../dist-release",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+}

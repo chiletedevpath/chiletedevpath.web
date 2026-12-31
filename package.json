@@ -9,6 +9,7 @@
     "dev": "astro dev",
     "dev:candidate": "node scripts/dev-candidate.mjs",
     "build": "astro build",
+    "build:release": "node scripts/build-platform-release.mjs",
     "build:pilot": "node scripts/build-platform-pilot.mjs",
     "pilot:check": "wrangler deploy --dry-run --config pilot/wrangler.jsonc",
     "pilot:deploy": "wrangler deploy --config pilot/wrangler.jsonc",

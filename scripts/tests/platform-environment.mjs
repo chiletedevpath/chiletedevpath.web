@@ -5,6 +5,7 @@ import {
   TEST_PLATFORM_URL,
   CANDIDATE_PLATFORM_URL,
   CANDIDATE_ORIGIN,
+  RELEASE_ORIGIN,
   platformEnabled,
   platformOriginAllowed,
 } from "../../src/data/platform-environment.js";
@@ -16,6 +17,34 @@ const pilot = {
   PUBLIC_PLATFORM_URL: TEST_PLATFORM_URL,
   PUBLIC_PLATFORM_PUBLISHABLE_KEY: "sb_publishable_fixture",
 };
+
+test("release accepts only the approved main origin and verified candidate, with registration closed", () => {
+  const release = {
+    DEV: false,
+    PUBLIC_PLATFORM_RELEASE: "true",
+    PUBLIC_PLATFORM_RELEASE_ORIGIN: RELEASE_ORIGIN,
+    PUBLIC_PLATFORM_CANDIDATE: "true",
+    PUBLIC_PLATFORM_URL: CANDIDATE_PLATFORM_URL,
+    PUBLIC_PLATFORM_PUBLISHABLE_KEY: "sb_publishable_fixture",
+  };
+  assert.equal(platformEnabled(release), true);
+  assert.equal(platformOriginAllowed(RELEASE_ORIGIN, release), true);
+  assert.equal(platformOriginAllowed(RELEASE_ORIGIN, release, true), false);
+  for (const origin of [
+    CANDIDATE_ORIGIN,
+    PILOT_ORIGIN,
+    "http://chiletedevpath.com",
+    "https://chiletedevpath.com.evil.invalid",
+  ])
+    assert.equal(platformOriginAllowed(origin, release), false);
+  for (const change of [
+    { PUBLIC_PLATFORM_CANDIDATE: "false" },
+    { PUBLIC_PLATFORM_URL: TEST_PLATFORM_URL },
+    { PUBLIC_PLATFORM_RELEASE_ORIGIN: PILOT_ORIGIN },
+    { PUBLIC_PLATFORM_PILOT: "true" },
+  ])
+    assert.throws(() => platformEnabled({ ...release, ...change }));
+});
 
 test("candidate is isolated, local only and never enables registration", () => {
   const candidate = {
